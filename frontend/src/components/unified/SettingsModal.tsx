@@ -38,12 +38,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const resetMutation = useMutation({
     mutationFn: api.resetDemo,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["overview"] });
-      queryClient.invalidateQueries({ queryKey: ["datasets"] });
-      queryClient.invalidateQueries({ queryKey: ["experiments"] });
-      queryClient.invalidateQueries({ queryKey: ["defenseConfigs"] });
-      queryClient.invalidateQueries({ queryKey: ["evolutionRuns"] });
-      queryClient.invalidateQueries({ queryKey: ["benchmarks"] });
+      // Everything cached may point at deleted rows: reset every query and refetch the active ones.
+      queryClient.resetQueries();
       onDemoReset?.();
       onClose();
     },

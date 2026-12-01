@@ -527,18 +527,15 @@ def test_full_api_v2_workflow_benchmark_intelligence_and_demo(client: TestClient
     assert r_html.status_code == 200
     assert "<title>Отчёт VIGILIA" in r_html.text
 
-    # 9. Competition Demo Mode launch & non-destructive reset
+    # 9. Competition Demo Mode launch & reset to a clean state (everything, not only demo-tagged data)
     r_demo = client.post("/api/demo/launch")
     assert r_demo.status_code == 201
     assert r_demo.json()["status"] == "completed"
 
     r_reset = client.post("/api/demo/reset")
     assert r_reset.status_code == 200
-    assert r_reset.json()["removed_demo_datasets"] >= 1
-
-    # Confirm user's original dataset ("User Dataset 1K") was NOT deleted by demo reset
-    remaining_ds = client.get("/api/datasets").json()
-    assert any(d["name"] == "User Dataset 1K" for d in remaining_ds)
+    assert r_reset.json()["removed"]["datasets"] >= 2
+    assert client.get("/api/datasets").json() == []
 
 
 def test_adversarial_shift_guardrail_and_7_scenarios_evolution(client: TestClient):

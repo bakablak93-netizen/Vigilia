@@ -206,8 +206,8 @@ export const translations = {
       coreStatus: "Состояние тестового ядра",
       llmOff: "Аналитика работает детерминированно (без внешней LLM)",
       llmOn: "Подключена внешняя LLM для текстовых пояснений",
-      resetDemo: "Удалить демо-данные",
-      resetConfirm: "Удалить демонстрационные проверки? Пользовательские эксперименты останутся.",
+      resetDemo: "Сбросить лабораторию",
+      resetConfirm: "Сбросить лабораторию к чистому состоянию? Будут удалены все проверки, история, отчёты, наборы данных, внешние прогоны и версии защиты, кроме базовой Defense v1.0. Отменить это нельзя.",
       close: "Закрыть",
     },
     inspector: {
@@ -999,8 +999,8 @@ export const translations = {
       coreStatus: "Есептеу ядросының күйі",
       llmOff: "Талдау детерминистік алгоритммен орындалады (сыртқы LLM-сіз)",
       llmOn: "Мәтіндік түсініктемелер үшін сыртқы LLM қосылған",
-      resetDemo: "Демо-деректерді жою",
-      resetConfirm: "Демонстрациялық тексерулер жойылсын ба? Пайдаланушы эксперименттері сақталады.",
+      resetDemo: "Зертхананы тазарту",
+      resetConfirm: "Зертхананы бастапқы күйге қайтару керек пе? Барлық тексерулер, тарих, есептер, деректер жиындары, сыртқы іске қосулар және базалық Defense v1.0-ден басқа қорғаныс нұсқалары жойылады. Бұл әрекетті қайтару мүмкін емес.",
       close: "Жабу",
     },
     inspector: {
@@ -1792,8 +1792,8 @@ export const translations = {
       coreStatus: "Computational Core Status",
       llmOff: "Deterministic algorithmic analyst active (no external LLM)",
       llmOn: "External LLM connected for narrative summaries",
-      resetDemo: "Reset Demo Data",
-      resetConfirm: "Remove demonstration checks? Custom user experiments will be preserved.",
+      resetDemo: "Reset Lab",
+      resetConfirm: "Reset the lab to a clean state? All checks, history, reports, datasets, external runs and defense versions except the baseline Defense v1.0 will be deleted. This cannot be undone.",
       close: "Close",
     },
     inspector: {

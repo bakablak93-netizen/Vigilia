@@ -8,17 +8,23 @@ from typing import Any, Dict
 from sqlalchemy.orm import Session
 
 from ..models import (
+    AntifraudEngine,
     BenchmarkRun,
     Dataset,
     DefenseConfiguration,
+    EngineComparison,
     EvolutionRun,
     Experiment,
+    ExperimentResult,
+    ExternalEvolutionRun,
+    Recommendation,
     SyntheticTransaction,
     VirtualCustomer,
 )
 from .defense_engine import get_default_config_payload
 from .defense_evolution import analyze_for_evolution, validate_and_evaluate_evolution
 from .experiment_runner import run_experiment_pipeline
+from .external_testing import BUILTIN_ENGINES
 from .simulator import SCENARIO_CATALOG, generate_synthetic_dataset
 
 DEMO_PREFIX = "[Demo]"
@@ -150,50 +156,51 @@ def launch_competition_demo(db: Session, seed: int = 42) -> Dict[str, Any]:
 
 def reset_competition_demo(db: Session) -> Dict[str, Any]:
     """
-    Remove ONLY demo-tagged datasets, experiments, evolution runs, and defense configurations,
-    leaving all user-created data intact.
+    Reset the laboratory to a clean state, as on first launch: delete every check (experiments,
+    transaction-level results, recommendations), internal and external evolution runs, benchmarks,
+    engine comparisons, datasets with their customers and transactions, and every defense version
+    except the baseline Defense v1.0. Antifraud engines stay registered; built-in ones get their
+    default profile back.
+
+    Deletes run child-first so they succeed with SQLite foreign keys enforced.
     """
-    demo_datasets = db.query(Dataset).filter(Dataset.name.like(f"{DEMO_PREFIX}%")).all()
-    demo_ds_ids = [d.id for d in demo_datasets]
-
-    removed_evolutions = 0
-    if demo_ds_ids:
-        demo_exp_ids = [
-            e.id
-            for e in db.query(Experiment).filter(Experiment.dataset_id.in_(demo_ds_ids)).all()
-        ]
-        if demo_exp_ids:
-            removed_evolutions = (
-                db.query(EvolutionRun)
-                .filter(EvolutionRun.baseline_experiment_id.in_(demo_exp_ids))
-                .delete(synchronize_session=False)
-            )
-
-    removed_datasets = 0
-    for ds in demo_datasets:
-        db.delete(ds)
-        removed_datasets += 1
-
-    removed_configs = (
+    baseline = (
         db.query(DefenseConfiguration)
-        .filter(
-            DefenseConfiguration.name.like(f"{DEMO_PREFIX}%"),
-            DefenseConfiguration.is_baseline.is_(False),
-        )
-        .delete(synchronize_session=False)
+        .filter(DefenseConfiguration.is_baseline.is_(True))
+        .order_by(DefenseConfiguration.id.asc())
+        .first()
     )
 
-    removed_benchmarks = (
-        db.query(BenchmarkRun)
-        .filter(BenchmarkRun.name.like(f"{DEMO_PREFIX}%"))
-        .delete(synchronize_session=False)
-    )
+    removed: Dict[str, int] = {}
+    for key, model in (
+        ("engine_comparisons", EngineComparison),
+        ("external_evolutions", ExternalEvolutionRun),
+        ("evolutions", EvolutionRun),
+        ("benchmarks", BenchmarkRun),
+        ("recommendations", Recommendation),
+        ("experiment_results", ExperimentResult),
+        ("experiments", Experiment),
+        ("transactions", SyntheticTransaction),
+        ("customers", VirtualCustomer),
+        ("datasets", Dataset),
+    ):
+        removed[key] = db.query(model).delete(synchronize_session=False)
+
+    other_configs = db.query(DefenseConfiguration)
+    if baseline is not None:
+        other_configs = other_configs.filter(DefenseConfiguration.id != baseline.id)
+    removed["defense_versions"] = other_configs.delete(synchronize_session=False)
+    if baseline is None:
+        db.add(DefenseConfiguration(**get_default_config_payload()))
+
+    default_profiles = {spec["code"]: spec.get("active_profile", "baseline") for spec in BUILTIN_ENGINES}
+    for engine in db.query(AntifraudEngine).all():
+        if engine.code in default_profiles:
+            engine.active_profile = default_profiles[engine.code]
 
     db.commit()
     return {
         "status": "reset_completed",
-        "removed_demo_datasets": removed_datasets,
-        "removed_demo_evolutions": removed_evolutions,
-        "removed_demo_configs": removed_configs,
-        "removed_demo_benchmarks": removed_benchmarks,
+        "removed": removed,
+        "remaining_defense_versions": [c.version for c in db.query(DefenseConfiguration).all()],
     }

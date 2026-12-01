@@ -178,3 +178,46 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
         html_t1 = client.get(f"/api/reports/{tc['final_candidate_experiment_id']}/export?format=html").text
         assert "Стабильно, но выявление низкое" in html_t1 or "меняется при сдвиге" in html_t1
         assert "Устойчиво к сдвигу" not in html_t1
+
+
+def test_reset_returns_lab_to_clean_state(client: TestClient, live_external_b):
+    """Settings → reset: History empty, only Defense v1.0, no evolutions/benchmarks/datasets; lab still works."""
+    ds = client.post(
+        "/api/datasets/generate",
+        json={"seed": 42, "transaction_count": 600, "customer_count": 60, "risk_ratio": 0.05},
+    ).json()
+    base_id = [c for c in client.get("/api/defense/configurations").json() if c["is_baseline"]][0]["id"]
+    exp = client.post("/api/experiments", json={"dataset_id": ds["id"], "defense_config_id": base_id}).json()
+    evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
+    client.post("/api/evolution/validate", json={"evolution_run_id": evo["id"], "candidate_key": "D"})
+    bb_exp, bb_evo = _blackbox_step1(client, ds["id"])
+    client.post("/api/external/evolution/retest", json={"evolution_run_id": bb_evo["id"], "profile": "updated"})
+    assert len(client.get("/api/experiments").json()) > 0
+    assert len(client.get("/api/defense/configurations").json()) > 1
+
+    r = client.post("/api/demo/reset")
+    assert r.status_code == 200, r.text
+
+    assert client.get("/api/experiments").json() == []  # History
+    assert client.get("/api/experiments?include_internal=true").json() == []
+    configs = client.get("/api/defense/configurations").json()
+    assert [(c["version"], c["is_baseline"]) for c in configs] == [("Defense v1.0", True)]
+    assert client.get("/api/evolution/runs").json() == []
+    assert client.get("/api/external/evolution").json() == []
+    assert client.get("/api/benchmarks").json() == []
+    assert client.get("/api/datasets").json() == []
+    assert client.get(f"/api/reports/{exp['id']}").status_code == 404
+    assert client.get(f"/api/reports/{bb_exp['id']}/export?format=html").status_code == 404
+    engines = {e["code"]: e for e in client.get("/api/external/engines").json()}
+    assert engines["external_b_blackbox"]["active_profile"] == "baseline"
+
+    # The lab works from scratch afterwards and versions restart at v1.1.
+    ds2 = client.post(
+        "/api/datasets/generate",
+        json={"seed": 42, "transaction_count": 600, "customer_count": 60, "risk_ratio": 0.05},
+    ).json()
+    exp2 = client.post("/api/experiments", json={"dataset_id": ds2["id"], "defense_config_id": configs[0]["id"]})
+    assert exp2.status_code == 201, exp2.text
+    evo2 = client.post("/api/evolution/analyze", json={"experiment_id": exp2.json()["id"]}).json()
+    val2 = client.post("/api/evolution/validate", json={"evolution_run_id": evo2["id"], "candidate_key": "D"}).json()
+    assert val2["comparison_json"]["candidate_version"] == "Defense v1.1"
