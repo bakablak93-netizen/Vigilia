@@ -23,6 +23,7 @@ import type {
 import {
   type DefenseMechanismKey,
   getParamSemanticExplanation,
+  pluralParams,
 } from "../../utils/paramSemantics";
 import type { ValidatingPhase } from "../../hooks/useDefenseWorkflow";
 import { StepProgressChecklist } from "./StepProgressChecklist";
@@ -121,7 +122,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
         return {
           rowKey: `${p.rule}-${p.param}-${idx}`,
           ruleName:
-            p.rule === "decision_threshold" ? "Decision Threshold" : ruleLabel(p.rule),
+            p.rule === "decision_threshold" ? t.v34.mechThreshold : ruleLabel(p.rule),
           param: p.param,
           humanName: sem.humanName,
           mechanism: sem.mechanism,
@@ -168,7 +169,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
     }
 
     return [];
-  }, [evolutionRun, externalEvolution, activeCandKey, lang, ruleLabel]);
+  }, [evolutionRun, externalEvolution, activeCandKey, lang, ruleLabel, t.v34.mechThreshold]);
 
   const decisionCards: GroupedDecisionCard[] = useMemo(() => {
     const labelByMech: Record<DefenseMechanismKey, string> = {
@@ -468,7 +469,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               </p>
               {card.paramCount > 1 && (
                 <div className="text-sm font-medium text-[#64748B]">
-                  +{card.paramCount - 1} {t.v34.colParam.toLowerCase()}
+                  +{pluralParams(card.paramCount - 1, lang)}
                 </div>
               )}
             </div>

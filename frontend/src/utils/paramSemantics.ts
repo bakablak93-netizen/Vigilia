@@ -694,6 +694,77 @@ const PARAM_CATALOG: Record<string, ParamSemanticSpec> = {
   },
 };
 
+type Localized = { ru: string; kk: string; en: string };
+
+/**
+ * The same parameter means different things in different rules (context_amount_ratio is used by
+ * new-recipient, structuring and ATO rules). Rule-specific wording wins over the generic one.
+ */
+const RULE_PARAM_OVERRIDES: Record<string, { humanName?: Localized; higherEffect: Localized; lowerEffect: Localized }> = {
+  "new_recipient_risk.context_amount_ratio": {
+    humanName: {
+      ru: "Порог суммы перевода новому получателю",
+      kk: "Жаңа алушыға аударым сомасының шегі",
+      en: "New-recipient amount ratio",
+    },
+    higherEffect: {
+      ru: "Перевод новому получателю считается подозрительным только при большем превышении обычной суммы клиента.",
+      kk: "Жаңа алушыға аударым клиенттің әдеттегі сомасынан көбірек асқанда ғана күдікті саналады.",
+      en: "A transfer to a new recipient counts as suspicious only at a larger excess over the customer's usual amount.",
+    },
+    lowerEffect: {
+      ru: "Перевод новому получателю становится подозрительным уже при меньшем превышении обычной суммы клиента.",
+      kk: "Жаңа алушыға аударым клиенттің әдеттегі сомасынан аз асқанның өзінде күдікті саналады.",
+      en: "A transfer to a new recipient becomes suspicious at a smaller excess over the customer's usual amount.",
+    },
+  },
+  "account_takeover_ato.context_amount_ratio": {
+    humanName: {
+      ru: "Порог суммы вывода после смены устройства",
+      kk: "Құрылғы ауысқаннан кейінгі шығару сомасының шегі",
+      en: "Post-device-change cash-out ratio",
+    },
+    higherEffect: {
+      ru: "После смены устройства или геолокации тревога поднимается только на более крупный вывод средств.",
+      kk: "Құрылғы немесе геолокация ауысқаннан кейін дабыл тек ірірек ақша шығаруда көтеріледі.",
+      en: "After a device or location change, only a larger cash-out raises the alarm.",
+    },
+    lowerEffect: {
+      ru: "После смены устройства или геолокации подозрительным считается уже меньший вывод средств.",
+      kk: "Құрылғы немесе геолокация ауысқаннан кейін кішірек ақша шығару да күдікті саналады.",
+      en: "After a device or location change, a smaller cash-out already counts as suspicious.",
+    },
+  },
+  "structuring_smurfing.context_amount_ratio": {
+    humanName: {
+      ru: "Порог суммарного объёма дробления",
+      kk: "Бөлшектеудің жиынтық көлемінің шегі",
+      en: "Structuring cumulative ratio",
+    },
+    higherEffect: {
+      ru: "Серия мелких переводов считается дроблением только при большей суммарной сумме.",
+      kk: "Ұсақ аударымдар сериясы тек жиынтық сома көбірек болғанда бөлшектеу саналады.",
+      en: "A series of small transfers counts as structuring only at a larger total.",
+    },
+    lowerEffect: {
+      ru: "Серия мелких переводов считается дроблением уже при меньшей суммарной сумме.",
+      kk: "Ұсақ аударымдар сериясы жиынтық сома азырақ болғанда да бөлшектеу саналады.",
+      en: "A series of small transfers counts as structuring already at a smaller total.",
+    },
+  },
+};
+
+/** "+2 параметра" / "+5 параметров"; Kazakh keeps the noun singular after a numeral. */
+export function pluralParams(n: number, lang: Language): string {
+  if (lang === "en") return `${n} ${n === 1 ? "parameter" : "parameters"}`;
+  if (lang === "kk") return `${n} параметр`;
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} параметр`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} параметра`;
+  return `${n} параметров`;
+}
+
 const RULE_TO_MECHANISM: Record<string, DefenseMechanismKey> = {
   duplicate_payment: "duplicate_payment",
   new_recipient_risk: "new_recipient_risk",
@@ -743,13 +814,14 @@ export function getParamSemanticExplanation(
     };
   }
 
-  let hypothesis = spec.lowerEffect[lang];
+  const override = RULE_PARAM_OVERRIDES[`${ruleKey}.${param}`];
+  const higher = override?.higherEffect ?? spec.higherEffect;
+  const lower = override?.lowerEffect ?? spec.lowerEffect;
+  let hypothesis = lower[lang];
   if (typeof oldValue === "number" && typeof newValue === "number") {
-    hypothesis = newValue >= oldValue ? spec.higherEffect[lang] : spec.lowerEffect[lang];
+    hypothesis = newValue >= oldValue ? higher[lang] : lower[lang];
   } else if (typeof oldValue === "boolean" && typeof newValue === "boolean") {
-    hypothesis = newValue
-      ? spec.higherEffect[lang]
-      : spec.lowerEffect[lang];
+    hypothesis = newValue ? higher[lang] : lower[lang];
   }
 
   const mech =
@@ -758,7 +830,7 @@ export function getParamSemanticExplanation(
       : RULE_TO_MECHANISM[ruleKey] || spec.mechanism;
 
   return {
-    humanName: spec.humanName[lang],
+    humanName: (override?.humanName ?? spec.humanName)[lang],
     mechanism: mech,
     purpose: spec.purpose[lang],
     hypothesis,
