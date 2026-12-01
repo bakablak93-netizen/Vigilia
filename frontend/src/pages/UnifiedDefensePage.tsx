@@ -19,6 +19,7 @@ import { StepDiagnosisView } from "../components/v5/StepDiagnosisView";
 import { type ActiveStepId, TopNavbar } from "../components/v5/TopNavbar";
 import { useDefenseWorkflow } from "../hooks/useDefenseWorkflow";
 import type { Language } from "../i18n/translations";
+import { engineLabel } from "../utils/engineNames";
 
 export const UnifiedDefensePage: React.FC = () => {
   const wf = useDefenseWorkflow();
@@ -241,12 +242,8 @@ export const UnifiedDefensePage: React.FC = () => {
     }
 
     const activeExp = wf.activeExp;
-    const modeBadge =
-      activeExp.adapter_type === "external_api"
-        ? "External API"
-        : activeExp.adapter_type === "imported"
-          ? t.ext.adapterImported
-          : `${t.ext.internalLabel} (Internal)`;
+    // Localized engine name by code, as in the engine picker.
+    const modeBadge = engineLabel(t, activeExp, wf.engines);
 
     return (
       <div className="min-h-screen">

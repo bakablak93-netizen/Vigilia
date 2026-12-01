@@ -776,6 +776,27 @@ export const translations = {
       },
       offline: "не запущен",
       offlineSelected: "Сервис этого движка не отвечает. Выберите другой движок или запустите сервис.",
+      historyInternalCheck: "Проверка защиты ({version})",
+      historyExternalCheck: "Проверка: {engine}",
+      historyRetest: "Перепроверка обновлённой версии вендора: {engine}",
+      historyFullSet: "{version} (кандидат {key}) — весь набор",
+    },
+    candidates: {
+      internal: {
+        A: "Кандидат A — калибровка порога",
+        B: "Кандидат B — перебалансировка весов",
+        C: "Кандидат C — расширение временных окон",
+        D: "Кандидат D — сбалансированный по нескольким факторам (рекомендуется)",
+      },
+      external: {
+        A: "Кандидат A — калибровка порога и получателя",
+        B: "Кандидат B — расширение временных окон",
+        C: "Кандидат C — сбалансированный по нескольким факторам",
+      },
+      blackbox: {
+        T1: "Кандидат T1 — внешний порог оценки риска",
+        T2: "Кандидат T2 — маршрутизация: пропустить / ручная проверка / блок",
+      },
     },
     bb: {
       step2: "02. ПОРОГ И МАРШРУТИЗАЦИЯ",
@@ -1594,6 +1615,27 @@ export const translations = {
       },
       offline: "іске қосылмаған",
       offlineSelected: "Бұл қозғалтқыштың сервисі жауап бермейді. Басқа қозғалтқышты таңдаңыз немесе сервисті іске қосыңыз.",
+      historyInternalCheck: "Қорғанысты тексеру ({version})",
+      historyExternalCheck: "Тексеру: {engine}",
+      historyRetest: "Вендордың жаңартылған нұсқасын қайта тексеру: {engine}",
+      historyFullSet: "{version} ({key} үміткері) — толық жинақ",
+    },
+    candidates: {
+      internal: {
+        A: "A үміткері — шекті калибрлеу",
+        B: "B үміткері — салмақтарды қайта теңгеру",
+        C: "C үміткері — уақыт терезелерін кеңейту",
+        D: "D үміткері — бірнеше фактор бойынша теңгерімді (ұсынылады)",
+      },
+      external: {
+        A: "A үміткері — шек пен алушыны калибрлеу",
+        B: "B үміткері — уақыт терезелерін кеңейту",
+        C: "C үміткері — бірнеше фактор бойынша теңгерімді",
+      },
+      blackbox: {
+        T1: "T1 үміткері — тәуекел бағасының сыртқы шегі",
+        T2: "T2 үміткері — бағыттау: өткізу / қолмен тексеру / бұғаттау",
+      },
     },
     bb: {
       step2: "02. ШЕК ЖӘНЕ БАҒЫТТАУ",
@@ -2412,6 +2454,27 @@ export const translations = {
       },
       offline: "not running",
       offlineSelected: "This engine's service is not responding. Pick another engine or start the service.",
+      historyInternalCheck: "Defense check ({version})",
+      historyExternalCheck: "Check: {engine}",
+      historyRetest: "Re-test of the vendor's updated version: {engine}",
+      historyFullSet: "{version} (candidate {key}) — full dataset",
+    },
+    candidates: {
+      internal: {
+        A: "Candidate A — Threshold Calibration",
+        B: "Candidate B — Weight Rebalancing",
+        C: "Candidate C — Temporal Window Expansion",
+        D: "Candidate D — Balanced Multi-Factor (Recommended)",
+      },
+      external: {
+        A: "Candidate A — Threshold & Payee Calibration",
+        B: "Candidate B — Temporal Window Expansion",
+        C: "Candidate C — Balanced Multi-Factor",
+      },
+      blackbox: {
+        T1: "Candidate T1 — Black-Box Score Cutoff",
+        T2: "Candidate T2 — Allow / Review / Block Routing",
+      },
     },
     bb: {
       step2: "02. CUTOFF & ROUTING",

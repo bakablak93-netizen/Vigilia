@@ -29,6 +29,7 @@ import type { ValidatingPhase } from "../../hooks/useDefenseWorkflow";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
 import { recText } from "../../utils/recText";
+import { candidateName } from "../../utils/engineNames";
 
 interface StepConfigureViewProps {
   experiment: ExperimentSummary;
@@ -158,7 +159,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
         );
         return {
           rowKey: `${key}-${idx}`,
-          ruleName: externalEvolution.baseline_label || "External Engine",
+          ruleName: externalEvolution.baseline_label || t.engines.names.external_b,
           param: key,
           humanName: sem.humanName,
           mechanism: sem.mechanism,
@@ -281,7 +282,9 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           {canTuneThreshold && selBbCand && (
             <div className="v4-surface-inset p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-base font-bold text-[#F1F5F9]">{selBbCand.name}</span>
+                <span className="text-base font-bold text-[#F1F5F9]">
+                  {candidateName(t, "blackbox", selBbCand.key, selBbCand.name)}
+                </span>
                 <span className="font-mono text-sm font-semibold text-[#22C55E]">
                   Block ≥ {String(blockCutoff ?? "—")} · Review ≥ {String(reviewCutoff ?? "—")}
                 </span>
@@ -300,7 +303,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                           : "bg-[#161E1B] text-[#94A3B8] hover:text-[#F1F5F9]"
                       }`}
                     >
-                      {cand.key}: {cand.name}
+                      {candidateName(t, "blackbox", cand.key, cand.name)}
                     </button>
                   ))}
                 </div>
@@ -550,7 +553,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                     >
                       {isSel && <CheckCircle2 className="h-4 w-4" />}
                       <span>
-                        {cand.key}: {cand.name} (Recall{" "}
+                        {candidateName(t, evolutionRun ? "internal" : "external", cand.key, cand.name)} ({t.slice.autoBlockShare}{" "}
                         {(cand.validation_metrics.recall * 100).toFixed(1)}%)
                       </span>
                     </button>

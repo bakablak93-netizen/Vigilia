@@ -6,6 +6,8 @@ import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
 import { buildHistoryItemSummary } from "../../utils/humanExplain";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 import { useEscapeToClose } from "../../hooks/useEscapeToClose";
+import { useEngines } from "../../hooks/useEngines";
+import { engineLabel, historyTitle } from "../../utils/engineNames";
 
 interface HistoryDrawerProps {
   open: boolean;
@@ -25,6 +27,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
   onSelectExperiment,
 }) => {
   const { t, lang, verdictLabel, formatKzt } = useLab();
+  const engines = useEngines();
 
   useEscapeToClose(open, onClose);
 
@@ -84,7 +87,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                             <span className="font-mono text-xs text-[#77837C] mr-1.5">
                               #{exp.id}
                             </span>
-                            {exp.name}
+                            {historyTitle(t, lang, exp, engines)}
                           </span>
                           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#171A18] text-[#A1ABA4]">
                             {exp.adapter_type === "external_api"
@@ -95,7 +98,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           </span>
                         </div>
                         <div className="text-xs text-[#77837C] mt-1">
-                          {exp.engine_name ? `${exp.engine_name} · ` : ""}
+                          {`${engineLabel(t, exp, engines)} · `}
                           {exp.defense_version || `#${exp.defense_config_id}`} ·{" "}
                           {new Date(exp.created_at).toLocaleString()}
                         </div>

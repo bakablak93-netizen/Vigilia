@@ -40,6 +40,7 @@ import { ImprovementSection } from "./ImprovementSection";
 import { StabilitySection } from "./StabilitySection";
 import { TransactionInspectorView } from "./TransactionInspectorView";
 import { useEscapeToClose } from "../../hooks/useEscapeToClose";
+import { candidateName, engineLabel } from "../../utils/engineNames";
 
 export type AnalyticsTab =
   | "overview"
@@ -200,7 +201,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             </h2>
             <p className="text-xs text-[#A1ABA4] mt-0.5">
               {experiment
-                ? `#${experiment.id} · ${experiment.engine_name || ""} (${experiment.defense_version || ""}) · ${experiment.metrics_json.total_transactions} ${t.result.txChecked}`
+                ? `#${experiment.id} · ${engineLabel(t, experiment, engines)} (${experiment.defense_version || ""}) · ${experiment.metrics_json.total_transactions} ${t.result.txChecked}`
                 : t.focus.analyticsSubtitle}
             </p>
           </div>
@@ -323,7 +324,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                   <div className="p-2.5 rounded-xl bg-[#202522]">
                     <div className="text-[#77837C]">{t.v33.metaEngine}</div>
                     <div className="font-semibold text-[#F4F6F4] mt-0.5">
-                      {experiment.engine_name}
+                      {engineLabel(t, experiment, engines)}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#202522]">
@@ -679,7 +680,14 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                               <td className="px-3 py-2 font-mono font-bold text-[#F4F6F4]">
                                 {cand.key}
                               </td>
-                              <td className="px-3 py-2 text-[#A1ABA4]">{cand.name}</td>
+                              <td className="px-3 py-2 text-[#A1ABA4]">
+                                {candidateName(
+                                  t,
+                                  activeExternalEvolution.mode === "black_box_manual" ? "blackbox" : "external",
+                                  cand.key,
+                                  cand.name
+                                )}
+                              </td>
                               <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
                                 {(cand.validation_metrics.recall * 100).toFixed(1)}%
                               </td>

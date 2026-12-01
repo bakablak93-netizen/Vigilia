@@ -16,6 +16,7 @@ import { useLab } from "../../context/LabContext";
 import type { EvolutionRun } from "../../types/api";
 import { ConfusionMatrixCard } from "../ConfusionMatrixCard";
 import { DeltaBadge } from "../MetricCard";
+import { candidateName } from "../../utils/engineNames";
 
 interface ImprovementSectionProps {
   experimentId: number;
@@ -383,7 +384,9 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                             <td className="px-3 py-2 font-mono font-bold text-[#F4F6F4]">
                               {cand.key}
                             </td>
-                            <td className="px-3 py-2 text-[#A1ABA4]">{cand.name}</td>
+                            <td className="px-3 py-2 text-[#A1ABA4]">
+                              {candidateName(t, "internal", cand.key, cand.name)}
+                            </td>
                             <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
                               {(cand.validation_metrics.recall * 100).toFixed(1)}%
                             </td>

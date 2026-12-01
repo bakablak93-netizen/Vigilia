@@ -21,6 +21,8 @@ import type { RankedWeaknessItem } from "../unified/WorkspaceResultsBlock";
 import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
+import { useEngines } from "../../hooks/useEngines";
+import { engineLabel } from "../../utils/engineNames";
 
 interface StepDiagnosisViewProps {
   experiment: ExperimentSummary;
@@ -48,6 +50,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
   onOpenAnalytics,
 }) => {
   const { t, lang, scenarioLabel, ruleLabel, formatKzt } = useLab();
+  const engines = useEngines();
   const [barWidth, setBarWidth] = useState(0);
   const [showAnalystDetails, setShowAnalystDetails] = useState(false);
   const [expandedWeaknessId, setExpandedWeaknessId] = useState<string | null>(null);
@@ -109,7 +112,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             </span>
           </div>
           <span className="text-sm text-[#94A3B8] tabular-nums">
-            {experiment.engine_name || t.ext.internalLabel} · {t.slice.scopeLabel}{" "}
+            {engineLabel(t, experiment, engines)} · {t.slice.scopeLabel}{" "}
             <strong className="text-[#CBD5E1] font-semibold">
               {formatScope(t, lang, scopeOfExperiment(experiment), true)}
             </strong>
