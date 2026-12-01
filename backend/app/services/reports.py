@@ -77,7 +77,7 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
         else db.query(ExternalEvolutionRun)
         .filter(
             (ExternalEvolutionRun.baseline_experiment_id == experiment.id)
-            | (ExternalEvolutionRun.final_candidate_experiment_id == experiment.id)
+            | (ExternalEvolutionRun.candidate_experiment_id == experiment.id)
         )
         .order_by(ExternalEvolutionRun.id.desc())
         .first()
