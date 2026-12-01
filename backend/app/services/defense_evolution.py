@@ -98,6 +98,16 @@ def _compare_metric_dicts(base_m: Dict[str, Any], cand_m: Dict[str, Any]) -> Dic
     }
 
 
+def comparison_scope(experiment: Experiment) -> Dict[str, Any]:
+    """Which slice a before/after comparison was computed on, so every screen can label it."""
+    metrics = experiment.metrics_json or {}
+    return {
+        "split_name": experiment.split_name,
+        "transaction_count": int(metrics.get("total_transactions", 0) or 0),
+        "actual_risk_events": int(metrics.get("actual_risk_events", 0) or 0),
+    }
+
+
 def evaluate_evolution_verdict(
     val_cmp: Dict[str, Any],
     eval_cmp: Dict[str, Any],
@@ -977,6 +987,7 @@ def _complete_without_new_version(
         "no_changes": True,
         "validation_split": _compare_metric_dicts(val_m, val_m),
         "evaluation_split": _compare_metric_dicts(eval_m, eval_m),
+        "comparison_scope": comparison_scope(eval_base_exp),
         "scenario_comparison": [],
         "evaluation_remaining_weaknesses": _collect_unfixed_weaknesses(eval_base_exp.scenario_metrics_json),
         "baseline_version": baseline_config.version,
@@ -1127,7 +1138,10 @@ def validate_and_evaluate_evolution(
         db=db,
         dataset=dataset,
         defense_config=cand_config,
-        name=f"Evolution Stress Test — {cand_config.version} (Cand {chosen_key})",
+        name=(
+            f"{cand_config.version} (кандидат {chosen_key}) — "
+            + ("весь набор" if baseline_exp.split_name == "all" else f"срез {baseline_exp.split_name}")
+        ),
         split_name=baseline_exp.split_name,
         scenarios=baseline_exp.scenarios_json,
     )
@@ -1205,7 +1219,9 @@ def validate_and_evaluate_evolution(
         **(evo_run.comparison_json or {}),
         "validation_split": val_cmp,
         "evaluation_split": eval_cmp,
+        "comparison_scope": comparison_scope(eval_base_exp),
         "full_dataset": full_cmp,
+        "full_dataset_scope": comparison_scope(baseline_exp),
         "full_candidate_experiment_id": full_cand_exp.id,
         "scenario_comparison": scenario_comparison,
         "scenario_audit": scenario_audit,
