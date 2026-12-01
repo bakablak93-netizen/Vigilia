@@ -4,6 +4,7 @@ import { Globe, Moon, RotateCcw, Sliders, Sun, X } from "lucide-react";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import type { Language } from "../../i18n/translations";
+import { useEscapeToClose } from "../../hooks/useEscapeToClose";
 
 interface SettingsModalProps {
   open: boolean;
@@ -44,6 +45,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClose();
     },
   });
+
+  useEscapeToClose(open, onClose);
 
   if (!open) return null;
 

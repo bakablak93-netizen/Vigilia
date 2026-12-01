@@ -39,6 +39,7 @@ import { ConfusionMatrixCard } from "../ConfusionMatrixCard";
 import { ImprovementSection } from "./ImprovementSection";
 import { StabilitySection } from "./StabilitySection";
 import { TransactionInspectorView } from "./TransactionInspectorView";
+import { useEscapeToClose } from "../../hooks/useEscapeToClose";
 
 export type AnalyticsTab =
   | "overview"
@@ -157,6 +158,8 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
       setTab("overview");
     }
   }, [tab, activeEvoEvalSlice]);
+
+  useEscapeToClose(open, onClose);
 
   if (!open) return null;
 

@@ -5,6 +5,7 @@ import { useLab } from "../../context/LabContext";
 import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
 import { buildHistoryItemSummary } from "../../utils/humanExplain";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
+import { useEscapeToClose } from "../../hooks/useEscapeToClose";
 
 interface HistoryDrawerProps {
   open: boolean;
@@ -24,6 +25,8 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
   onSelectExperiment,
 }) => {
   const { t, lang, verdictLabel, formatKzt } = useLab();
+
+  useEscapeToClose(open, onClose);
 
   if (!open) return null;
 

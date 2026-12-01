@@ -10,6 +10,7 @@ import {
 import { useLab } from "../../context/LabContext";
 import type { AntifraudEngineView, DatasetSummary, DefenseConfig } from "../../types/api";
 import { AdvancedConfigPanel } from "./AdvancedConfigPanel";
+import { useEscapeToClose } from "../../hooks/useEscapeToClose";
 
 interface TestParamsModalProps {
   open: boolean;
@@ -70,6 +71,8 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
 }) => {
   const { t } = useLab();
   const [showTechnical, setShowTechnical] = useState(false);
+
+  useEscapeToClose(open, onClose);
 
   if (!open) return null;
 
