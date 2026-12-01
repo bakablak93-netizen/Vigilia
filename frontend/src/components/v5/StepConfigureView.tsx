@@ -318,6 +318,9 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           )}
 
           {externalEvolution.recommendations_json.length > 0 && (
+            <div className="text-sm font-semibold text-[#CBD5E1]">{t.bb.recsTitle}</div>
+          )}
+          {externalEvolution.recommendations_json.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => (
                 <div key={`${rec.title}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
@@ -329,7 +332,9 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           )}
 
           {experiment.adapter_type === "external_api" && (
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            <div className="v4-surface-inset p-4 flex flex-wrap items-center gap-3">
+              <div className="basis-full text-sm font-semibold text-[#CBD5E1]">{t.bb.vendorTitle}</div>
+              <p className="basis-full text-sm text-[#94A3B8] leading-relaxed">{t.bb.vendorNote}</p>
               <p className="basis-full text-xs text-[#94A3B8]">
                 {fillTemplate(t.slice.bbRetestHint, {
                   scope: formatScope(t, lang, scopeOfExperiment(experiment), true),
@@ -342,7 +347,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 className="btn-subtle inline-flex items-center gap-2"
               >
                 {retesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-                <span>{t.ext.retestRunUpdatedProfile}</span>
+                <span>{t.bb.vendorBtn}</span>
               </button>
               <a href={api.exportUrl(experiment.id, "html")} target="_blank" rel="noreferrer" className="btn-subtle">
                 {t.v5.downloadHtmlReport}

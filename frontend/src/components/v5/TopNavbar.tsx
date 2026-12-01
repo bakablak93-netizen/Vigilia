@@ -23,6 +23,8 @@ interface TopNavbarProps {
   onOpenAnalytics: () => void;
   onOpenSettings: () => void;
   onNewCheck: () => void;
+  /** Black-box: vendor rules are hidden, step 2 tunes only the external cutoff and routing. */
+  isBlackBox?: boolean;
 }
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({
@@ -35,12 +37,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onOpenAnalytics,
   onOpenSettings,
   onNewCheck,
+  isBlackBox = false,
 }) => {
   const { t, lang, setLang } = useLab();
 
   const steps: Array<{ id: ActiveStepId; label: string }> = [
     { id: 1, label: t.v5.step1 },
-    { id: 2, label: t.v5.step2 },
+    { id: 2, label: isBlackBox ? t.bb.step2 : t.v5.step2 },
     { id: 3, label: t.v5.step3 },
   ];
 

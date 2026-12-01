@@ -777,6 +777,13 @@ export const translations = {
       offline: "не запущен",
       offlineSelected: "Сервис этого движка не отвечает. Выберите другой движок или запустите сервис.",
     },
+    bb: {
+      step2: "02. ПОРОГ И МАРШРУТИЗАЦИЯ",
+      recsTitle: "Рекомендации команде вендора",
+      vendorTitle: "Дополнительно: перепроверить обновлённую версию от вендора",
+      vendorNote: "«Обновлённая версия» — это новая сборка движка B, которую вендор выпускает сам, например после рекомендаций выше. VIGILIA её правила не меняла и не видит: она только прогоняет новую версию на тех же данных и сравнивает решения. В демо роль такой сборки играет заранее подготовленный профиль «updated» сервиса External Antifraud B.",
+      vendorBtn: "Перепроверить обновлённую версию вендора",
+    },
     slice: {
       all: "весь набор",
       evaluation: "контрольный срез",
@@ -1588,6 +1595,13 @@ export const translations = {
       offline: "іске қосылмаған",
       offlineSelected: "Бұл қозғалтқыштың сервисі жауап бермейді. Басқа қозғалтқышты таңдаңыз немесе сервисті іске қосыңыз.",
     },
+    bb: {
+      step2: "02. ШЕК ЖӘНЕ БАҒЫТТАУ",
+      recsTitle: "Вендор тобына ұсыныстар",
+      vendorTitle: "Қосымша: вендордың жаңартылған нұсқасын қайта тексеру",
+      vendorNote: "«Жаңартылған нұсқа» — вендор өзі шығаратын B қозғалтқышының жаңа жинағы, мысалы жоғарыдағы ұсыныстардан кейін. VIGILIA оның ережелерін өзгертпеген және көрмейді: тек жаңа нұсқаны сол деректерде іске қосып, шешімдерді салыстырады. Демода бұл рөлді External Antifraud B сервисінің алдын ала дайындалған «updated» профилі атқарады.",
+      vendorBtn: "Вендордың жаңартылған нұсқасын қайта тексеру",
+    },
     slice: {
       all: "толық жинақ",
       evaluation: "бақылау бөлігі",
@@ -2398,6 +2412,13 @@ export const translations = {
       },
       offline: "not running",
       offlineSelected: "This engine's service is not responding. Pick another engine or start the service.",
+    },
+    bb: {
+      step2: "02. CUTOFF & ROUTING",
+      recsTitle: "Recommendations for the vendor team",
+      vendorTitle: "Optional: re-test the vendor's updated version",
+      vendorNote: "The \"updated version\" is a new build of engine B that the vendor ships on its own, e.g. after the recommendations above. VIGILIA did not change its rules and cannot see them: it only runs the new version on the same data and compares decisions. In the demo, a prepared \"updated\" profile of the External Antifraud B service plays that build.",
+      vendorBtn: "Re-test the vendor's updated version",
     },
     slice: {
       all: "full dataset",

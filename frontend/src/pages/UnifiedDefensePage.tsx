@@ -260,6 +260,7 @@ export const UnifiedDefensePage: React.FC = () => {
           onOpenAnalytics={() => wf.handleOpenAnalytics("overview")}
           onOpenSettings={() => wf.setSettingsOpen(true)}
           onNewCheck={wf.handleResetToIdle}
+          isBlackBox={activeExp.diagnostic_mode === "black_box"}
         />
 
         <div className="max-w-[1440px] mx-auto px-6 py-6 sm:py-8 space-y-6">
