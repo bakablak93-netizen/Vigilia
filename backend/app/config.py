@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     max_transactions: int = 10000
     max_customers: int = 2000
     max_benchmark_seeds: int = 15
+    # Comma-separated built-in engine codes that this deployment does not run (e.g. "mock_bank_ml" in the
+    # Docker image, where the mock ML service on port 8020 is not started). They are not registered,
+    # not listed and cannot be run.
+    disabled_engines: str = ""
 
     # Optional external LLM settings (never hardcoded; empty means deterministic analyst only)
     llm_api_key: str = ""
@@ -48,6 +52,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> List[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def disabled_engine_codes(self) -> set:
+        return {code.strip() for code in self.disabled_engines.split(",") if code.strip()}
 
     @property
     def llm_configured(self) -> bool:
