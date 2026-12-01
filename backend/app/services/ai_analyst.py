@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import math
+import re
 from typing import Any, Dict, List, Optional, Sequence
 import urllib.error
 import urllib.request
@@ -36,6 +38,42 @@ def _missed_rule_values(
             if isinstance(val, (int, float)) and not isinstance(val, bool):
                 values.append(float(val))
     return values
+
+
+def _missed_device_ages(cases: Sequence[Dict[str, Any]]) -> List[float]:
+    """Minutes since the device/geo change on missed ATO transactions, parsed from the ATO trace detail."""
+    ages: List[float] = []
+    for r in cases:
+        trace = r.get("decision_trace") or r.get("decision_trace_json") or {}
+        for rt in trace.get("rules", []) or []:
+            if rt.get("rule_name") != "account_takeover_ato" or rt.get("triggered"):
+                continue
+            m = re.match(r"dev_age=([\d.]+)m", str(rt.get("detail") or ""))
+            if m:
+                ages.append(float(m.group(1)))
+    return ages
+
+
+# Timing headroom for measured windows. Evolution validates every candidate under a ±10–15% amount and
+# timing shift, so a window fitted exactly to the observed misses would fail that check by construction.
+WINDOW_SHIFT_MARGIN = 0.15
+
+
+def _cover_window(old_win: int, observed: List[float], cap: int) -> Optional[int]:
+    """
+    Window (minutes) that covers every observed miss plus the stress-test timing margin, never below the
+    current window and never above cap; None when nothing was measured.
+    """
+    if not observed:
+        return None
+    return int(min(cap, max(old_win, math.ceil(max(observed) * (1 + WINDOW_SHIFT_MARGIN)) + 1)))
+
+
+def _cover_threshold(old: float, observed: List[float], floor: float, margin: float, digits: int) -> Optional[float]:
+    """Threshold just below the smallest observed miss, never above the current one nor below floor; None if no data."""
+    if not observed:
+        return None
+    return round(max(floor, min(old, min(observed) - margin)), digits)
 
 
 def _span(values: List[float], fmt: str) -> Optional[str]:
@@ -129,7 +167,11 @@ def analyze_experiment_deterministic(
         avg_score = _avg([float(r["risk_score"]) for r in ua_fns])
         old_thresh = float(ua_cfg.get("threshold", 4.8))
         old_weight = float(ua_cfg.get("weight", 30.0))
+        # Kept as a fixed step on purpose: lowering the threshold to the smallest missed ratio (measured on the
+        # validation traces) added false positives on the held-out split for some seeds (7, 101) while the fixed
+        # step did not. The measured ratios are still reported in the explanation.
         new_thresh = round(max(2.8, old_thresh - 1.1), 2)
+        ua_basis = {"threshold": "fixed_step", "weight": "fixed_step"}
         new_weight = round(min(40.0, old_weight + 6.0), 1)
         if new_thresh != old_thresh or new_weight != old_weight:
             ua_cfg["threshold"] = new_thresh
@@ -138,6 +180,7 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "unusual_amount",
                     "issue_category": "missed_amount_outliers",
+                    "param_basis": ua_basis,
                     "severity": "high" if ua_sm["recall"] < 0.65 else "medium",
                     "title": "Lower unusual amount multiplier threshold and raise rule weight",
                     "explanation": (
@@ -173,6 +216,8 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "new_recipient_risk",
                     "issue_category": "missed_new_recipient_context",
+                    # The amount-to-average ratio is not in the decision trace, so this change cannot be measured.
+                    "param_basis": {"context_amount_ratio": "fixed_step", "weight": "fixed_step"},
                     "severity": "high" if nr_sm["recall"] < 0.65 else "medium",
                     "title": "Tighten contextual amount ratio for new recipients",
                     "explanation": (
@@ -199,7 +244,10 @@ def analyze_experiment_deterministic(
         avg_score = _avg([float(r["risk_score"]) for r in dp_fns])
         old_win = int(dp_cfg.get("window_minutes", 5))
         old_weight = float(dp_cfg.get("weight", 34.0))
-        new_win = min(20, max(old_win + 7, 15))
+        # Window: cover the longest delay between a missed retry and its matching payment, capped at 30 min.
+        measured_win = _cover_window(old_win, _missed_rule_values(dp_fns, "duplicate_payment", "min"), cap=30)
+        new_win = measured_win if measured_win is not None else min(20, max(old_win + 7, 15))
+        dp_basis = {"window_minutes": "measured" if measured_win is not None else "fixed_step", "weight": "fixed_step"}
         new_weight = round(min(44.0, old_weight + 6.0), 1)
         if new_win != old_win or new_weight != old_weight:
             dp_cfg["window_minutes"] = new_win
@@ -208,6 +256,7 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "duplicate_payment",
                     "issue_category": "narrow_duplicate_window",
+                    "param_basis": dp_basis,
                     "severity": "critical" if dp_sm["recall"] < 0.5 else "high",
                     "title": "Expand duplicate payment detection window and weight",
                     "explanation": (
@@ -236,8 +285,18 @@ def analyze_experiment_deterministic(
         old_win = int(ss_cfg.get("window_minutes", 15))
         old_thresh = float(ss_cfg.get("threshold", 4.0))
         old_weight = float(ss_cfg.get("weight", 28.0))
+        # Burst threshold: down to the smallest operation count among missed sequences, bounded at 3.
+        # The window cannot be measured (the trace counts only operations inside the current window).
         new_win = min(35, max(old_win + 10, 25))
-        new_thresh = max(3.0, old_thresh - 1.0)
+        measured_thresh = _cover_threshold(
+            old_thresh, _missed_rule_values(ss_fns, "suspicious_sequence", "tx/"), floor=3.0, margin=0.0, digits=1
+        )
+        new_thresh = measured_thresh if measured_thresh is not None else max(3.0, old_thresh - 1.0)
+        ss_basis = {
+            "window_minutes": "fixed_step",
+            "threshold": "measured" if measured_thresh is not None else "fixed_step",
+            "weight": "fixed_step",
+        }
         new_weight = round(min(38.0, old_weight + 5.0), 1)
         if new_win != old_win or new_thresh != old_thresh or new_weight != old_weight:
             ss_cfg["window_minutes"] = new_win
@@ -247,6 +306,7 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "suspicious_sequence",
                     "issue_category": "missed_burst_sequences",
+                    "param_basis": ss_basis,
                     "severity": "high" if ss_sm["recall"] < 0.65 else "medium",
                     "title": "Widen sequence burst window and lower burst count threshold",
                     "explanation": (
@@ -295,9 +355,22 @@ def analyze_experiment_deterministic(
         old_thresh = float(st_cfg.get("threshold", 4.0))
         old_ctx = float(st_cfg.get("context_amount_ratio", 3.0))
         old_weight = float(st_cfg.get("weight", 24.0))
+        # Slice count and cumulative ratio come from the missed series; the window cannot be measured.
         new_win = min(55, max(old_win + 20, 45))
-        new_thresh = round(max(3.0, old_thresh - 1.0), 1)
-        new_ctx = round(max(1.85, old_ctx - 0.9), 2)
+        measured_thresh = _cover_threshold(
+            old_thresh, _missed_rule_values(st_fns, "structuring_smurfing", "slices"), floor=3.0, margin=0.0, digits=1
+        )
+        new_thresh = measured_thresh if measured_thresh is not None else round(max(3.0, old_thresh - 1.0), 1)
+        measured_ctx = _cover_threshold(
+            old_ctx, _missed_rule_values(st_fns, "structuring_smurfing", "x_cum"), floor=1.85, margin=0.05, digits=2
+        )
+        new_ctx = measured_ctx if measured_ctx is not None else round(max(1.85, old_ctx - 0.9), 2)
+        st_basis = {
+            "window_minutes": "fixed_step",
+            "threshold": "measured" if measured_thresh is not None else "fixed_step",
+            "context_amount_ratio": "measured" if measured_ctx is not None else "fixed_step",
+            "weight": "fixed_step",
+        }
         new_weight = round(min(44.0, old_weight + 18.0), 1)
         if new_win != old_win or new_thresh != old_thresh or new_ctx != old_ctx or new_weight != old_weight:
             st_cfg["window_minutes"] = new_win
@@ -308,6 +381,7 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "structuring_smurfing",
                     "issue_category": "missed_structuring_splits",
+                    "param_basis": st_basis,
                     "severity": "high" if st_sm["recall"] < 0.7 else "medium",
                     "title": f"Widen structuring window and detect {new_thresh:g}-slice sub-threshold splitting",
                     "explanation": (
@@ -342,8 +416,16 @@ def analyze_experiment_deterministic(
         old_win = int(ato_cfg.get("window_minutes", 10))
         old_ctx = float(ato_cfg.get("context_amount_ratio", 3.2))
         old_weight = float(ato_cfg.get("weight", 24.0))
-        new_win = min(45, max(old_win + 20, 30))
+        # Lookback: cover the oldest device/geo change among missed takeovers, capped at 60 min.
+        # The amount ratio cannot be measured (it is not in the trace).
+        measured_win = _cover_window(old_win, _missed_device_ages(ato_fns), cap=60)
+        new_win = measured_win if measured_win is not None else min(45, max(old_win + 20, 30))
         new_ctx = round(max(1.65, old_ctx - 1.45), 2)
+        ato_basis = {
+            "window_minutes": "measured" if measured_win is not None else "fixed_step",
+            "context_amount_ratio": "fixed_step",
+            "weight": "fixed_step",
+        }
         new_weight = round(min(42.0, old_weight + 14.0), 1)
         if new_win != old_win or new_ctx != old_ctx or new_weight != old_weight:
             ato_cfg["window_minutes"] = new_win
@@ -353,6 +435,7 @@ def analyze_experiment_deterministic(
                 {
                     "target_rule": "account_takeover_ato",
                     "issue_category": "missed_account_takeover",
+                    "param_basis": ato_basis,
                     "severity": "high" if ato_sm["recall"] < 0.7 else "medium",
                     "title": "Extend device/geo shift lookback for rapid new-recipient cash-out",
                     "explanation": (

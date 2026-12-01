@@ -470,7 +470,12 @@ def test_full_api_v2_workflow_benchmark_intelligence_and_demo(client: TestClient
     }
     assert 0.0 < scen_cmp["unusual_amount"]["candidate_recall"] <= 1.0
     assert scen_cmp["unusual_amount"]["candidate_recall"] >= scen_cmp["unusual_amount"]["baseline_recall"]
-    assert 0.0 < evo_done["comparison_json"]["evaluation_split"]["candidate"]["recall"] < 1.0
+    # Perfect recall is allowed; a degenerate "block everything" candidate is not: it must stay within the
+    # precision and FPR guardrails.
+    cand_eval = evo_done["comparison_json"]["evaluation_split"]["candidate"]
+    assert 0.0 < cand_eval["recall"] <= 1.0
+    assert cand_eval["precision"] >= 0.65
+    assert cand_eval["false_positive_rate"] <= 0.025
 
     # Verify Evolution History lineage endpoint
     r_hist = client.get("/api/evolution/history")
