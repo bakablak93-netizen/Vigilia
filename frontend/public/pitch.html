@@ -571,10 +571,19 @@
       .flow-arrow { display: none; }
       .timeline-col { border-right: none; border-bottom: 1px solid var(--line); padding-left: 0; }
     }
+    #lite-badge {
+      position: fixed; top: 14px; right: 18px; z-index: 50; pointer-events: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+      color: rgba(226, 232, 240, 0.55); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px; border-radius: 999px; background: rgba(11, 16, 24, 0.55);
+    }
+    #lite-badge[hidden] { display: none; }
   </style>
 </head>
 <body>
   <canvas id="webgl-canvas"></canvas>
+  <!-- Light mode for weak projector laptops: ?lite in the URL or the L key. -->
+  <div id="lite-badge" hidden>LITE · 40 000</div>
 
   <header class="top-bar">
     <div class="wordmark">VIGILIA</div>
@@ -867,7 +876,7 @@
             <p class="body-copy">
               Қазір тікелей стендте сыртқы ML-модельдің осалдықтарын тауып, қорғанысты нақты уақытта күшейтіп көрсетеміз.
             </p>
-            <a href="/" class="cta-btn" id="demo-link">
+            <a href="http://localhost:5173/" target="_blank" rel="noopener" class="cta-btn" id="demo-link">
               <span>Live Demo ашу</span>
               <span>→</span>
             </a>
@@ -1771,6 +1780,38 @@
       buildState09_Astrolabe()
     ];
 
+    // ---------------------------------------------------------
+    // LIGHT MODE (?lite or the L key): draw 40,000 of the 100,000 particles.
+    // Every state is reordered with the same permutation: the first LITE_COUNT slots are an even
+    // sample of each shape (every 2.5th particle), the rest follow. Drawing only the first LITE_COUNT
+    // keeps all parts of every shape, and morphing still pairs the same slots across states.
+    // ---------------------------------------------------------
+    const LITE_COUNT = 40000;
+    (function interleaveStatesForLiteMode() {
+      const perm = new Uint32Array(PARTICLE_COUNT);
+      const taken = new Uint8Array(PARTICLE_COUNT);
+      let k = 0;
+      for (let j = 0; j < LITE_COUNT; j++) {
+        const i = Math.floor((j * PARTICLE_COUNT) / LITE_COUNT);
+        perm[k++] = i;
+        taken[i] = 1;
+      }
+      for (let i = 0; i < PARTICLE_COUNT; i++) if (!taken[i]) perm[k++] = i;
+      const fields = [['pos', 3], ['col', 3], ['spin', 4], ['props', 4], ['meta', 4]];
+      for (const st of states) {
+        for (const [key, stride] of fields) {
+          const src = st[key];
+          const dst = new Float32Array(src.length);
+          for (let n = 0; n < PARTICLE_COUNT; n++) {
+            const from = perm[n] * stride;
+            const to = n * stride;
+            for (let c = 0; c < stride; c++) dst[to + c] = src[from + c];
+          }
+          st[key] = dst;
+        }
+      }
+    })();
+
     // =========================================================
     // THREE.JS RENDERER & SINGLE SHADERMATERIAL POINTS OBJECT
     // =========================================================
@@ -2039,6 +2080,14 @@
     points.frustumCulled = false;
     scene.add(points);
 
+    let liteMode = new URLSearchParams(window.location.search).has('lite');
+    const liteBadge = document.getElementById('lite-badge');
+    function applyParticleMode() {
+      geometry.setDrawRange(0, liteMode ? LITE_COUNT : PARTICLE_COUNT);
+      liteBadge.hidden = !liteMode;
+    }
+    applyParticleMode();
+
     let morphProgress = 1.0;
 
     function easeInOutCubic(x) {
@@ -2123,6 +2172,14 @@
         if (document.activeElement && document.activeElement.id === 'demo-link') return;
         e.preventDefault();
         nextSlide();
+      } else if (e.code === 'KeyL' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // e.code, not e.key: works on the Kazakh/Russian keyboard layout too.
+        liteMode = !liteMode;
+        applyParticleMode();
+        const url = new URL(window.location.href);
+        if (liteMode) url.searchParams.set('lite', '');
+        else url.searchParams.delete('lite');
+        window.history.replaceState(null, '', url);
       }
     });
 
