@@ -705,6 +705,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. НАСТРОЙКА ПРАВИЛ",
+      nothingToVerifyNote: "Анализ не нашёл, что улучшить: ни один вариант не меняет параметры защиты, проверять нечего.",
       noImprovementNote: "Ни один вариант не изменил параметры защиты, поэтому новая версия не создана. Текущая версия остаётся активной.",
       step3: "03. СРАВНЕНИЕ РЕЗУЛЬТАТОВ",
       missedHeroSuffix: "пропущено",
@@ -1452,6 +1453,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. ЕРЕЖЕЛЕРДІ БАПТАУ",
+      nothingToVerifyNote: "Талдау жақсартатын ештеңе таппады: ешбір нұсқа қорғаныс параметрлерін өзгертпейді, тексеретін ештеңе жоқ.",
       noImprovementNote: "Ешбір нұсқа қорғаныс параметрлерін өзгертпеді, сондықтан жаңа нұсқа жасалмады. Ағымдағы нұсқа белсенді болып қалады.",
       step3: "03. НӘТИЖЕЛЕРДІ САЛЫСТЫРУ",
       missedHeroSuffix: "өткізілді",
@@ -2199,6 +2201,7 @@ export const translations = {
     v5: {
       step1: "01. DIAGNOSTICS",
       step2: "02. RULE TUNING",
+      nothingToVerifyNote: "The analysis found nothing to improve: no candidate changes any defense parameter, so there is nothing to verify.",
       noImprovementNote: "No candidate changed any defense parameter, so no new version was created. The current version stays active.",
       step3: "03. RESULTS COMPARISON",
       missedHeroSuffix: "missed",

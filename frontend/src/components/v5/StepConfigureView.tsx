@@ -391,6 +391,12 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
   // White-Box View: Borderless Decision Cards + Collapsible Technical Table
   const candidates =
     evolutionRun?.candidates_json || externalEvolution?.candidates_json || [];
+  // Internal evolution: when no candidate changes any parameter there is nothing to verify.
+  const internalCandidates = evolutionRun?.candidates_json || [];
+  const nothingToVerify =
+    Boolean(evolutionRun) &&
+    internalCandidates.length > 0 &&
+    internalCandidates.every((c) => (c.changed_params_count ?? 0) === 0);
 
   return (
     <div className="space-y-6 v5-step-enter">
@@ -445,15 +451,24 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
 
         {/* Bottom Action Row: Main CTA + Toggle Technical Parameters */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-3">
-          <button
-            type="button"
-            onClick={onValidate}
-            className="btn-primary inline-flex items-center gap-2.5"
-          >
-            <ShieldCheck className="h-5 w-5" />
-            <span>{t.v5.btnApplyAndVerify}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onValidate}
+              disabled={nothingToVerify}
+              aria-describedby={nothingToVerify ? "nothing-to-verify-note" : undefined}
+              className="btn-primary inline-flex items-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ShieldCheck className="h-5 w-5" />
+              <span>{t.v5.btnApplyAndVerify}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            {nothingToVerify && (
+              <p id="nothing-to-verify-note" role="status" className="text-sm text-[#E3AD56] max-w-md">
+                {t.v5.nothingToVerifyNote}
+              </p>
+            )}
+          </div>
 
           {changedRows.length > 0 && (
             <button
