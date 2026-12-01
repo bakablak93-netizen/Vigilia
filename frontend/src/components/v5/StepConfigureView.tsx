@@ -318,20 +318,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
             </div>
           )}
 
-          {externalEvolution.recommendations_json.length > 0 && (
-            <div className="text-sm font-semibold text-[#CBD5E1]">{t.bb.recsTitle}</div>
-          )}
-          {externalEvolution.recommendations_json.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => (
-                <div key={`${rec.title}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
-                  <div className="font-semibold text-[#F1F5F9] text-[15px]">{rec.title}</div>
-                  <p className="text-sm text-[#94A3B8]">{rec.explanation}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
+          {/* Actions first (both visible on 1366×768), vendor recommendations below. */}
           {experiment.adapter_type === "external_api" && (
             <div className="v4-surface-inset p-4 flex flex-wrap items-center gap-3">
               <div className="basis-full text-sm font-semibold text-[#CBD5E1]">{t.bb.vendorTitle}</div>
@@ -353,6 +340,20 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               <a href={api.exportUrl(experiment.id, "html")} target="_blank" rel="noreferrer" className="btn-subtle">
                 {t.v5.downloadHtmlReport}
               </a>
+            </div>
+          )}
+
+          {externalEvolution.recommendations_json.length > 0 && (
+            <div className="text-sm font-semibold text-[#CBD5E1]">{t.bb.recsTitle}</div>
+          )}
+          {externalEvolution.recommendations_json.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => (
+                <div key={`${rec.title}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
+                  <div className="font-semibold text-[#F1F5F9] text-[15px]">{rec.title}</div>
+                  <p className="text-sm text-[#94A3B8]">{rec.explanation}</p>
+                </div>
+              ))}
             </div>
           )}
 
