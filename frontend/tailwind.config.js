@@ -4,6 +4,11 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      screens: {
+        // Short landscape screens (1366×768 projector, laptop in fullscreen): compact vertical spacing
+        // so the demo screens fit without scrolling. Never applies at 1920×1080.
+        short: { raw: "(min-width: 1024px) and (max-height: 860px)" },
+      },
       colors: {
         lab: {
           bg: "#F7F9FB",

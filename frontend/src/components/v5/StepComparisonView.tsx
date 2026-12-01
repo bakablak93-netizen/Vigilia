@@ -464,12 +464,59 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     );
   };
 
+  // Short screens: the same before/after numbers as one table, so the step fits 1366×768.
+  const renderCompactTable = () => {
+    const rows: Array<{ label: string; before: string; after: string; cls: string; bc?: number; ac?: number }> = [
+      { label: t.slice.autoBlockShare, before: `${baseRecallPct.toFixed(1)}%`, after: `${candRecallPct.toFixed(1)}%`, cls: "text-[#F1F5F9]" },
+      { label: t.slice.blocked, before: formatKzt(baseMoney.blockedAmount), after: formatKzt(candMoney.blockedAmount), cls: "text-[#22C55E]", bc: baseMoney.blockedCount, ac: candMoney.blockedCount },
+      { label: t.slice.review, before: formatKzt(baseMoney.reviewAmount), after: formatKzt(candMoney.reviewAmount), cls: "text-[#F59E0B]", bc: baseMoney.reviewCount, ac: candMoney.reviewCount },
+      { label: t.slice.allowed, before: formatKzt(baseMoney.allowedAmount), after: formatKzt(candMoney.allowedAmount), cls: "text-rose-400", bc: baseMoney.allowedCount, ac: candMoney.allowedCount },
+      { label: t.slice.falseDeclines, before: formatKzt(baseMoney.falseDeclineAmount), after: formatKzt(candMoney.falseDeclineAmount), cls: "text-[#CBD5E1]", bc: baseMoney.falseDeclineCount, ac: candMoney.falseDeclineCount },
+    ];
+    return (
+      <div className="space-y-1.5">
+        <div className="text-[11px] leading-snug space-y-0.5">
+          <div className="text-[#EF4444] font-semibold">
+            {beforeTitle} · <span className="font-mono">{baselineVersion}</span>
+          </div>
+          <div className={`${afterTone.text} font-semibold`}>
+            {afterTitle} · <span className="font-mono">{candidateVersion}</span>
+          </div>
+        </div>
+        <table className="w-full text-[13px] tabular-nums">
+          <thead>
+            <tr className="text-[11px] uppercase tracking-wider text-[#94A3B8]">
+              <th className="text-left font-medium py-0.5"></th>
+              <th className="text-right font-semibold py-0.5 text-[#EF4444]">{t.v5.beforeTitle}</th>
+              <th className={`text-right font-semibold py-0.5 ${afterTone.text}`}>{t.v5.afterTitle}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label} className="border-t border-white/[0.05]">
+                <td className="py-1 pr-2 text-[12px] text-[#94A3B8] leading-tight">{r.label}</td>
+                <td className={`py-1 text-right font-semibold whitespace-nowrap ${r.cls}`}>
+                  {r.before}
+                  {r.bc !== undefined && <span className="ml-1 text-[10px] font-medium text-[#94A3B8]">({r.bc})</span>}
+                </td>
+                <td className={`py-1 pl-2 text-right font-semibold whitespace-nowrap ${r.cls}`}>
+                  {r.after}
+                  {r.ac !== undefined && <span className="ml-1 text-[10px] font-medium text-[#94A3B8]">({r.ac})</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6 v5-step-enter">
+    <div className="space-y-6 short:space-y-3 v5-step-enter">
       {rejectedRegression && (
         <div
           role="alert"
-          className="rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-4 flex items-start gap-3"
+          className="rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-4 short:p-2.5 flex items-start gap-3"
         >
           <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
           <div className="space-y-1 min-w-0">
@@ -484,7 +531,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       {noImprovement && (
         <div
           role="status"
-          className="rounded-2xl border border-[#E3AD56]/40 bg-[#E3AD56]/10 p-4 flex items-start gap-3"
+          className="rounded-2xl border border-[#E3AD56]/40 bg-[#E3AD56]/10 p-4 short:p-2.5 flex items-start gap-3"
         >
           <AlertTriangle className="h-5 w-5 text-[#E3AD56] shrink-0 mt-0.5" />
           <div className="space-y-1 min-w-0">
@@ -498,7 +545,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       {activeVerdict === "mixed" && (
         <div
           role="status"
-          className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 flex items-start gap-3"
+          className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 short:py-2 flex items-start gap-3"
         >
           <AlertTriangle className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" />
           <p className="text-sm font-semibold text-[#F59E0B]">{t.slice.verdictMixed}</p>
@@ -511,16 +558,16 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         )}
       </div>
       {/* 3-Column Executive Dashboard Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 short:gap-4 items-stretch">
         {/* COLUMN 1: Сравнение эффективности (Clickable) */}
         <section
           role="button"
           tabIndex={0}
           onClick={() => setActiveModal("efficiency")}
           onKeyDown={(e) => e.key === "Enter" && setActiveModal("efficiency")}
-          className="v4-surface p-6 flex flex-col justify-between gap-5 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
+          className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
         >
-          <div className="space-y-5">
+          <div className="space-y-5 short:space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[#F1F5F9] tracking-tight">
                 {t.v5.efficiencyColTitle}
@@ -528,12 +575,16 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
             </div>
 
-            {renderSide("before")}
-            {renderSide("after")}
+            <div className="space-y-5 short:hidden">
+              {renderSide("before")}
+              {renderSide("after")}
+            </div>
+            {/* Short screens (1366×768): the same numbers as a before/after table. */}
+            <div className="hidden short:block">{renderCompactTable()}</div>
           </div>
 
           {/* Bottom Summary: +X ₸ спасено & FPR */}
-          <div className="v4-surface-inset p-4 flex items-center justify-between gap-3">
+          <div className="v4-surface-inset p-4 short:px-3 short:py-2 flex items-center justify-between gap-3">
             <div>
               <div className="text-xs text-[#94A3B8]">
                 {preventedDeltaSign < 0 ? t.v5.preventedLessLabel : t.v4h.bizSavedMore}
@@ -559,9 +610,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           tabIndex={0}
           onClick={() => activeSample && setActiveModal("attack")}
           onKeyDown={(e) => e.key === "Enter" && activeSample && setActiveModal("attack")}
-          className="v4-surface p-6 flex flex-col justify-between gap-5 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
+          className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
         >
-          <div className="space-y-4">
+          <div className="space-y-4 short:space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#22C55E]">
@@ -584,7 +635,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             ) : (
               <>
                 <div
-                  className="space-y-3"
+                  className="space-y-3 short:space-y-2"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <select
@@ -604,7 +655,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     ))}
                   </select>
 
-                  <p className="text-xs text-[#94A3B8] leading-relaxed">{t.v5.liveAttackReplayNote}</p>
+                  <p className="text-xs short:text-[11px] text-[#94A3B8] leading-relaxed short:leading-snug">{t.v5.liveAttackReplayNote}</p>
 
                   <button
                     type="button"
@@ -613,7 +664,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       e.stopPropagation();
                       handleLaunchAttack();
                     }}
-                    className="btn-primary w-full py-3 text-sm font-bold tracking-wide inline-flex items-center justify-center gap-2"
+                    className="btn-primary w-full py-3 short:py-2 text-sm font-bold tracking-wide inline-flex items-center justify-center gap-2"
                   >
                     {attackPhase === "flowing" ? (
                       <>
@@ -630,8 +681,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 </div>
 
                 {/* Animated Branching Flow SVG */}
-                <div className="v4-surface-inset p-4 space-y-3">
-                  <svg viewBox="0 0 320 110" className="w-full h-24 overflow-visible">
+                <div className="v4-surface-inset p-4 short:p-3 space-y-3 short:space-y-1.5">
+                  <svg viewBox="0 0 320 110" className="w-full h-24 short:h-11 overflow-visible">
                     <circle cx="22" cy="55" r="7" fill="#94A3B8" />
                     <text x="12" y="82" fill="#94A3B8" fontSize="10" fontFamily="monospace">
                       {activeSample?.transaction_code || "TXN"}
@@ -670,7 +721,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
                   {/* Top Result: БЫЛО: ПРОПУЩЕНО */}
                   <div
-                    className={`rounded-xl px-4 py-3 transition-all duration-300 ${
+                    className={`rounded-xl px-4 py-3 short:py-1 transition-all duration-300 ${
                       attackPhase === "done"
                         ? "bg-[#EF4444]/15 opacity-100"
                         : "bg-[#121816]/60 opacity-50"
@@ -689,7 +740,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
                   {/* Bottom Result: СТАЛО: ЗАБЛОКИРОВАНО */}
                   <div
-                    className={`rounded-xl px-4 py-3 space-y-1 transition-all duration-300 ${
+                    className={`rounded-xl px-4 py-3 short:py-1 space-y-1 short:space-y-0 transition-all duration-300 ${
                       attackPhase === "done"
                         ? "bg-[#16A34A]/15 opacity-100"
                         : "bg-[#121816]/60 opacity-50"
@@ -719,7 +770,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         </section>
 
         {/* COLUMN 3: Устойчивость и сценарии (Two independently clickable zones) */}
-        <section className="v4-surface p-6 flex flex-col justify-between gap-5">
+        <section className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3">
           {/* Upper: Adversarial Shift Check + RadarChart (Clickable) */}
           <div
             role="button"
@@ -747,9 +798,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="v4-surface-inset p-3 flex items-center gap-3">
+            <div className="v4-surface-inset p-3 short:p-2 flex items-center gap-3">
               {radarData && (
-              <div className="w-36 h-28 shrink-0">
+              <div className="w-36 h-28 short:w-24 short:h-20 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="58%" data={radarData}>
                     <PolarGrid stroke="rgba(148, 163, 184, 0.18)" />
@@ -773,7 +824,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       ? t.slice.stabilityHeadSensitive
                       : t.v5.shiftNotRun}
                 </div>
-                <p className="text-xs text-[#94A3B8] leading-relaxed">
+                <p className="text-xs short:text-[11px] text-[#94A3B8] leading-relaxed short:leading-snug">
                   {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.slice.stabilityDesc}
                 </p>
               </div>
@@ -795,7 +846,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 short:space-y-1">
               {attackScenarios.length === 0 && (
                 <div className="text-xs text-[#94A3B8]">{t.v5.noScenarioData}</div>
               )}
@@ -805,8 +856,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 const afterPct = hasRecall ? (sc.candidate_recall as number) * 100 : 0;
                 const deltaPct = hasRecall ? (sc.recall_delta ?? 0) * 100 : 0;
                 return (
-                  <div key={sc.scenario_type} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                  <div key={sc.scenario_type} className="space-y-1 short:space-y-0.5">
+                    <div className="flex items-center justify-between gap-2 text-xs short:text-[11px] short:leading-4">
                       <span className="text-[#CBD5E1] font-medium truncate">
                         {scenarioLabel(sc.scenario_type)}
                       </span>
@@ -826,7 +877,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                         )}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#0B100E] overflow-hidden">
+                    <div className="h-1.5 short:h-1 w-full rounded-full bg-[#0B100E] overflow-hidden">
                       <div
                         className={`h-full rounded-full ${deltaPct < -0.5 ? "bg-rose-400" : "bg-[#22C55E]"} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
                         style={{ width: barsMounted ? `${Math.min(100, afterPct)}%` : "0%" }}
@@ -841,11 +892,12 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       </div>
 
       {fullCmp && fullScope && (
-        <section className="v4-surface px-6 py-4 space-y-2">
-          <div className="text-sm font-semibold text-[#CBD5E1]">
-            {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
-          </div>
-          <div className="flex flex-wrap gap-x-8 gap-y-1.5 text-sm tabular-nums">
+        <section className="v4-surface px-6 py-4 short:px-4 short:py-2.5">
+          {/* Title on its own line on tall screens; inline with the numbers on short ones. */}
+          <div className="flex flex-wrap gap-x-8 gap-y-1.5 short:gap-x-5 short:gap-y-0.5 text-sm short:text-[12px] tabular-nums">
+            <div className="basis-full short:basis-auto font-semibold text-[#CBD5E1] pb-1 short:pb-0">
+              {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
+            </div>
             {(() => {
               const fb = routingMoney(fullCmp.baseline as MetricsSummary);
               const fc = routingMoney(fullCmp.candidate as MetricsSummary);
@@ -880,12 +932,12 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       )}
 
       {/* Bottom Action Bar */}
-      <div className="relative flex flex-wrap items-center justify-center gap-4 pt-2">
+      <div className="relative flex flex-wrap items-center justify-center gap-4 pt-2 short:pt-0">
         <a
           href={api.exportUrl(evalCandExpId, "html")}
           target="_blank"
           rel="noreferrer"
-          className="btn-primary px-7 py-3.5 text-sm font-bold tracking-wide inline-flex items-center gap-2.5"
+          className="btn-primary px-7 py-3.5 short:py-2.5 text-sm font-bold tracking-wide inline-flex items-center gap-2.5"
         >
           <FileText className="h-4 w-4" />
           <span>{t.v5.downloadDetailHtml}</span>
@@ -894,7 +946,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <button
           type="button"
           onClick={onBackToStart}
-          className="btn-subtle lg:absolute lg:right-0 px-5 py-3 text-sm font-semibold inline-flex items-center gap-2"
+          className="btn-subtle lg:absolute lg:right-0 px-5 py-3 short:py-2 text-sm font-semibold inline-flex items-center gap-2"
         >
           <RotateCcw className="h-4 w-4 text-[#22C55E]" />
           <span>{t.v5.backToStartBtn}</span>

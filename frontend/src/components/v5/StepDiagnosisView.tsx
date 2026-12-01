@@ -96,9 +96,9 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
         : "bg-[#F59E0B]/15 text-[#F59E0B]";
 
   return (
-    <div className="space-y-6 v5-step-enter">
+    <div className="space-y-6 short:space-y-3 v5-step-enter">
       {/* Hero Block — Borderless Dark Money First + Animated Recall Bar */}
-      <section className="v4-surface p-6 sm:p-8 space-y-6">
+      <section className="v4-surface p-6 sm:p-8 short:p-5 space-y-6 short:space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className={`px-3 py-1 rounded-full text-sm font-semibold ${badgeTone}`}>
@@ -142,9 +142,9 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                     : "bg-[#161E1B] text-[#CBD5E1]",
               },
             ].map((tile) => (
-              <div key={tile.label} className={`rounded-2xl px-5 py-4 ${tile.tone}`}>
+              <div key={tile.label} className={`rounded-2xl px-5 py-4 short:py-2.5 ${tile.tone}`}>
                 <div className="text-sm font-medium text-[#94A3B8]">{tile.label}</div>
-                <div className="text-2xl sm:text-[28px] font-bold tabular-nums leading-tight mt-1 whitespace-nowrap">
+                <div className="text-2xl sm:text-[28px] short:text-2xl font-bold tabular-nums leading-tight mt-1 short:mt-0.5 whitespace-nowrap">
                   <AnimatedNumber value={tile.amount} formatter={formatKzt} />
                 </div>
                 <div className="text-sm text-[#94A3B8] tabular-nums mt-0.5">
@@ -206,7 +206,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
         </div>
 
         {/* Primary CTA Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 short:pt-0">
           {hasCandidateReady ? (
             <button
               type="button"
@@ -306,7 +306,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               return (
                 <div
                   key={w.id}
-                  className="dp-elevated p-5 flex flex-col justify-between gap-3"
+                  className="dp-elevated p-5 short:p-4 flex flex-col justify-between gap-3 short:gap-2"
                 >
                   <button
                     type="button"

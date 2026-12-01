@@ -263,7 +263,7 @@ export const UnifiedDefensePage: React.FC = () => {
           isBlackBox={activeExp.diagnostic_mode === "black_box"}
         />
 
-        <div className="max-w-[1440px] mx-auto px-6 py-6 sm:py-8 space-y-6">
+        <div className="max-w-[1440px] mx-auto px-6 py-6 sm:py-8 short:py-3 space-y-6 short:space-y-3">
           {wf.errorState && wf.errorState.returnStage === "results" && (
             <div className="v4-surface px-4 py-3 text-sm text-[#EF4444] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">

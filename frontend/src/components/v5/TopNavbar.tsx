@@ -51,7 +51,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     <header className="sticky top-0 z-30 bg-[#0A0E0D]/80 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-6">
         {/* Top Row: Official Pixel Logo + Mode Label (Left) & Minimalist Action Buttons (Right) */}
-        <div className="h-16 flex items-center justify-between gap-4">
+        <div className="h-16 short:h-12 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 shrink-0">
             <VigiliaPixelLogo variant="sidebar" />
             <span className="hidden sm:inline-block h-5 w-px bg-white/10" />
@@ -110,7 +110,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         </div>
 
         {/* Second Row: Prominent 3-Step Stepper (Center) + Language Switcher (Right) */}
-        <div className="pb-3 pt-1 flex flex-wrap items-center justify-between gap-3">
+        <div className="pb-3 pt-1 short:pb-1.5 short:pt-0 flex flex-wrap items-center justify-between gap-3">
           <div className="hidden xl:block w-28" />
 
           <nav
@@ -127,7 +127,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     type="button"
                     disabled={!isUnlocked}
                     onClick={() => isUnlocked && onSelectStep(s.id)}
-                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 inline-flex items-center gap-2 whitespace-nowrap ${
+                    className={`px-4 py-1.5 short:py-1 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 inline-flex items-center gap-2 whitespace-nowrap ${
                       isActive
                         ? "bg-[#1C2723] text-[#F1F5F9] shadow-sm"
                         : isUnlocked
