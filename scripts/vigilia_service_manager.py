@@ -292,7 +292,7 @@ def _tail_log(log_path: Path, lines: int = 15) -> str:
         return ""
 
 
-def cmd_start() -> int:
+def cmd_start(ready_timeout: float = 90.0) -> int:
     _ensure_utf8_stdio()
     try:
         python_exe = _find_python_exe()
@@ -351,9 +351,15 @@ def cmd_start() -> int:
 
     if to_wait:
         _log("INFO", "Проверка HTTP-готовности запущенных сервисов...")
-        deadline = time.time() + 20.0
+        started_wait = time.time()
+        deadline = started_wait + ready_timeout
+        next_note = started_wait + 5.0
         pending = list(to_wait)
         while pending and time.time() < deadline:
+            if time.time() >= next_note:
+                waiting = ", ".join(svc["title"] for svc in pending)
+                _log("INFO", f"Ждём готовности ({time.time() - started_wait:.0f} с из {ready_timeout:.0f}): {waiting}")
+                next_note += 5.0
             still_pending = []
             for svc in pending:
                 h = probe_http_health(svc["health_url"], svc["health_marker"], timeout=1.5)
@@ -372,7 +378,7 @@ def cmd_start() -> int:
         if pending:
             _save_pids(saved_pids)
             for svc in pending:
-                _log("ERROR", f"{svc['title']} не ответил HTTP 200 на {svc['health_url']} за 20 с.")
+                _log("ERROR", f"{svc['title']} не ответил HTTP 200 на {svc['health_url']} за {ready_timeout:.0f} с.")
                 tail = _tail_log(svc["log_file"])
                 if tail:
                     print(f"--- Последние строки {svc['log_file']} ---\n{tail}\n----------------------------------------")
@@ -466,12 +472,18 @@ def cmd_status() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=f"{APP_LABEL} local service manager")
     parser.add_argument("action", choices=["start", "stop", "status", "version"])
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=90.0,
+        help="seconds to wait for every started service to answer HTTP 200 (first launch on Windows is slow)",
+    )
     args = parser.parse_args()
     if args.action == "version":
         print(get_app_version())
         return 0
     if args.action == "start":
-        return cmd_start()
+        return cmd_start(ready_timeout=args.timeout)
     if args.action == "stop":
         return cmd_stop()
     return cmd_status()

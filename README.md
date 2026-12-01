@@ -49,24 +49,29 @@ VIGILIA is an isolated synthetic testing laboratory for banking anti-fraud rule 
 ## Running on Windows
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.11+ (with "Add python.exe to PATH", or the `py` launcher)
 - Node.js 18+
 
-### 1. Backend Setup
+### Launch
+Double-click `START_WINDOWS.bat` in the repository root. On first launch it creates `backend\.venv`,
+installs backend dependencies (again whenever `backend\requirements.txt` changes) and runs `npm ci`
+for the frontend, then starts Backend (8001), External Antifraud B (8010) and the UI (5173), waits
+until all three answer, and opens the browser. It stops with a readable error and pauses only when
+something fails (`--no-pause` disables that pause). Stop everything with `STOP_WINDOWS.bat`.
+
+The application version shown everywhere comes from `APP_VERSION` in `backend/app/config.py`.
+
+### Manual setup (optional)
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-```
-
-### 2. Frontend Setup
-```powershell
-cd frontend
+cd ..\frontend
 npm install
 ```
 
-### 3. Launch Both Services
-Run `START_WINDOWS.bat` from the repository root, or start manually in two terminals:
+### Manual launch (optional)
+Instead of `START_WINDOWS.bat`, you can start the services in separate terminals (External Antifraud B: `python -m uvicorn external_antifraud_b.app:app --port 8010` from the repository root):
 
 **Terminal 1 (Backend on port 8001):**
 ```powershell

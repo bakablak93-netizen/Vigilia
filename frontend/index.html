@@ -6,13 +6,40 @@
     <title>VIGILIA — Intelligent Bank Defense Laboratory</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking: without internet the page must still paint at once (system fonts). -->
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <style>
+      /* Shown until React mounts (first Vite load on Windows can take several seconds). */
+      html, body { margin: 0; background: #0a0e0d; color: #f1f5f9; }
+      #vigilia-boot {
+        min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      #vigilia-boot img { width: 132px; height: auto; opacity: 0.95; }
+      #vigilia-boot .spin {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 3px solid rgba(34, 197, 94, 0.18); border-top-color: #22c55e;
+        animation: vigilia-spin 0.9s linear infinite;
+      }
+      #vigilia-boot .t1 { font-size: 16px; font-weight: 600; }
+      #vigilia-boot .t2 { font-size: 13px; color: #94a3b8; }
+      @keyframes vigilia-spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body class="bg-[#101211] text-[#F4F6F4] antialiased selection:bg-[#008F36]/35 selection:text-[#F4F6F4]">
-    <div id="root"></div>
+    <div id="root">
+      <div id="vigilia-boot" role="status" aria-live="polite">
+        <img src="/vigilia-logo.png" alt="VIGILIA" />
+        <div class="spin"></div>
+        <div class="t1">Загрузка лаборатории VIGILIA…</div>
+        <div class="t2">Зертхана жүктелуде… · Loading the lab…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
