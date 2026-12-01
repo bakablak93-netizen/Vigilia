@@ -196,6 +196,9 @@ export interface ScenarioMetric {
   false_positive_rate: number;
   false_negative_rate: number;
   avg_risk_score: number;
+  /** Not auto-blocked risk events split by routing (absent on runs stored before the split). */
+  review_fraud_count?: number;
+  allowed_fraud_count?: number;
 }
 
 export interface RuleImpact {

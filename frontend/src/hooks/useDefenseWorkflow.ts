@@ -12,6 +12,7 @@ import type {
   EvolutionRun,
   ExperimentSummary,
   ExternalEvolutionRun,
+  ScenarioMetric,
   SecurityIntelligenceReport,
 } from "../types/api";
 
@@ -116,10 +117,15 @@ function buildTopWeaknesses(
   isBlackBox: boolean,
   lang: string,
   problemTitles: Record<string, string>,
-  scenarioLabel: (key: string) => string
+  scenarioLabel: (key: string) => string,
+  scenarioMetrics: ScenarioMetric[] = []
 ): RankedWeaknessItem[] {
   if (!intelligence) return [];
   const items: RankedWeaknessItem[] = [];
+  const pct = (v: number) => {
+    const s = `${(v * 100).toFixed(1)}%`;
+    return lang === "en" ? s : s.replace(".", ",");
+  };
 
   for (const row of intelligence.weakness_explorer) {
     if (row.actual_risk_events > 0 && row.missed_risks > 0) {
@@ -130,22 +136,36 @@ function buildTopWeaknesses(
         row.recall < 0.45 ? "critical" : row.recall < 0.72 ? "high" : "medium";
       const title = problemTitles[row.scenario_type] || scenarioLabel(row.scenario_type);
 
-      let explanation: string;
-      if (isBlackBox) {
-        explanation =
-          lang === "en"
-            ? `Missed ${row.missed_risks} of ${row.actual_risk_events} threats (detected ${(row.recall * 100).toFixed(1)}%). Hypothesis: external rules or thresholds did not flag this pattern.`
-            : lang === "kk"
-              ? `${row.actual_risk_events} қауіптің ${row.missed_risks} өткізіп алынды (анықтау ${(row.recall * 100).toFixed(1)}%). Болжам: сыртқы жүйе бұл үлгіні бұғаттамады.`
-              : `Пропущено ${row.missed_risks} из ${row.actual_risk_events} угроз (выявлено ${(row.recall * 100).toFixed(1)}%). Гипотеза: внешняя система не распознала данный паттерн.`;
-      } else {
-        explanation =
-          lang === "en"
-            ? `Missed ${row.missed_risks} of ${row.actual_risk_events} threats (detected ${(row.recall * 100).toFixed(1)}%), as risk scores remained below the block threshold.`
-            : lang === "kk"
-              ? `${row.actual_risk_events} қауіптің ${row.missed_risks} өткізіп алынды (анықтау ${(row.recall * 100).toFixed(1)}%), себебі тәуекел балы бұғаттау шегінен төмен болды.`
-              : `Пропущено ${row.missed_risks} из ${row.actual_risk_events} угроз (выявлено ${(row.recall * 100).toFixed(1)}%), так как балл риска не достиг порога блокировки.`;
-      }
+      // Same split as the money tiles: not auto-blocked = in manual review + let through unchecked.
+      const sm = scenarioMetrics.find((m) => m.scenario_type === row.scenario_type);
+      const hasSplit = sm?.review_fraud_count !== undefined && sm?.allowed_fraud_count !== undefined;
+      const rev = sm?.review_fraud_count ?? 0;
+      const allow = sm?.allowed_fraud_count ?? 0;
+      const share = pct(row.recall);
+      const reason = isBlackBox
+        ? lang === "en"
+          ? "Hypothesis: the external system did not score this pattern high enough."
+          : lang === "kk"
+            ? "Болжам: сыртқы жүйе бұл үлгіні жеткілікті бағаламады."
+            : "Гипотеза: внешняя система не распознала этот паттерн."
+        : lang === "en"
+          ? "Risk scores stayed below the block threshold."
+          : lang === "kk"
+            ? "Тәуекел балы бұғаттау шегіне жетпеді."
+            : "Балл риска не достиг порога блокировки.";
+      const split = hasSplit
+        ? lang === "en"
+          ? `: ${rev} in manual review, ${allow} let through unchecked`
+          : lang === "kk"
+            ? `: ${rev} қолмен тексеруде, ${allow} тексерусіз өтті`
+            : `: ${rev} на ручной проверке, ${allow} без проверки`
+        : "";
+      const explanation =
+        lang === "en"
+          ? `${row.missed_risks} of ${row.actual_risk_events} threats not auto-blocked (auto-block ${share})${split}. ${reason}`
+          : lang === "kk"
+            ? `${row.actual_risk_events} қауіптің ${row.missed_risks}-і автоматты бұғатталмады (автоматты бұғаттау ${share})${split}. ${reason}`
+            : `Не заблокировано автоматически ${row.missed_risks} из ${row.actual_risk_events} угроз (автоблокировка ${share})${split}. ${reason}`;
 
       items.push({
         id: `fn-${row.scenario_type}`,
@@ -1002,9 +1022,10 @@ export function useDefenseWorkflow() {
         Boolean(isActiveExpBlackBox),
         lang,
         t.focus.problemTitles as Record<string, string>,
-        scenarioLabel
+        scenarioLabel,
+        activeExp?.scenario_metrics_json || []
       ),
-    [intelligence, isActiveExpBlackBox, lang, t.focus.problemTitles, scenarioLabel]
+    [intelligence, isActiveExpBlackBox, lang, t.focus.problemTitles, scenarioLabel, activeExp]
   );
 
   const baselineCfgForStability =
