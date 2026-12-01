@@ -104,3 +104,23 @@ def test_evolution_with_no_changes_creates_no_new_version(client: TestClient):
     configs_after = client.get("/api/defense/configurations").json()
     assert len(configs_after) == len(configs_before)
     assert client.get(f"/api/reports/{exp_id}").status_code == 200
+
+
+def test_inspector_samples_cover_every_weakness(client: TestClient):
+    """Each scenario with misses has a real FN example, each with false blocks a real FP example."""
+    exp_id = _plain_experiment(client)
+    report = client.get(f"/api/intelligence/{exp_id}")
+    assert report.status_code == 200, report.text
+    data = report.json()
+    samples = data["transaction_inspector_samples"]
+    have = {(s["scenario_type"], s["outcome"]) for s in samples}
+    checked = 0
+    for w in data["weakness_explorer"]:
+        if w["missed_risks"] > 0:
+            assert (w["scenario_type"], "FN") in have, f"no FN example for {w['scenario_type']}"
+            checked += 1
+        if w["false_positives"] > 0:
+            assert (w["scenario_type"], "FP") in have, f"no FP example for {w['scenario_type']}"
+            checked += 1
+    assert checked > 0
+    assert len({s["transaction_code"] for s in samples}) == len(samples)

@@ -379,13 +379,32 @@ def build_security_intelligence_report(
             "diagnostic_note": note,
         }
 
-    # Curated Transaction Inspector samples across FN, FP, TP, and high-scoring TN
-    inspector_samples = (
-        [serialize_inspector_item(r) for r in fn_rows[:12]]
-        + [serialize_inspector_item(r) for r in fp_rows[:12]]
-        + [serialize_inspector_item(r) for r in tp_rows[:12]]
-        + [serialize_inspector_item(r) for r in tn_rows[:8]]
-    )
+    # Curated Transaction Inspector samples across FN, FP, TP, and high-scoring TN.
+    # Every scenario with misses gets at least one real FN, and every scenario with false blocks at least
+    # one real FP, so each weakness card can show a genuine example of its own error.
+    def _first_per_scenario(rows: List[ExperimentResult]) -> List[ExperimentResult]:
+        seen: set = set()
+        picked: List[ExperimentResult] = []
+        for row in rows:
+            if row.scenario_type not in seen:
+                seen.add(row.scenario_type)
+                picked.append(row)
+        return picked
+
+    sample_rows: List[ExperimentResult] = []
+    sample_ids: set = set()
+    for row in (
+        _first_per_scenario(fn_rows)
+        + _first_per_scenario(fp_rows)
+        + fn_rows[:12]
+        + fp_rows[:12]
+        + tp_rows[:12]
+        + tn_rows[:8]
+    ):
+        if row.id not in sample_ids:
+            sample_ids.add(row.id)
+            sample_rows.append(row)
+    inspector_samples = [serialize_inspector_item(r) for r in sample_rows]
 
     # 5. Deterministic AI Analyst output
     analyst_out = analyze_experiment_deterministic(
