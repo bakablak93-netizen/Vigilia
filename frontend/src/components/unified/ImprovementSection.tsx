@@ -305,12 +305,15 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                         <span
                           key={k}
                           className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                            ok
-                              ? "bg-[#43D17A]/15 text-[#43D17A]"
-                              : "bg-[#F16B6B]/15 text-[#F16B6B]"
+                            ok === null || ok === undefined
+                              ? "bg-white/5 text-[#94A3B8]"
+                              : ok
+                                ? "bg-[#43D17A]/15 text-[#43D17A]"
+                                : "bg-[#F16B6B]/15 text-[#F16B6B]"
                           }`}
                         >
                           {k}
+                          {ok === null || ok === undefined ? ": N/A" : ""}
                         </span>
                       ))}
                     </div>

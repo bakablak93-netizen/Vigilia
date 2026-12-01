@@ -364,7 +364,8 @@ export interface GuardrailsConfig {
 
 export interface AdversarialShiftReport {
   status: "evaluated" | "unavailable" | string;
-  passed: boolean;
+  /** null when the stress test did not run. */
+  passed: boolean | null;
   reason?: string;
   perturbation?: {
     amount_shift_pct?: number;
@@ -425,7 +426,7 @@ export interface EvolutionCandidate {
   validation_verdict: string;
   validation_assessment: string;
   validation_unfixed_weaknesses?: RemainingWeaknessItem[];
-  guardrail_checks: Record<string, boolean>;
+  guardrail_checks: Record<string, boolean | null>;
   rules_config: Record<string, RuleConfig>;
   decision_threshold: number;
 }
@@ -508,7 +509,7 @@ export interface EvolutionRun {
   candidates_json: EvolutionCandidate[];
   guardrails_json: {
     guardrails?: GuardrailsConfig;
-    checks?: Record<string, boolean>;
+    checks?: Record<string, boolean | null>;
     [key: string]: unknown;
   };
   selected_candidate_key: string;
@@ -533,7 +534,7 @@ export interface EvolutionRun {
     selected_candidate_name?: string;
     guardrail_report?: {
       guardrails: GuardrailsConfig;
-      checks: Record<string, boolean>;
+      checks: Record<string, boolean | null>;
     };
     adversarial_shift?: AdversarialShiftReport;
     analysis_mode?: string;
@@ -881,7 +882,7 @@ export interface ExternalEvolutionRun {
     validation_verdict: string;
     validation_assessment?: string;
     validation_unfixed_weaknesses?: RemainingWeaknessItem[];
-    guardrail_checks: Record<string, boolean>;
+    guardrail_checks: Record<string, boolean | null>;
   }>;
   weaknesses_json: ExternalWeaknessItem[];
   recommendations_json: RecommendationItem[];
@@ -905,7 +906,7 @@ export interface ExternalEvolutionRun {
     guardrails?: GuardrailsConfig;
     guardrail_report?: {
       guardrails: GuardrailsConfig;
-      checks: Record<string, boolean>;
+      checks: Record<string, boolean | null>;
     };
     adversarial_shift?: AdversarialShiftReport;
     black_box_policy?: BlackBoxPolicyInfo;

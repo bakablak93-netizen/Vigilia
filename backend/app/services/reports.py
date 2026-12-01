@@ -363,7 +363,7 @@ def build_experiment_csv(db: Session, experiment: Experiment) -> str:
         ])
         writer.writerow([
             _sanitize_csv_cell(adv.get("status", "")),
-            adv.get("passed", ""),
+            "not_run" if adv.get("passed") is None else adv.get("passed"),
             clean_m.get("recall", ""),
             shifted_m.get("recall", ""),
             adv.get("recall_delta_vs_clean", ""),
@@ -421,10 +421,10 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
     adv_html = ""
     if adv:
         st = str(adv.get("status", ""))
-        passed = bool(adv.get("passed"))
+        passed = adv.get("passed") is True
         if st != "evaluated":
             badge_cls = "badge-muted"
-            badge_txt = "Недоступно (статический импорт)"
+            badge_txt = "Стресс-тест не проводился"
         elif passed:
             # "Stable" says the result holds under the shift, not that it is good.
             low_detection = float((adv.get("candidate_clean_metrics") or {}).get("recall", 0) or 0) < 0.5

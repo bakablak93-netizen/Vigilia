@@ -167,3 +167,97 @@ def test_demo_observations_match_stored_traces(tmp_path):
     finally:
         db.close()
         engine.dispose()
+
+
+def _ato_fn(code: str, dev_age_min: float) -> dict:
+    return {
+        "transaction_code": code,
+        "scenario_type": "account_takeover_ato",
+        "risk_score": 20.0,
+        "predicted_label": 0,
+        "ground_truth_label": 1,
+        "triggered_rules_json": [],
+        "decision_trace_json": {
+            "rules": [
+                {
+                    "rule_name": "account_takeover_ato",
+                    "triggered": False,
+                    "actual_value": 3,
+                    "metric_unit": "signals",
+                    "detail": f"dev_age={dev_age_min:.0f}m/win=10m",
+                }
+            ]
+        },
+    }
+
+
+def _rec(out, rule):
+    return next(r for r in out["recommendations"] if r["target_rule"] == rule)
+
+
+def test_windows_are_fitted_to_measured_misses_with_shift_margin():
+    results = [
+        _fn("D1", "duplicate_payment", "duplicate_payment", 10.0, "min"),
+        _fn("D2", "duplicate_payment", "duplicate_payment", 18.0, "min"),
+        _ato_fn("A1", 12.0),
+        _ato_fn("A2", 33.0),
+    ]
+    out = _run(results, [_scenario("duplicate_payment", 2, 4), _scenario("account_takeover_ato", 2, 4)])
+
+    dp = _rec(out, "duplicate_payment")
+    # ceil(18 * 1.15) + 1 = 22: covers the slowest missed retry plus the ±15% stress-test timing shift.
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 22
+    assert dp["param_basis"]["window_minutes"] == "measured"
+
+    ato = _rec(out, "account_takeover_ato")
+    assert ato["proposed_changes_json"]["window_minutes"]["new"] == 39  # ceil(33 * 1.15) + 1, above the 30-min step
+    assert ato["param_basis"]["window_minutes"] == "measured"
+    assert ato["param_basis"]["context_amount_ratio"] == "fixed_step"
+
+
+def test_windows_never_shrink_and_respect_caps():
+    out = _run(
+        [_fn("D1", "duplicate_payment", "duplicate_payment", 200.0, "min")],
+        [_scenario("duplicate_payment", 1, 4)],
+    )
+    assert _rec(out, "duplicate_payment")["proposed_changes_json"]["window_minutes"]["new"] == 30  # cap
+
+    out = _run(
+        [_fn("D1", "duplicate_payment", "duplicate_payment", 1.0, "min")],
+        [_scenario("duplicate_payment", 1, 4)],
+    )
+    dp = _rec(out, "duplicate_payment")
+    # The measured window (3) is below the previous fixed step, so the step (15) is kept.
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 15
+    assert dp["param_basis"]["window_minutes"] == "fixed_step"
+
+
+def test_measured_window_never_narrower_than_previous_fixed_step():
+    """Data may only widen a window: misses within the previous step keep the step (duplicates 15, ATO 30)."""
+    results = [
+        _fn("D1", "duplicate_payment", "duplicate_payment", 4.0, "min"),
+        _fn("D2", "duplicate_payment", "duplicate_payment", 9.0, "min"),  # ceil(9 * 1.15) + 1 = 12 < 15
+        _ato_fn("A1", 5.0),
+        _ato_fn("A2", 12.0),  # ceil(12 * 1.15) + 1 = 15 < 30
+    ]
+    out = _run(results, [_scenario("duplicate_payment", 2, 4), _scenario("account_takeover_ato", 2, 4)])
+
+    dp = _rec(out, "duplicate_payment")
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 15
+    assert dp["param_basis"]["window_minutes"] == "fixed_step"
+
+    ato = _rec(out, "account_takeover_ato")
+    assert ato["proposed_changes_json"]["window_minutes"]["new"] == 30
+    assert ato["param_basis"]["window_minutes"] == "fixed_step"
+
+    # ATO cap stays at 60 when the data asks for more.
+    out = _run([_ato_fn("A3", 90.0)], [_scenario("account_takeover_ato", 1, 4)])
+    assert _rec(out, "account_takeover_ato")["proposed_changes_json"]["window_minutes"]["new"] == 60
+
+
+def test_falls_back_to_fixed_step_without_traces():
+    row = _fn("D1", "duplicate_payment", "duplicate_payment", 18.0, "min", with_trace=False)
+    out = _run([row], [_scenario("duplicate_payment", 1, 4)])
+    dp = _rec(out, "duplicate_payment")
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 15  # previous fixed step from 5 min
+    assert dp["param_basis"]["window_minutes"] == "fixed_step"
