@@ -67,7 +67,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   evolutionRun,
   externalEvolution,
   diffData,
-  intelligence,
   onBackToStart,
 }) => {
   const { t, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
@@ -139,6 +138,13 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     };
   }, [evolutionRun, externalEvolution, experiment.id]);
 
+  // Live Attack traces must come from the candidate's own held-out run; never fall back to the baseline experiment.
+  const attackTraceExpId: number | null =
+    evolutionRun?.final_candidate_experiment_id ??
+    externalEvolution?.comparison_json?.final_candidate_experiment_id ??
+    externalEvolution?.candidate_experiment_id ??
+    null;
+
   // Animate progress bars from 0% on screen entry
   useEffect(() => {
     setBarsMounted(false);
@@ -192,25 +198,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       }
     }
 
-    if (picked.length === 0 && intelligence?.transaction_inspector_samples) {
-      for (const s of intelligence.transaction_inspector_samples) {
-        if (s.scenario_type !== "normal_activity" && !seenScenarios.has(s.scenario_type)) {
-          seenScenarios.add(s.scenario_type);
-          picked.push({
-            transaction_code: s.transaction_code,
-            scenario_type: s.scenario_type,
-            amount_kzt: s.amount_kzt,
-            old_risk_score: s.risk_score,
-            new_risk_score: s.risk_score !== null ? Math.min(99, s.risk_score + 20) : 78,
-            triggered_rules: (s.triggered_rules || []).map((r) => r.rule),
-          });
-        }
-        if (picked.length >= 4) break;
-      }
-    }
-
     return picked;
-  }, [diffData, intelligence]);
+  }, [diffData]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -221,13 +210,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   // Fetch full Decision Trace when opening Live Attack modal
   useEffect(() => {
-    if (activeModal !== "attack" || !activeSample) {
+    if (activeModal !== "attack" || !activeSample || attackTraceExpId === null) {
+      setInspectedAttackTx(null);
       return;
     }
     let cancelled = false;
     setInspectLoading(true);
     api
-      .inspectTransaction(evalCandExpId, activeSample.transaction_code)
+      .inspectTransaction(attackTraceExpId, activeSample.transaction_code)
       .then((res) => {
         if (!cancelled) setInspectedAttackTx(res);
       })
@@ -240,7 +230,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [activeModal, activeSample, evalCandExpId]);
+  }, [activeModal, activeSample, attackTraceExpId]);
 
   const handleLaunchAttack = () => {
     setAttackPhase("flowing");
@@ -338,7 +328,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     [attackScenarios, scenarioLabel]
   );
 
-  const latencyMs = Math.max(8, Math.round(experiment.processing_time_ms || 14));
 
   return (
     <div className="space-y-6 v5-step-enter">
@@ -593,9 +582,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       <span className="inline-flex items-center gap-1.5">
                         <CheckCircle2 className="h-4 w-4 shrink-0" />
                         <span>{t.v5.liveAttackNewStatus}</span>
-                      </span>
-                      <span className="font-mono text-[#94A3B8] whitespace-nowrap shrink-0">
-                        {latencyMs} ms
                       </span>
                     </div>
                     {attackPhase === "done" && activeSample && (
@@ -1073,7 +1059,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     : ""}
                 </div>
                 <div className="text-xs font-mono text-[#94A3B8]">
-                  {latencyMs} ms · {inspectedAttackTx?.decision_trace?.decision || "block"}
+                  {inspectedAttackTx?.decision_trace?.decision ?? "—"}
                 </div>
               </div>
             </div>
