@@ -24,3 +24,10 @@ frontend/.env
 .idea/
 Thumbs.db
 .DS_Store
+
+# SQLite WAL side files, local logs, backups, TS build info
+*.db-wal
+*.db-shm
+logs/
+_backups/
+*.tsbuildinfo
