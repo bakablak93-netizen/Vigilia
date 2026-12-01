@@ -9,6 +9,7 @@ from typing import Any, Dict, Optional
 
 from sqlalchemy.orm import Session
 
+from ..config import APP_TITLE
 from ..models import (
     BenchmarkRun,
     Dataset,
@@ -196,7 +197,7 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
         "slice": describe_slice(experiment.split_name, metrics),
         "before_after": before_after,
         "report_metadata": {
-            "platform": "VIGILIA 4.0 — Intelligent Bank Defense Laboratory",
+            "platform": APP_TITLE,
             "experiment_id": experiment.id,
             "experiment_name": experiment.name,
             "created_at": experiment.created_at.isoformat(),
@@ -549,7 +550,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 <body>
   <div class="header">
     <div>
-      <h1>VIGILIA 4.0 — Intelligent Bank Defense Laboratory</h1>
+      <h1>{html.escape(APP_TITLE)}</h1>
       <div class="meta">Experiment Report #{experiment.id}: {html.escape(experiment.name)}</div>
       <div class="meta"><strong>Срез: {html.escape(slice_label)}</strong> — все цифры отчёта посчитаны на нём.</div>
     </div>

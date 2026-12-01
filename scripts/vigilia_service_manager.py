@@ -1,5 +1,5 @@
 """
-VIGILIA 3.4 — Fast Local Windows Process Manager.
+VIGILIA — Fast Local Windows Process Manager.
 
 Starts, verifies, and safely stops VIGILIA Backend (8001), External Antifraud B (8010),
 and Frontend (5173) using zero slow PowerShell/WMI subshells:
@@ -32,6 +32,28 @@ CREATE_NEW_PROCESS_GROUP = 0x00000200
 DETACHED_PROCESS = 0x00000008
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 CREATE_NO_WINDOW = 0x08000000
+
+
+def get_app_version() -> str:
+    """Read APP_VERSION from backend/app/config.py without importing the app (works before deps are installed)."""
+    import ast
+
+    cfg = ROOT_DIR / "backend" / "app" / "config.py"
+    try:
+        tree = ast.parse(cfg.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "APP_VERSION" for t in node.targets)
+                and isinstance(node.value, ast.Constant)
+            ):
+                return str(node.value.value)
+    except (OSError, SyntaxError):
+        pass
+    return "?"
+
+
+APP_LABEL = f"VIGILIA {get_app_version()}"
 
 
 def _ensure_utf8_stdio() -> None:
@@ -283,7 +305,7 @@ def cmd_start() -> int:
     saved_pids = _load_saved_pids()
     to_wait: List[Dict[str, Any]] = []
 
-    _log("INFO", "Проверка портов 8001, 8010, 5173 и состояния сервисов VIGILIA 3.4...")
+    _log("INFO", f"Проверка портов 8001, 8010, 5173 и состояния сервисов {APP_LABEL}...")
 
     for svc in services:
         port = svc["port"]
@@ -358,7 +380,7 @@ def cmd_start() -> int:
 
     _save_pids(saved_pids)
 
-    _log("INFO", "Итоговый статус сервисов VIGILIA 3.4:")
+    _log("INFO", f"Итоговый статус сервисов {APP_LABEL}:")
     all_ok = True
     for svc in services:
         h = probe_http_health(svc["health_url"], svc["health_marker"], timeout=2.0)
@@ -376,7 +398,7 @@ def cmd_stop() -> int:
     services = _build_services("python", "npm.cmd")
     saved = _load_saved_pids()
 
-    _log("INFO", "Остановка только процессов VIGILIA 3.4...")
+    _log("INFO", f"Остановка только процессов {APP_LABEL}...")
     stopped_any = False
 
     for svc in services:
@@ -442,9 +464,12 @@ def cmd_status() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="VIGILIA 3.4 local service manager")
-    parser.add_argument("action", choices=["start", "stop", "status"])
+    parser = argparse.ArgumentParser(description=f"{APP_LABEL} local service manager")
+    parser.add_argument("action", choices=["start", "stop", "status", "version"])
     args = parser.parse_args()
+    if args.action == "version":
+        print(get_app_version())
+        return 0
     if args.action == "start":
         return cmd_start()
     if args.action == "stop":

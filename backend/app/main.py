@@ -1,4 +1,4 @@
-"""VIGILIA 2.0 — Intelligent Bank Defense Laboratory FastAPI application entrypoint."""
+"""VIGILIA — Intelligent Bank Defense Laboratory FastAPI application entrypoint."""
 
 from copy import deepcopy
 from contextlib import asynccontextmanager
@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         description=(
             "Isolated synthetic testing laboratory for banking anti-fraud rule evaluation, "
-            "Multi-Seed Benchmarking, Security Intelligence, and Defense Evolution 2.0."
+            "Multi-Seed Benchmarking, Security Intelligence, and Defense Evolution."
         ),
         lifespan=lifespan,
     )

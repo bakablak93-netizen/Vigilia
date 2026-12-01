@@ -1,7 +1,13 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title VIGILIA 3.4 — Запуск локальной лаборатории
+:: Version comes from backend\app\config.py (APP_VERSION), the single source.
+set "VIGILIA_VERSION="
+for /f "tokens=2 delims==" %%v in ('findstr /b /c:"APP_VERSION = " "%~dp0backend\app\config.py"') do set "VIGILIA_VERSION=%%v"
+if not defined VIGILIA_VERSION set "VIGILIA_VERSION=?"
+set "VIGILIA_VERSION=%VIGILIA_VERSION: =%"
+set "VIGILIA_VERSION=%VIGILIA_VERSION:"=%"
+title VIGILIA %VIGILIA_VERSION% — Запуск локальной лаборатории
 
 cd /d "%~dp0"
 
@@ -9,7 +15,7 @@ set "NO_PAUSE=0"
 if /I "%~1"=="--no-pause" set "NO_PAUSE=1"
 
 echo ============================================================
-echo   VIGILIA 3.4 — Лаборатория безопасности банковских систем
+echo   VIGILIA %VIGILIA_VERSION% — Лаборатория безопасности банковских систем
 echo   Независимый локальный запуск (Backend + External B + UI)
 echo ============================================================
 echo.
@@ -65,7 +71,7 @@ set "RC=%ERRORLEVEL%"
 echo.
 if %RC%==0 (
     echo ============================================================
-    echo   Все компоненты VIGILIA 3.4 запущены независимо:
+    echo   Все компоненты VIGILIA %VIGILIA_VERSION% запущены независимо:
     echo   Frontend UI          : http://localhost:5173
     echo   Backend API          : http://127.0.0.1:8001
     echo   OpenAPI Docs         : http://127.0.0.1:8001/docs
@@ -75,7 +81,7 @@ if %RC%==0 (
     echo ============================================================
 ) else (
     echo ============================================================
-    echo   [ОШИБКА] Не удалось полностью запустить VIGILIA 3.4.
+    echo   [ОШИБКА] Не удалось полностью запустить VIGILIA %VIGILIA_VERSION%.
     echo   Проверьте сообщения выше и логи в папке: %~dp0logs\
     echo ============================================================
 )

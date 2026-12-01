@@ -1171,7 +1171,7 @@ def analyze_external_evolution(
     transport: Optional[httpx.BaseTransport] = None,
 ) -> ExternalEvolutionRun:
     """
-    Step 1 (VIGILIA 3.4): Analyze baseline external test and tune bounded candidate overrides
+    Step 1: Analyze baseline external test and tune bounded candidate overrides
     strictly on validation split (or prepare Black-Box hypotheses & recommendations).
     Held-out evaluation split is never touched here.
     """
@@ -1430,7 +1430,7 @@ def validate_external_evolution(
     transport: Optional[httpx.BaseTransport] = None,
 ) -> ExternalEvolutionRun:
     """
-    Step 2 (VIGILIA 4.0): Evaluate baseline vs selected candidate on the held-out evaluation split,
+    Step 2: Evaluate baseline vs selected candidate on the held-out evaluation split,
     run Adversarial Shift Check (±10–15% amount & timing perturbation), persist both eval experiments
     for exact tx diff, and update the ExternalEvolutionRun.
 

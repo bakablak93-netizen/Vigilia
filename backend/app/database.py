@@ -59,7 +59,7 @@ def get_db():
 
 
 def apply_safe_migrations(target_engine: Engine) -> None:
-    """Safely add VIGILIA 2.0 columns to existing SQLite tables without losing user data."""
+    """Safely add VIGILIA columns to existing SQLite tables without losing user data."""
     if not str(target_engine.url).startswith("sqlite"):
         return
     with target_engine.begin() as conn:

@@ -6,15 +6,19 @@ from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Single source of the application version. Everything else reads it from here:
+# FastAPI (/docs, /api/health), HTML/JSON reports, START_WINDOWS.bat and the service manager
+# (they parse this line without importing the app). Keep it a plain string literal.
+APP_VERSION = "4.0"
+APP_TITLE = f"VIGILIA {APP_VERSION} — Intelligent Bank Defense Laboratory"
+
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_DB_PATH = (BACKEND_DIR / "vigilia.db").as_posix()
 
 
 class Settings(BaseSettings):
-    """Runtime settings for the VIGILIA 2.0 laboratory backend."""
+    """Runtime settings for the VIGILIA laboratory backend."""
 
-    app_name: str = "VIGILIA 2.0 — Intelligent Bank Defense Laboratory"
-    app_version: str = "2.0.0"
     database_url: str = f"sqlite:///{DEFAULT_DB_PATH}"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_transactions: int = 10000
@@ -31,6 +35,15 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore",
     )
+
+    @property
+    def app_name(self) -> str:
+        # Not an env setting: the title always carries APP_VERSION.
+        return APP_TITLE
+
+    @property
+    def app_version(self) -> str:
+        return APP_VERSION
 
     @property
     def cors_origin_list(self) -> List[str]:

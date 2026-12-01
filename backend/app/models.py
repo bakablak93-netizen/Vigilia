@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for VIGILIA 2.0 persistence."""
+"""SQLAlchemy ORM models for VIGILIA persistence."""
 
 from datetime import datetime, timezone
 from typing import Optional

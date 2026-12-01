@@ -1,4 +1,4 @@
-"""Pydantic v2 request and response schemas for VIGILIA 2.0 REST API."""
+"""Pydantic v2 request and response schemas for VIGILIA REST API."""
 
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional

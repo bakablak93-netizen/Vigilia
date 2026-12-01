@@ -324,7 +324,7 @@ def score_transactions_independent(
 app = FastAPI(
     title="External Antifraud B — Independent Demo Service",
     version="1.0.0",
-    description="Standalone local antifraud engine for VIGILIA 3.2 external testing.",
+    description="Standalone local antifraud engine for VIGILIA external testing.",
 )
 
 
