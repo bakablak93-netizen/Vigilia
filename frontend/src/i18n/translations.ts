@@ -705,6 +705,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. НАСТРОЙКА ПРАВИЛ",
+      regressionNote: "На контрольном срезе новая версия работает хуже текущей, поэтому применять её не рекомендуется. Текущая версия остаётся рекомендуемой.",
       nothingToVerifyNote: "Анализ не нашёл, что улучшить: ни один вариант не меняет параметры защиты, проверять нечего.",
       sampleNotFound: "Пример не найден: в выборке нет транзакции с этой ошибкой.",
       lostSuffix: "потеряно",
@@ -1463,6 +1464,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. ЕРЕЖЕЛЕРДІ БАПТАУ",
+      regressionNote: "Бақылау бөлігінде жаңа нұсқа ағымдағыдан нашар жұмыс істейді, сондықтан оны қолдану ұсынылмайды. Ағымдағы нұсқа ұсынылған болып қалады.",
       nothingToVerifyNote: "Талдау жақсартатын ештеңе таппады: ешбір нұсқа қорғаныс параметрлерін өзгертпейді, тексеретін ештеңе жоқ.",
       sampleNotFound: "Мысал табылмады: іріктемеде осы қатесі бар транзакция жоқ.",
       lostSuffix: "жоғалды",
@@ -2221,6 +2223,7 @@ export const translations = {
     v5: {
       step1: "01. DIAGNOSTICS",
       step2: "02. RULE TUNING",
+      regressionNote: "On the held-out split the new version performs worse than the current one, so applying it is not recommended. The current version remains the recommended one.",
       nothingToVerifyNote: "The analysis found nothing to improve: no candidate changes any defense parameter, so there is nothing to verify.",
       sampleNotFound: "No example found: the sample has no transaction with this error.",
       lostSuffix: "lost",

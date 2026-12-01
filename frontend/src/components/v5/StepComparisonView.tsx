@@ -71,6 +71,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 }) => {
   const { t, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
+  const rejectedRegression =
+    (evolutionRun?.verdict ?? externalEvolution?.verdict) === "rejected_regression";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
   const [barsMounted, setBarsMounted] = useState(false);
@@ -370,6 +372,21 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   return (
     <div className="space-y-6 v5-step-enter">
+      {rejectedRegression && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-4 flex items-start gap-3"
+        >
+          <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-1 min-w-0">
+            <div className="text-sm font-bold text-rose-400">
+              {verdictLabel("rejected_regression")}
+            </div>
+            <p className="text-xs text-[#CBD5E1]">{t.v5.regressionNote}</p>
+          </div>
+        </div>
+      )}
+
       {noImprovement && (
         <div
           role="status"
