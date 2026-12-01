@@ -130,7 +130,8 @@ def evaluate_evolution_verdict(
     cand_fpr = float(ec.get("false_positive_rate", 0.0))
 
     shift_evaluated = bool(adversarial_shift and adversarial_shift.get("status") == "evaluated")
-    shift_ok = bool(adversarial_shift.get("passed", True)) if shift_evaluated else True
+    # None = the stress test did not run: neither a pass nor a failure.
+    shift_ok: Optional[bool] = bool(adversarial_shift.get("passed")) if shift_evaluated else None
 
     checks = {
         "sufficient_data": total_tx >= int(gr["min_eval_transactions"]) and actual_risk >= int(gr["min_eval_risk_events"]),
@@ -228,13 +229,13 @@ def evaluate_evolution_verdict(
     if (
         not checks["precision_ok"]
         or not checks["param_count_ok"]
-        or not checks["adversarial_shift_ok"]
+        or checks["adversarial_shift_ok"] is False
         or eval_f1_d < 0.01
         or eval_fpr_d > 0.012
         or (float(vd.get("f1_score", 0.0)) > 0.01 and eval_f1_d <= 0.0)
     ):
         shift_note = ""
-        if shift_evaluated and not checks["adversarial_shift_ok"]:
+        if shift_evaluated and checks["adversarial_shift_ok"] is False:
             shift_note = (
                 f" Adversarial shift check flagged degradation "
                 f"(Recall {float(adversarial_shift.get('recall_delta_vs_clean', 0.0)):+.1%}, "
@@ -1178,7 +1179,7 @@ def validate_and_evaluate_evolution(
     else:
         adversarial_shift = {
             "status": "unavailable",
-            "passed": True,
+            "passed": None,
             "reason": "Insufficient evaluation transactions for adversarial shift stress check.",
         }
 

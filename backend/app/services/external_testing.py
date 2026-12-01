@@ -1538,7 +1538,7 @@ def validate_external_evolution(
                 seed=shift_seed,
             )
         else:
-            adversarial_shift = {"status": "unavailable", "passed": True, "reason": "No evaluation transactions."}
+            adversarial_shift = {"status": "unavailable", "passed": None, "reason": "No evaluation transactions."}
 
         val_cmp_final = (evo_run.comparison_json or {}).get("validation_split") or _compare_metric_dicts(
             eval_base_exp.metrics_json, eval_cand_exp.metrics_json
@@ -1675,7 +1675,7 @@ def validate_external_evolution(
             seed=shift_seed,
         )
     else:
-        adversarial_shift = {"status": "unavailable", "passed": True, "reason": "No evaluation transactions."}
+        adversarial_shift = {"status": "unavailable", "passed": None, "reason": "No evaluation transactions."}
 
     verdict, assessment, gr_report = evaluate_evolution_verdict(
         val_cmp=val_cmp_final,
@@ -1807,7 +1807,7 @@ def retest_external_blackbox(
 
     adversarial_shift: Dict[str, Any] = {
         "status": "unavailable",
-        "passed": True,
+        "passed": None,
         "reason": "Static CSV/JSON retest cannot re-score perturbed transactions offline.",
     }
     if not (file_format and content is not None) and engine.adapter_type == "external_api" and engine.base_url:

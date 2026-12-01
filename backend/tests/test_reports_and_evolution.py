@@ -124,3 +124,66 @@ def test_inspector_samples_cover_every_weakness(client: TestClient):
             checked += 1
     assert checked > 0
     assert len({s["transaction_code"] for s in samples}) == len(samples)
+
+
+def test_stress_test_not_run_is_reported_as_not_run(client: TestClient, monkeypatch):
+    """A skipped adversarial shift check must be passed=None everywhere, never a pass."""
+    import app.services.defense_evolution as de
+
+    original = de._load_split_memory_buffers
+
+    def no_eval_buffers(db, dataset_id, split_name, scenarios=None):
+        # The shift check is the only consumer of the evaluation buffers: an empty slice is exactly the
+        # backend's "insufficient evaluation transactions" branch.
+        if split_name == "evaluation":
+            return [], {}, {}
+        return original(db, dataset_id, split_name, scenarios)
+
+    monkeypatch.setattr(de, "_load_split_memory_buffers", no_eval_buffers)
+
+    exp_id = _plain_experiment(client)
+    analyzed = client.post("/api/evolution/analyze", json={"experiment_id": exp_id})
+    assert analyzed.status_code == 201, analyzed.text
+    validated = client.post("/api/evolution/validate", json={"evolution_run_id": analyzed.json()["id"]})
+    assert validated.status_code == 200, validated.text
+    evo = validated.json()
+
+    adv = evo["comparison_json"]["adversarial_shift"]
+    assert adv["status"] == "unavailable"
+    assert adv["passed"] is None
+    assert evo["comparison_json"]["guardrail_report"]["checks"]["adversarial_shift_ok"] is None
+    assert "Adversarial shift" not in evo["tradeoff_assessment"]
+
+    report_json = client.get(f"/api/reports/{exp_id}/export", params={"format": "json"})
+    assert report_json.status_code == 200
+    assert '"passed": null' in report_json.text
+    assert '"passed": true' not in report_json.text
+
+    report_csv = client.get(f"/api/reports/{exp_id}/export", params={"format": "csv"})
+    assert report_csv.status_code == 200
+    assert "unavailable,not_run" in report_csv.text
+
+    report_html = client.get(f"/api/reports/{exp_id}/export", params={"format": "html"})
+    assert report_html.status_code == 200
+    assert "Стресс-тест не проводился" in report_html.text
+    assert "Устойчиво к сдвигу" not in report_html.text
+
+
+def test_verdict_ignores_a_stress_test_that_did_not_run():
+    from app.services.defense_evolution import _compare_metric_dicts, evaluate_evolution_verdict
+
+    base = {"recall": 0.5, "precision": 0.9, "f1_score": 0.64, "false_positive_rate": 0.005,
+            "true_positives": 10, "false_positives": 1, "false_negatives": 10, "true_negatives": 400,
+            "total_transactions": 421, "actual_risk_events": 20, "predicted_risk_events": 11}
+    cand = {**base, "recall": 0.8, "f1_score": 0.85, "true_positives": 16, "false_negatives": 4,
+            "predicted_risk_events": 17}
+    cmp_ = _compare_metric_dicts(base, cand)
+    for key in ("total_transactions", "actual_risk_events", "predicted_risk_events"):
+        cmp_["candidate"].setdefault(key, cand[key])
+        cmp_["baseline"].setdefault(key, base[key])
+
+    not_run = {"status": "unavailable", "passed": None}
+    v_none, _, gr_none = evaluate_evolution_verdict(cmp_, cmp_, adversarial_shift=None)
+    v_not_run, _, gr_not_run = evaluate_evolution_verdict(cmp_, cmp_, adversarial_shift=not_run)
+    assert v_not_run == v_none
+    assert gr_not_run["checks"]["adversarial_shift_ok"] is None

@@ -1012,10 +1012,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     <span
                       key={k}
                       className={`px-2.5 py-1 rounded-full text-xs font-mono font-semibold ${
-                        ok ? "bg-[#16A34A]/20 text-[#22C55E]" : "bg-[#EF4444]/20 text-rose-400"
+                        ok === null || ok === undefined
+                          ? "bg-white/5 text-[#94A3B8]"
+                          : ok
+                            ? "bg-[#16A34A]/20 text-[#22C55E]"
+                            : "bg-[#EF4444]/20 text-rose-400"
                       }`}
                     >
-                      {k}: {ok ? "PASS" : "FAIL"}
+                      {k}: {ok === null || ok === undefined ? "N/A" : ok ? "PASS" : "FAIL"}
                     </span>
                   ))}
                 </div>
