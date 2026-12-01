@@ -184,6 +184,8 @@ class Recommendation(Base):
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
     proposed_changes_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     expected_impact: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    # {"key", "params", "i18n": {ru, kk, en: {title, explanation, expected_impact}}} — see rec_texts.py
+    text_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     experiment: Mapped["Experiment"] = relationship(back_populates="recommendations")

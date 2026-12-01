@@ -119,6 +119,14 @@ def apply_safe_migrations(target_engine: Engine) -> None:
                     text("ALTER TABLE experiments ADD COLUMN external_config_json JSON DEFAULT '{}' NOT NULL")
                 )
 
+        if "recommendations" in tables:
+            rec_cols = {
+                row[1]
+                for row in conn.execute(text("PRAGMA table_info(recommendations)")).fetchall()
+            }
+            if "text_json" not in rec_cols:
+                conn.execute(text("ALTER TABLE recommendations ADD COLUMN text_json JSON DEFAULT '{}' NOT NULL"))
+
         if "experiment_results" in tables:
             res_cols = {
                 row[1]

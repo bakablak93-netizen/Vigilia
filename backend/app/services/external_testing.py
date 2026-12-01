@@ -36,6 +36,7 @@ from .defense_evolution import (
 )
 from .evaluation_engine import evaluate_predictions
 from .experiment_runner import run_experiment_pipeline
+from .rec_texts import scenario_name, with_texts
 
 BUILTIN_ENGINES: List[Dict[str, Any]] = [
     {
@@ -250,123 +251,73 @@ def analyze_external_errors(
             sample_codes = [r["transaction_code"] for r in fn_rows[:6]]
 
             if is_black_box:
-                explanation = (
-                    f"Black-Box оценка: в сценарии «{scen}» пропущено {sm['false_negatives']} из {sm['actual_risk_events']} "
-                    f"рискованных операций (обнаружение {recall:.1%}). Внутренние правила внешней системы недоступны: "
-                    f"эти операции не достигли внешнего порога блокировки."
+                rec = with_texts(
+                    {"target_rule": f"hypothesis_{scen}", "issue_category": "black_box_hypothesis", "severity": sev,
+                     "proposed_changes_json": {"sample_transactions": sample_codes}},
+                    "ext_black_box_hypothesis",
+                    {"scenario": scen, "fn": sm["false_negatives"], "risk": sm["actual_risk_events"],
+                     "recall": f"{recall:.1%}", "codes": sample_codes[:3]},
+                    base_lang="ru",
                 )
-                rec_check = (
-                    f"Откалибровать внешний порог скоринга / зону Review или передать команде вендора кейсы ({', '.join(sample_codes[:3])})."
-                )
-                target_rule = f"hypothesis_{scen}"
             else:
-                if scen == "duplicate_payment":
-                    dup_win = cfg_params.get("duplicate_window_min", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} повторных платежей "
-                        f"(текущее окно duplicate_window_min={dup_win} мин не охватывает более длинные повторы)."
-                    )
-                    rec_check = "Увеличить duplicate_window_min и допуск по сумме, затем проверить на validation."
-                elif scen == "new_recipient_risk":
-                    np_w = cfg_params.get("new_payee_weight", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} переводов новым получателям "
-                        f"(new_payee_weight={np_w}, общий порог={cfg_params.get('decision_threshold', '?')})."
-                    )
-                    rec_check = "Усилить вес нового получателя и ночного контекста."
-                elif scen == "unusual_amount":
-                    scale = cfg_params.get("amount_tier_scale", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} необычных сумм "
-                        f"(amount_tier_scale={scale} завышает базовый ориентир)."
-                    )
-                    rec_check = "Снизить amount_tier_scale и скорректировать amount_weight."
-                elif scen == "suspicious_sequence":
-                    vw = cfg_params.get("velocity_window_min", "?")
-                    vm = cfg_params.get("velocity_min_tx", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} подозрительных серий "
-                        f"(velocity_window_min={vw}, velocity_min_tx={vm})."
-                    )
-                    rec_check = "Расширить окно серии операций и снизить минимальное число событий в серии."
-                elif scen == "structuring_smurfing":
-                    sw = cfg_params.get("structuring_window_min", "?")
-                    smn = cfg_params.get("structuring_min_tx", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} кейсов дробления (smurfing) "
-                        f"(structuring_window_min={sw}, structuring_min_tx={smn})."
-                    )
-                    rec_check = "Расширить окно контроля дробления, снизить structuring_min_tx и усилить structuring_weight."
-                elif scen == "account_takeover_ato":
-                    aw = cfg_params.get("ato_window_min", "?")
-                    awt = cfg_params.get("ato_weight", "?")
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} кейсов захвата аккаунта (ATO) "
-                        f"(ato_window_min={aw}, ato_weight={awt})."
-                    )
-                    rec_check = "Увеличить окно связывания смены устройства/гео с переводом (ato_window_min) и ato_weight."
-                else:
-                    explanation = (
-                        f"White-Box диагностика: пропущено {sm['false_negatives']} из {sm['actual_risk_events']} угроз в «{scen}»."
-                    )
-                    rec_check = "Откалибровать веса правил и порог решения."
-                target_rule = scen
+                # Technical config keys of the external engine stay as they are (they name vendor parameters).
+                config_keys = {
+                    "duplicate_payment": ("duplicate_window_min",),
+                    "new_recipient_risk": ("new_payee_weight", "decision_threshold"),
+                    "unusual_amount": ("amount_tier_scale",),
+                    "suspicious_sequence": ("velocity_window_min", "velocity_min_tx"),
+                    "structuring_smurfing": ("structuring_window_min", "structuring_min_tx"),
+                    "account_takeover_ato": ("ato_window_min", "ato_weight"),
+                }.get(scen, ("decision_threshold",))
+                config = ", ".join(f"{k}={cfg_params.get(k, '?')}" for k in config_keys)
+                rec = with_texts(
+                    {"target_rule": scen, "issue_category": "missed_risk_tuning", "severity": sev,
+                     "proposed_changes_json": {"sample_transactions": sample_codes}},
+                    "ext_white_box_tuning",
+                    {"scenario": scen, "fn": sm["false_negatives"], "risk": sm["actual_risk_events"], "config": config},
+                    base_lang="ru",
+                )
 
             weaknesses.append(
                 {
                     "scenario_type": scen,
                     "issue_type": "missed_risk",
                     "severity": sev,
-                    "title": f"Пропуски в сценарии {scen}",
+                    "title": f"Пропуски в сценарии «{scenario_name(scen, 'ru')}»",
                     "error_count": int(sm["false_negatives"]),
                     "actual_risk_events": int(sm["actual_risk_events"]),
                     "sample_transaction_codes": sample_codes,
-                    "explanation": explanation,
-                    "recommended_check": rec_check,
+                    "explanation": rec["explanation"],
+                    "recommended_check": rec["expected_impact"],
+                    "i18n": {lang: {"explanation": t["explanation"], "recommended_check": t["expected_impact"]}
+                             for lang, t in rec["i18n"].items()},
                 }
             )
-            recommendations.append(
-                {
-                    "target_rule": target_rule,
-                    "issue_category": "black_box_hypothesis" if is_black_box else "missed_risk_tuning",
-                    "severity": sev,
-                    "title": f"Усилить проверку сценария {scen}",
-                    "explanation": explanation,
-                    "proposed_changes_json": {"sample_transactions": sample_codes},
-                    "expected_impact": rec_check,
-                }
-            )
+            recommendations.append(rec)
 
         if int(sm["false_positives"]) >= 2 or float(sm["false_positive_rate"]) > 0.015:
             fp_codes = [r["transaction_code"] for r in fp_rows[:6]]
-            explanation = (
-                f"Ошибочно заблокировано {sm['false_positives']} законных операций в сценарии «{scen}» "
-                f"(FPR={float(sm['false_positive_rate']):.2%})."
+            rec = with_texts(
+                {"target_rule": f"fp_{scen}", "issue_category": "false_positive_guardrail", "severity": "medium",
+                 "proposed_changes_json": {"sample_transactions": fp_codes}},
+                "ext_false_positive_guardrail",
+                {"scenario": scen, "fp": sm["false_positives"], "fpr": f"{float(sm['false_positive_rate']):.2%}"},
+                base_lang="ru",
             )
             weaknesses.append(
                 {
                     "scenario_type": scen,
                     "issue_type": "false_positives",
                     "severity": "high" if float(sm["false_positive_rate"]) > 0.03 else "medium",
-                    "title": f"Ложные блокировки в {scen}",
+                    "title": f"Ложные блокировки в сценарии «{scenario_name(scen, 'ru')}»",
                     "error_count": int(sm["false_positives"]),
                     "actual_risk_events": int(sm["actual_risk_events"]),
                     "sample_transaction_codes": fp_codes,
-                    "explanation": explanation,
+                    "explanation": rec["explanation"],
                     "recommended_check": "Проверить граничные законные операции и ограничить рост FPR.",
                 }
             )
-            recommendations.append(
-                {
-                    "target_rule": f"fp_{scen}",
-                    "issue_category": "false_positive_guardrail",
-                    "severity": "medium",
-                    "title": f"Снизить ложные блокировки в {scen}",
-                    "explanation": explanation,
-                    "proposed_changes_json": {"sample_transactions": fp_codes},
-                    "expected_impact": "Уменьшение ложных срабатываний на законных операциях.",
-                }
-            )
+            recommendations.append(rec)
 
     summary = (
         f"Проверено {metrics.get('total_transactions', 0)} операций "
@@ -464,6 +415,7 @@ def _persist_external_experiment(
                 explanation=rec["explanation"],
                 proposed_changes_json=rec["proposed_changes_json"],
                 expected_impact=rec["expected_impact"],
+                text_json={**(rec.get("text") or {}), "i18n": rec.get("i18n") or {}},
             )
         )
 

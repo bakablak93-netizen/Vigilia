@@ -10,6 +10,7 @@ from typing import Any, Dict, Optional
 from sqlalchemy.orm import Session
 
 from ..config import APP_TITLE
+from .rec_texts import SCENARIO_NAMES, localized, rule_name
 from ..models import (
     BenchmarkRun,
     Dataset,
@@ -32,21 +33,8 @@ SCENARIO_LABELS: Dict[str, str] = {
 }
 
 
-# Report-only Russian names (no technical keys) for scenarios, rules and rule parameters.
-SCENARIO_NAMES_RU: Dict[str, str] = {
-    "normal_activity": "Обычная активность",
-    "unusual_amount": "Необычная сумма",
-    "new_recipient_risk": "Новый получатель",
-    "duplicate_payment": "Повторный платёж",
-    "suspicious_sequence": "Подозрительная серия",
-    "structuring_smurfing": "Дробление сумм",
-    "account_takeover_ato": "Захват аккаунта (ATO)",
-}
-RULE_NAMES_RU: Dict[str, str] = {
-    **SCENARIO_NAMES_RU,
-    "unusual_frequency": "Частота операций за час",
-    "global": "Общий порог решения",
-}
+# Report-only Russian names of rule parameters; scenario and rule names come from rec_texts.
+SCENARIO_NAMES_RU: Dict[str, str] = SCENARIO_NAMES["ru"]
 PARAM_NAMES_RU: Dict[str, str] = {
     "window_minutes": "окно, мин",
     "weight": "вес",
@@ -63,21 +51,22 @@ def _pct_or_dash(num: int, den: int, digits: int = 1) -> str:
     return f"{num / den * 100:.{digits}f}%".replace(".", ",")
 
 
-def _has_cyrillic(text: str) -> bool:
-    return any("а" <= ch.lower() <= "я" or ch in "ёЁ" for ch in text)
-
-
 def _recommendation_ru(rec: Dict[str, Any]) -> str:
-    """Russian line for a recommendation: Russian text as is, otherwise rule name + parameter changes."""
-    if _has_cyrillic(str(rec.get("title", ""))):
-        return f"<li><strong>{html.escape(str(rec['title']))}</strong>: {html.escape(str(rec.get('explanation', '')))}</li>"
-    rule = str(rec.get("target_rule", ""))
+    """Full Russian recommendation: rule, title, explanation with measured observations, impact, parameter changes."""
+    txt = localized(rec, "ru")
     changes = []
-    for key, val in (rec.get("proposed_changes_json") or {}).items():
+    for key, val in (rec.get("proposed_changes") or rec.get("proposed_changes_json") or {}).items():
         if isinstance(val, dict) and "old" in val and "new" in val:
             changes.append(f"{PARAM_NAMES_RU.get(key, key)}: {val['old']} → {val['new']}")
-    body = "; ".join(changes) if changes else "изменение параметров не указано"
-    return f"<li><strong>{html.escape(RULE_NAMES_RU.get(rule, rule))}</strong>: {html.escape(body)}</li>"
+    parts = [
+        f"<strong>{html.escape(rule_name(str(rec.get('target_rule', '')), 'ru'))}. {html.escape(txt['title'])}</strong>",
+        html.escape(txt["explanation"]),
+    ]
+    if txt.get("expected_impact"):
+        parts.append(f"<em>Ожидаемый эффект:</em> {html.escape(txt['expected_impact'])}")
+    if changes:
+        parts.append(f"<em>Изменения параметров:</em> {html.escape('; '.join(changes))}")
+    return "<li>" + "<br/>".join(parts) + "</li>"
 
 
 def _summary_ru(m: Dict[str, Any], slice_label: str) -> str:
@@ -321,6 +310,7 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
                 "explanation": r.explanation,
                 "proposed_changes": r.proposed_changes_json,
                 "expected_impact": r.expected_impact,
+                "i18n": (r.text_json or {}).get("i18n") or {},
             }
             for r in recs
         ],

@@ -165,6 +165,7 @@ def run_experiment_pipeline(
                 explanation=rec["explanation"],
                 proposed_changes_json=rec["proposed_changes_json"],
                 expected_impact=rec["expected_impact"],
+                text_json={**(rec.get("text") or {}), "i18n": rec.get("i18n") or {}},
             )
         )
 

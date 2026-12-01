@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 
 from ..config import get_settings
+from .rec_texts import with_texts
 
 
 def _avg(values: List[float]) -> float:
@@ -90,11 +91,6 @@ def _span(values: List[float], fmt: str) -> Optional[str]:
         return None
     lo, hi = min(values), max(values)
     return format(lo, fmt) if lo == hi else f"{format(lo, fmt)}–{format(hi, fmt)}"
-
-
-def _observation(prefix: str, span: Optional[str], suffix: str) -> str:
-    """A measured observation sentence, or an empty string when there is no measurement."""
-    return f" {prefix}{span}{suffix}" if span else ""
 
 
 def analyze_experiment_deterministic(
@@ -185,26 +181,26 @@ def analyze_experiment_deterministic(
             ua_cfg["threshold"] = new_thresh
             ua_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "unusual_amount",
-                    "issue_category": "missed_amount_outliers",
-                    "param_basis": ua_basis,
-                    "severity": "high" if ua_sm["recall"] < 0.65 else "medium",
-                    "title": "Lower unusual amount multiplier threshold and raise rule weight",
-                    "explanation": (
-                        f"{ua_sm['false_negatives']} unusual-amount risk events scored avg {avg_score:.1f} (< {decision_threshold:.1f})."
-                        + _observation(
-                            "Missed events had amount-to-typical-max ratios of ",
-                            _span(_missed_rule_values(ua_fns, "unusual_amount", "x_max"), ".1f"),
-                            f"x against the {old_thresh}x threshold.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "threshold": {"old": old_thresh, "new": new_thresh},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "unusual_amount",
+                        "issue_category": "missed_amount_outliers",
+                        "param_basis": ua_basis,
+                        "severity": "high" if ua_sm["recall"] < 0.65 else "medium",
+                        "proposed_changes_json": {
+                            "threshold": {"old": old_thresh, "new": new_thresh},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": "Captures moderate-to-high amount deviations when paired with channel/recipient context.",
-                }
+                    "missed_amount_outliers",
+                    {
+                        "n": ua_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "threshold": f"{decision_threshold:.1f}",
+                        "ratio_span": _span(_missed_rule_values(ua_fns, "unusual_amount", "x_max"), ".1f"),
+                        "old_thresh": f"{old_thresh}",
+                    },
+                )
             )
 
     # New Recipient Risk diagnostics
@@ -221,27 +217,28 @@ def analyze_experiment_deterministic(
             nr_cfg["context_amount_ratio"] = new_ctx
             nr_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "new_recipient_risk",
-                    "issue_category": "missed_new_recipient_context",
-                    # The amount-to-average ratio is not in the decision trace, so this change cannot be measured.
-                    "param_basis": {"context_amount_ratio": "fixed_step", "weight": "fixed_step"},
-                    "severity": "high" if nr_sm["recall"] < 0.65 else "medium",
-                    "title": "Tighten contextual amount ratio for new recipients",
-                    "explanation": (
-                        f"{nr_sm['false_negatives']} risky new-recipient transfers scored avg {avg_score:.1f}."
-                        + _observation(
-                            "Missed transfers carried ",
-                            _span(_missed_rule_values(nr_fns, "new_recipient_risk", "signals"), ".0f"),
-                            f" contextual signals; the rule requires {max(1, int(round(float(nr_cfg.get('threshold', 2.0)))))}.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "new_recipient_risk",
+                        "issue_category": "missed_new_recipient_context",
+                        # The amount-to-average ratio is not in the decision trace, so this change cannot be measured.
+                        "param_basis": {"context_amount_ratio": "fixed_step", "weight": "fixed_step"},
+                        "severity": "high" if nr_sm["recall"] < 0.65 else "medium",
+                        "proposed_changes_json": {
+                            "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": f"Counts an elevated amount as a risk signal from {new_ctx}x the customer's average instead of {old_ctx}x.",
-                }
+                    "missed_new_recipient_context",
+                    {
+                        "n": nr_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "signals_span": _span(_missed_rule_values(nr_fns, "new_recipient_risk", "signals"), ".0f"),
+                        "required": max(1, int(round(float(nr_cfg.get("threshold", 2.0))))),
+                        "new_ctx": f"{new_ctx}",
+                        "old_ctx": f"{old_ctx}",
+                    },
+                )
             )
 
     # Duplicate Payment diagnostics
@@ -262,26 +259,26 @@ def analyze_experiment_deterministic(
             dp_cfg["window_minutes"] = new_win
             dp_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "duplicate_payment",
-                    "issue_category": "narrow_duplicate_window",
-                    "param_basis": dp_basis,
-                    "severity": "critical" if dp_sm["recall"] < 0.5 else "high",
-                    "title": "Expand duplicate payment detection window and weight",
-                    "explanation": (
-                        f"{dp_sm['false_negatives']} duplicate payment events were missed (avg score={avg_score:.1f})."
-                        + _observation(
-                            "Missed retries came ",
-                            _span(_missed_rule_values(dp_fns, "duplicate_payment", "min"), ".1f"),
-                            f" min after the matching payment; the window is {old_win} min.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "window_minutes": {"old": old_win, "new": new_win},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "duplicate_payment",
+                        "issue_category": "narrow_duplicate_window",
+                        "param_basis": dp_basis,
+                        "severity": "critical" if dp_sm["recall"] < 0.5 else "high",
+                        "proposed_changes_json": {
+                            "window_minutes": {"old": old_win, "new": new_win},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": f"Matches near-identical retries up to {new_win} minutes after the original payment.",
-                }
+                    "narrow_duplicate_window",
+                    {
+                        "n": dp_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "min_span": _span(_missed_rule_values(dp_fns, "duplicate_payment", "min"), ".1f"),
+                        "old_win": old_win,
+                        "new_win": new_win,
+                    },
+                )
             )
 
     # Suspicious Sequence & Frequency diagnostics
@@ -312,27 +309,29 @@ def analyze_experiment_deterministic(
             ss_cfg["threshold"] = new_thresh
             ss_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "suspicious_sequence",
-                    "issue_category": "missed_burst_sequences",
-                    "param_basis": ss_basis,
-                    "severity": "high" if ss_sm["recall"] < 0.65 else "medium",
-                    "title": "Widen sequence burst window and lower burst count threshold",
-                    "explanation": (
-                        f"{ss_sm['false_negatives']} sequence anomalies were missed (avg score={avg_score:.1f})."
-                        + _observation(
-                            "Missed sequences had ",
-                            _span(_missed_rule_values(ss_fns, "suspicious_sequence", "tx/"), ".0f"),
-                            f" operations in the {old_win}-min window; the burst threshold is {old_thresh:g}.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "window_minutes": {"old": old_win, "new": new_win},
-                        "threshold": {"old": old_thresh, "new": new_thresh},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "suspicious_sequence",
+                        "issue_category": "missed_burst_sequences",
+                        "param_basis": ss_basis,
+                        "severity": "high" if ss_sm["recall"] < 0.65 else "medium",
+                        "proposed_changes_json": {
+                            "window_minutes": {"old": old_win, "new": new_win},
+                            "threshold": {"old": old_thresh, "new": new_thresh},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": f"Flags bursts of {new_thresh:g}+ operations within {new_win} min; the dampening for routine business B2B invoices is unchanged.",
-                }
+                    "missed_burst_sequences",
+                    {
+                        "n": ss_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "ops_span": _span(_missed_rule_values(ss_fns, "suspicious_sequence", "tx/"), ".0f"),
+                        "old_win": old_win,
+                        "old_thresh": f"{old_thresh:g}",
+                        "new_thresh": f"{new_thresh:g}",
+                        "new_win": new_win,
+                    },
+                )
             )
 
         if uf_cfg.get("enabled", True) and float(uf_cfg.get("threshold", 5.0)) > 4.0:
@@ -340,18 +339,16 @@ def analyze_experiment_deterministic(
             new_uf_t = round(max(3.0, old_uf_t - 1.0), 1)
             uf_cfg["threshold"] = new_uf_t
             recommendations.append(
-                {
-                    "target_rule": "unusual_frequency",
-                    "issue_category": "velocity_sensitivity",
-                    "severity": "medium",
-                    "title": "Adjust rolling hourly velocity threshold",
-                    "explanation": (
-                        f"Lowering frequency threshold from {old_uf_t} to {new_uf_t} tx/hour adds velocity score "
-                        f"to rapid sequences; its effect on false positives is measured in validation."
-                    ),
-                    "proposed_changes_json": {"threshold": {"old": old_uf_t, "new": new_uf_t}},
-                    "expected_impact": "Reinforces sequence detection through correlated velocity signals.",
-                }
+                with_texts(
+                    {
+                        "target_rule": "unusual_frequency",
+                        "issue_category": "velocity_sensitivity",
+                        "severity": "medium",
+                        "proposed_changes_json": {"threshold": {"old": old_uf_t, "new": new_uf_t}},
+                    },
+                    "velocity_sensitivity",
+                    {"old": f"{old_uf_t}", "new": f"{new_uf_t}"},
+                )
             )
 
     # Structuring / Smurfing diagnostics
@@ -387,33 +384,31 @@ def analyze_experiment_deterministic(
             st_cfg["context_amount_ratio"] = new_ctx
             st_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "structuring_smurfing",
-                    "issue_category": "missed_structuring_splits",
-                    "param_basis": st_basis,
-                    "severity": "high" if st_sm["recall"] < 0.7 else "medium",
-                    "title": f"Widen structuring window and detect {new_thresh:g}-slice sub-threshold splitting",
-                    "explanation": (
-                        f"{st_sm['false_negatives']} structuring transfers were missed (avg score={avg_score:.1f})."
-                        + _observation(
-                            "Missed series had ",
-                            _span(_missed_rule_values(st_fns, "structuring_smurfing", "slices"), ".0f"),
-                            f" slices inside the {old_win}-min window; the rule requires {old_thresh:g}.",
-                        )
-                        + _observation(
-                            "Series with enough slices reached a cumulative ",
-                            _span(_missed_rule_values(st_fns, "structuring_smurfing", "x_cum"), ".2f"),
-                            f"x of typical max against the {old_ctx}x threshold.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "window_minutes": {"old": old_win, "new": new_win},
-                        "threshold": {"old": old_thresh, "new": new_thresh},
-                        "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "structuring_smurfing",
+                        "issue_category": "missed_structuring_splits",
+                        "param_basis": st_basis,
+                        "severity": "high" if st_sm["recall"] < 0.7 else "medium",
+                        "proposed_changes_json": {
+                            "window_minutes": {"old": old_win, "new": new_win},
+                            "threshold": {"old": old_thresh, "new": new_thresh},
+                            "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": "Catches cumulative near-threshold structuring series while avoiding single normal errands.",
-                }
+                    "missed_structuring_splits",
+                    {
+                        "n": st_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "slices_span": _span(_missed_rule_values(st_fns, "structuring_smurfing", "slices"), ".0f"),
+                        "cum_span": _span(_missed_rule_values(st_fns, "structuring_smurfing", "x_cum"), ".2f"),
+                        "old_win": old_win,
+                        "old_thresh": f"{old_thresh:g}",
+                        "new_thresh": f"{new_thresh:g}",
+                        "old_ctx": f"{old_ctx}",
+                    },
+                )
             )
 
     # Account Takeover (ATO) diagnostics
@@ -442,28 +437,27 @@ def analyze_experiment_deterministic(
             ato_cfg["context_amount_ratio"] = new_ctx
             ato_cfg["weight"] = new_weight
             recommendations.append(
-                {
-                    "target_rule": "account_takeover_ato",
-                    "issue_category": "missed_account_takeover",
-                    "param_basis": ato_basis,
-                    "severity": "high" if ato_sm["recall"] < 0.7 else "medium",
-                    "title": "Extend device/geo shift lookback for rapid new-recipient cash-out",
-                    "explanation": (
-                        f"{ato_sm['false_negatives']} ATO transfers were missed (avg score={avg_score:.1f})."
-                        + _observation(
-                            "Missed takeovers showed ",
-                            _span(_missed_rule_values(ato_fns, "account_takeover_ato", "signals"), ".0f"),
-                            f" takeover signals; the rule requires {max(2, int(round(float(ato_cfg.get('threshold', 2.0)))))} "
-                            f"within a {old_win}-min device/geo lookback.",
-                        )
-                    ),
-                    "proposed_changes_json": {
-                        "window_minutes": {"old": old_win, "new": new_win},
-                        "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
-                        "weight": {"old": old_weight, "new": new_weight},
+                with_texts(
+                    {
+                        "target_rule": "account_takeover_ato",
+                        "issue_category": "missed_account_takeover",
+                        "param_basis": ato_basis,
+                        "severity": "high" if ato_sm["recall"] < 0.7 else "medium",
+                        "proposed_changes_json": {
+                            "window_minutes": {"old": old_win, "new": new_win},
+                            "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
+                            "weight": {"old": old_weight, "new": new_weight},
+                        },
                     },
-                    "expected_impact": "Detects session takeover followed by an atypical transfer to a new payee without penalizing ordinary travel.",
-                }
+                    "missed_account_takeover",
+                    {
+                        "n": ato_sm["false_negatives"],
+                        "avg_score": f"{avg_score:.1f}",
+                        "signals_span": _span(_missed_rule_values(ato_fns, "account_takeover_ato", "signals"), ".0f"),
+                        "required": max(2, int(round(float(ato_cfg.get("threshold", 2.0))))),
+                        "old_win": old_win,
+                    },
+                )
             )
 
     # Check if overall FPR is already high -> recommend raising decision_threshold or trimming noisy rule
@@ -479,22 +473,21 @@ def analyze_experiment_deterministic(
             old_dt = proposed_threshold
             proposed_threshold = new_dt
             recommendations.append(
-                {
-                    "target_rule": "global",
-                    "issue_category": "high_false_positive_rate",
-                    "severity": "high",
-                    "title": "Raise global decision threshold to curb false blocks",
-                    "explanation": (
-                        f"False positive rate reached {overall_fpr:.1%} ({len(fp_cases)} legitimate transactions blocked). "
-                        + (
-                            f"Lowest-precision rule is '{noisy[0]['rule']}' ({noisy[0]['trigger_precision']:.1%} precision)."
-                            if noisy
-                            else ""
-                        )
-                    ),
-                    "proposed_changes_json": {"decision_threshold": {"old": old_dt, "new": new_dt}},
-                    "expected_impact": "Reduces false blocks on borderline legitimate transactions.",
-                }
+                with_texts(
+                    {
+                        "target_rule": "global",
+                        "issue_category": "high_false_positive_rate",
+                        "severity": "high",
+                        "proposed_changes_json": {"decision_threshold": {"old": old_dt, "new": new_dt}},
+                    },
+                    "high_false_positive_rate",
+                    {
+                        "fpr": f"{overall_fpr:.1%}",
+                        "n_fp": len(fp_cases),
+                        "rule": noisy[0]["rule"] if noisy else None,
+                        "rule_precision": f"{noisy[0]['trigger_precision']:.1%}" if noisy else None,
+                    },
+                )
             )
     elif len(fn_cases) > 0 and metrics.get("recall", 0.0) < 0.72 and proposed_threshold > 48.0:
         # Check if many FNs cluster just below decision_threshold
@@ -503,18 +496,16 @@ def analyze_experiment_deterministic(
             old_dt = proposed_threshold
             proposed_threshold = round(max(46.0, decision_threshold - 5.0), 1)
             recommendations.append(
-                {
-                    "target_rule": "global",
-                    "issue_category": "near_threshold_misses",
-                    "severity": "medium",
-                    "title": "Slightly lower decision threshold for near-miss risk scores",
-                    "explanation": (
-                        f"{len(near_miss)}/{len(fn_cases)} missed risk events scored within 10 points below "
-                        f"threshold {old_dt:.1f}."
-                    ),
-                    "proposed_changes_json": {"decision_threshold": {"old": old_dt, "new": proposed_threshold}},
-                    "expected_impact": "Converts borderline multi-signal detections into alerts; validate FPR impact before adopting.",
-                }
+                with_texts(
+                    {
+                        "target_rule": "global",
+                        "issue_category": "near_threshold_misses",
+                        "severity": "medium",
+                        "proposed_changes_json": {"decision_threshold": {"old": old_dt, "new": proposed_threshold}},
+                    },
+                    "near_threshold_misses",
+                    {"n_near": len(near_miss), "n_fn": len(fn_cases), "old_dt": f"{old_dt:.1f}"},
+                )
             )
 
     # Explainability summary for False Positives & False Negatives

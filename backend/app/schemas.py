@@ -246,6 +246,21 @@ class RecommendationView(BaseModel):
     explanation: str
     proposed_changes_json: Dict[str, Any]
     expected_impact: str
+    # Texts in every language (ru, kk, en), rendered from the same measured parameters.
+    i18n: Dict[str, Dict[str, str]] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _i18n_from_text_json(cls, data: Any) -> Any:
+        text_json = getattr(data, "text_json", None)
+        if text_json is not None and not isinstance(data, dict):
+            return {
+                **{k: getattr(data, k) for k in (
+                    "id", "target_rule", "issue_category", "severity", "title",
+                    "explanation", "proposed_changes_json", "expected_impact")},
+                "i18n": (text_json or {}).get("i18n") or {},
+            }
+        return data
 
 
 class ExperimentDetailResponse(BaseModel):
