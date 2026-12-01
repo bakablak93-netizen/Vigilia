@@ -619,6 +619,11 @@ def test_blackbox_vs_whitebox_strict_separation(client: TestClient):
         assert bb_policy["scope"] == "external_threshold_and_routing_only"
         assert bb_policy["has_risk_scores"] is True
         assert set(bb_evo["proposed_config_json"].keys()).issubset({"block_threshold", "review_threshold"})
+        # The engine's own review threshold is not observable in black-box mode: it must be recorded as
+        # unknown, never copied from the block threshold.
+        bb_snapshot = bb_evo["baseline_config_snapshot_json"]
+        assert bb_snapshot["review_threshold"] is None
+        assert bb_snapshot["review_threshold_source"] == "unknown"
 
         # Validate Black-Box score cutoff + routing candidate directly without touching internal vendor rules
         r_bb_val = client.post(

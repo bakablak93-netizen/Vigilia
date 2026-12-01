@@ -385,7 +385,8 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                       <div className="p-2.5 rounded-xl bg-[#202522]">
                         <div className="text-[#77837C]">{t.v33.metaBatches}</div>
                         <div className="font-mono text-[#F4F6F4] mt-0.5">
-                          {Number(comp.batch_count ?? 1)} / {Number(comp.failed_requests ?? 0)}
+                          {comp.batch_count != null ? Number(comp.batch_count) : "—"} /{" "}
+                          {comp.failed_requests != null ? Number(comp.failed_requests) : "—"}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-xl bg-[#202522]">
@@ -393,7 +394,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                         <div className="font-mono text-[#F4F6F4] mt-0.5">
                           {comp.completeness_ratio != null
                             ? `${(Number(comp.completeness_ratio) * 100).toFixed(1)}%`
-                            : "100.0%"}
+                            : "—"}
                           {engineStatusObj
                             ? ` · ${engineStatusObj.online ? t.ext.connected : t.ext.disconnected}`
                             : ""}

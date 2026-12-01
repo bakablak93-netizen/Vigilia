@@ -275,14 +275,12 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               const scenRow = intelligence?.weakness_explorer.find(
                 (r) => r.scenario_type === w.scenarioType
               );
+              // Only a real example of this weakness (a miss or a false block); never a correctly handled transaction.
               const sampleTx: TransactionInspectorItem | undefined =
                 (intelligence?.transaction_inspector_samples || []).find((s) =>
                   w.id.startsWith("fp-")
                     ? s.scenario_type === w.scenarioType && s.outcome === "FP"
                     : s.scenario_type === w.scenarioType && s.outcome === "FN"
-                ) ||
-                (intelligence?.transaction_inspector_samples || []).find(
-                  (s) => s.scenario_type === w.scenarioType
                 );
               const story = buildWeaknessPlainStory(
                 scenarioLabel(w.scenarioType),
@@ -344,6 +342,12 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                           </strong>
                           {story.whatToCheck}
                         </p>
+
+                        {!sampleTx && (
+                          <div className="v4-surface-inset p-3 text-xs text-[#94A3B8]">
+                            {t.v5.sampleNotFound}
+                          </div>
+                        )}
 
                         {sampleTx && (
                           <div className="v4-surface-inset p-3 space-y-2">

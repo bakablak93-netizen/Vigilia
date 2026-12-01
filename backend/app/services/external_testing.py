@@ -1096,7 +1096,15 @@ def _build_blackbox_threshold_candidates(
     evaluated: List[Dict[str, Any]] = []
     best_cand: Optional[Dict[str, Any]] = None
     best_cand_obj = -1e9
-    base_snapshot = {"block_threshold": round(base_block, 1), "review_threshold": round(base_block, 1)}
+    # Black-box baseline: the engine's own review threshold is not observable, so it is recorded as unknown
+    # (None) instead of copying the block threshold. The block threshold is inferred from the lowest score the
+    # engine flagged; with no flagged scores it is unknown too.
+    base_snapshot = {
+        "block_threshold": round(base_block, 1) if pos_scores else None,
+        "review_threshold": None,
+        "block_threshold_source": "inferred_min_flagged_score" if pos_scores else "unknown",
+        "review_threshold_source": "unknown",
+    }
 
     for cand in raw_cands:
         adj, routing_counts = _apply_blackbox_policy_predictions(
@@ -1140,7 +1148,8 @@ def _build_blackbox_threshold_candidates(
         "internal_rules_modified": False,
         "has_risk_scores": True,
         "routing_supported": True,
-        "baseline_block_threshold": round(base_block, 1),
+        "baseline_block_threshold": round(base_block, 1) if pos_scores else None,
+        "baseline_block_threshold_source": "inferred_min_flagged_score" if pos_scores else "unknown",
         "recommended_block_threshold": sel["override"]["block_threshold"],
         "recommended_review_threshold": sel["override"]["review_threshold"],
         "routing_zones": {
@@ -1237,8 +1246,10 @@ def analyze_external_evolution(
                 if bb_best is not None:
                     bb_val_cmp = _compare_metric_dicts(val_bb_eval["metrics"], bb_best["validation_metrics"])
                     bb_baseline_snapshot = {
-                        "block_threshold": bb_policy.get("baseline_block_threshold", 60.0),
-                        "review_threshold": bb_policy.get("baseline_block_threshold", 60.0),
+                        "block_threshold": bb_policy.get("baseline_block_threshold"),
+                        "review_threshold": None,
+                        "block_threshold_source": bb_policy.get("baseline_block_threshold_source", "unknown"),
+                        "review_threshold_source": "unknown",
                     }
 
         run = ExternalEvolutionRun(

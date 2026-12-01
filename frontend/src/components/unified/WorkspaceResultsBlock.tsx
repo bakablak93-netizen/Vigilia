@@ -604,7 +604,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                                       <span className="font-sans text-[#B8C0BC]">
                                                         {ruleLabel(r.rule_name)}:
                                                       </span>
-                                                      {r.actual_value ?? 0}/{r.threshold_value ?? "—"}
+                                                      {r.actual_value ?? "—"}/{r.threshold_value ?? "—"}
                                                       {r.metric_unit ? ` ${r.metric_unit}` : ""}
                                                     </span>
                                                   ))}
