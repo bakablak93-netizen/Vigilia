@@ -243,7 +243,23 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const candMissedAmt = cand.missed_fraud_amount ?? 0;
   const basePreventedAmt = base.prevented_fraud_amount ?? 0;
   const candPreventedAmt = cand.prevented_fraud_amount ?? 0;
-  const savedDeltaAmt = Math.max(0, candPreventedAmt - basePreventedAmt);
+  // Signed: a candidate that prevents less money must show a loss, not "+0".
+  const preventedDeltaAmt = candPreventedAmt - basePreventedAmt;
+  const preventedDeltaSign = preventedDeltaAmt > 0.5 ? 1 : preventedDeltaAmt < -0.5 ? -1 : 0;
+  const preventedDeltaClass =
+    preventedDeltaSign > 0 ? "text-[#22C55E]" : preventedDeltaSign < 0 ? "text-rose-400" : "text-[#94A3B8]";
+  const preventedDeltaPrefix = preventedDeltaSign > 0 ? "+" : preventedDeltaSign < 0 ? "−" : "";
+  const preventedDeltaSuffix =
+    preventedDeltaSign > 0 ? t.v5.savedHeroSuffix : preventedDeltaSign < 0 ? t.v5.lostSuffix : t.v5.unchangedSuffix;
+  // "After" card is styled as a win only for a real, non-worse new version:
+  // neutral when nothing changed, red when the candidate regressed.
+  const activeVerdict = evolutionRun?.verdict ?? externalEvolution?.verdict ?? null;
+  const regressed = activeVerdict === "rejected_regression" || cand.recall < base.recall - 1e-9;
+  const afterTone = noImprovement
+    ? { box: "bg-white/[0.04]", text: "text-[#CBD5E1]", bar: "bg-[#94A3B8]", track: "bg-white/10" }
+    : regressed
+      ? { box: "bg-[#EF4444]/10", text: "text-rose-400", bar: "bg-rose-400", track: "bg-rose-400/15" }
+      : { box: "bg-[#16A34A]/10", text: "text-[#22C55E]", bar: "bg-[#22C55E]", track: "bg-[#22C55E]/15" };
   const baseRecallPct = base.recall * 100;
   const candRecallPct = cand.recall * 100;
   const candFprPct = cand.false_positive_rate * 100;
@@ -342,7 +358,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   const scenarioBarChartData = useMemo(
     () =>
-      attackScenarios.map((sc) => ({
+      // Recall only exists for scenarios with real threats; others are left out instead of drawn as 0%.
+      attackScenarios.filter((sc) => (sc.actual_risk_events ?? 0) > 0).map((sc) => ({
         name: scenarioLabel(sc.scenario_type),
         before: Number(((sc.baseline_recall ?? 0) * 100).toFixed(1)),
         after: Number(((sc.candidate_recall ?? 0) * 100).toFixed(1)),
@@ -414,28 +431,28 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </div>
 
             {/* СТАЛО — VIGILIA */}
-            <div className="rounded-2xl bg-[#16A34A]/10 p-5 space-y-3">
+            <div className={`rounded-2xl ${afterTone.box} p-5 space-y-3`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#22C55E]">
+                <span className={`text-xs font-bold uppercase tracking-wider ${afterTone.text}`}>
                   {t.v5.afterVigiliaTitle}
                 </span>
-                <span className="text-xs font-mono text-[#22C55E]">
+                <span className={`text-xs font-mono ${afterTone.text}`}>
                   {candidateVersion}
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl xl:text-[28px] font-bold text-[#22C55E] tabular-nums whitespace-nowrap">
+                <span className={`text-2xl xl:text-[28px] font-bold ${afterTone.text} tabular-nums whitespace-nowrap`}>
                   <AnimatedNumber value={candMissedAmt} formatter={formatKzt} />
                 </span>
-                <span className="text-base font-bold text-[#22C55E] font-mono tabular-nums whitespace-nowrap shrink-0">
+                <span className={`text-base font-bold ${afterTone.text} font-mono tabular-nums whitespace-nowrap shrink-0`}>
                   <AnimatedNumber value={candRecallPct} decimals={1} suffix="%" />
                 </span>
               </div>
 
-              <div className="h-2 w-full rounded-full bg-[#22C55E]/15 overflow-hidden">
+              <div className={`h-2 w-full rounded-full ${afterTone.track} overflow-hidden`}>
                 <div
-                  className="h-full rounded-full bg-[#22C55E] transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className={`h-full rounded-full ${afterTone.bar} transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
                   style={{ width: barsMounted ? `${Math.min(100, candRecallPct)}%` : "0%" }}
                 />
               </div>
@@ -445,10 +462,13 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           {/* Bottom Summary: +X ₸ спасено & FPR */}
           <div className="v4-surface-inset p-4 flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-[#94A3B8]">{t.v4h.bizSavedMore}</div>
-              <div className="text-xl font-bold text-[#22C55E] tabular-nums whitespace-nowrap">
-                +<AnimatedNumber value={savedDeltaAmt} formatter={formatKzt} />{" "}
-                <span className="text-sm font-semibold">{t.v5.savedHeroSuffix}</span>
+              <div className="text-xs text-[#94A3B8]">
+                {preventedDeltaSign < 0 ? t.v5.preventedLessLabel : t.v4h.bizSavedMore}
+              </div>
+              <div className={`text-xl font-bold ${preventedDeltaClass} tabular-nums whitespace-nowrap`}>
+                {preventedDeltaPrefix}
+                <AnimatedNumber value={Math.abs(preventedDeltaAmt)} formatter={formatKzt} />{" "}
+                <span className="text-sm font-semibold">{preventedDeltaSuffix}</span>
               </div>
             </div>
             <div className="text-right">
@@ -701,9 +721,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </div>
 
             <div className="space-y-2">
+              {attackScenarios.length === 0 && (
+                <div className="text-xs text-[#94A3B8]">{t.v5.noScenarioData}</div>
+              )}
               {attackScenarios.map((sc) => {
-                const afterPct = (sc.candidate_recall ?? 0) * 100;
-                const deltaPct = (sc.recall_delta ?? 0) * 100;
+                // Recall is undefined for a scenario with no real threats: show a dash, not 0%.
+                const hasRecall = (sc.actual_risk_events ?? 0) > 0 && sc.candidate_recall !== null && sc.candidate_recall !== undefined;
+                const afterPct = hasRecall ? (sc.candidate_recall as number) * 100 : 0;
+                const deltaPct = hasRecall ? (sc.recall_delta ?? 0) * 100 : 0;
                 return (
                   <div key={sc.scenario_type} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
@@ -712,18 +737,23 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       </span>
                       <span className="font-mono tabular-nums shrink-0 whitespace-nowrap">
                         <span className="text-[#F1F5F9] font-semibold">
-                          {afterPct.toFixed(0)}%
+                          {hasRecall ? `${afterPct.toFixed(0)}%` : "—"}
                         </span>
                         {deltaPct > 0.5 && (
                           <span className="text-[#22C55E] font-bold ml-1.5">
                             +{deltaPct.toFixed(0)}%
                           </span>
                         )}
+                        {deltaPct < -0.5 && (
+                          <span className="text-rose-400 font-bold ml-1.5">
+                            −{Math.abs(deltaPct).toFixed(0)}%
+                          </span>
+                        )}
                       </span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-[#0B100E] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#22C55E] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        className={`h-full rounded-full ${deltaPct < -0.5 ? "bg-rose-400" : "bg-[#22C55E]"} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
                         style={{ width: barsMounted ? `${Math.min(100, afterPct)}%` : "0%" }}
                       />
                     </div>
@@ -770,8 +800,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             <div className="text-base font-bold text-[#22C55E] tabular-nums whitespace-nowrap">
               {formatKzt(basePreventedAmt)} → {formatKzt(candPreventedAmt)}
             </div>
-            <div className="text-xs font-mono text-[#22C55E]">
-              +{formatKzt(savedDeltaAmt)}
+            <div className={`text-xs font-mono ${preventedDeltaClass}`}>
+              {preventedDeltaPrefix}
+              {formatKzt(Math.abs(preventedDeltaAmt))} {preventedDeltaSuffix}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
@@ -1032,10 +1063,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     {sc.actual_risk_events ?? "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-rose-400">
-                    {sc.baseline_recall !== null ? `${(sc.baseline_recall * 100).toFixed(1)}%` : "—"}
+                    {sc.baseline_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${(sc.baseline_recall * 100).toFixed(1)}%` : "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#22C55E] font-bold">
-                    {sc.candidate_recall !== null ? `${(sc.candidate_recall * 100).toFixed(1)}%` : "—"}
+                    {sc.candidate_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${(sc.candidate_recall * 100).toFixed(1)}%` : "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#CBD5E1]">
                     {sc.baseline_fn ?? "—"} → {sc.candidate_fn ?? "—"}
