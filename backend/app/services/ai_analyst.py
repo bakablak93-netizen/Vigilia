@@ -6,7 +6,7 @@ from copy import deepcopy
 import json
 import math
 import re
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 import urllib.error
 import urllib.request
 
@@ -59,14 +59,22 @@ def _missed_device_ages(cases: Sequence[Dict[str, Any]]) -> List[float]:
 WINDOW_SHIFT_MARGIN = 0.15
 
 
-def _cover_window(old_win: int, observed: List[float], cap: int) -> Optional[int]:
+def _cover_window(old_win: int, step_win: int, observed: List[float], cap: int) -> Tuple[int, bool]:
     """
-    Window (minutes) that covers every observed miss plus the stress-test timing margin, never below the
-    current window and never above cap; None when nothing was measured.
+    Proposed window (minutes) and whether the measurement set it.
+
+    Measurements may only widen the window: misses on the validation split show the minimum window needed,
+    not that a wider one is unnecessary. So the floor is the previous fixed step (and never below the current
+    window), the ceiling is cap, and the measured value is the longest observed miss plus the stress-test
+    timing margin. Returns (window, True) only when the measurement widened it beyond the floor.
     """
+    floor = max(old_win, step_win)
     if not observed:
-        return None
-    return int(min(cap, max(old_win, math.ceil(max(observed) * (1 + WINDOW_SHIFT_MARGIN)) + 1)))
+        return int(min(cap, floor)), False
+    measured = math.ceil(max(observed) * (1 + WINDOW_SHIFT_MARGIN)) + 1
+    if measured <= floor:
+        return int(min(cap, floor)), False
+    return int(min(cap, measured)), True
 
 
 def _cover_threshold(old: float, observed: List[float], floor: float, margin: float, digits: int) -> Optional[float]:
@@ -244,10 +252,11 @@ def analyze_experiment_deterministic(
         avg_score = _avg([float(r["risk_score"]) for r in dp_fns])
         old_win = int(dp_cfg.get("window_minutes", 5))
         old_weight = float(dp_cfg.get("weight", 34.0))
-        # Window: cover the longest delay between a missed retry and its matching payment, capped at 30 min.
-        measured_win = _cover_window(old_win, _missed_rule_values(dp_fns, "duplicate_payment", "min"), cap=30)
-        new_win = measured_win if measured_win is not None else min(20, max(old_win + 7, 15))
-        dp_basis = {"window_minutes": "measured" if measured_win is not None else "fixed_step", "weight": "fixed_step"}
+        # Window: at least the previous fixed step; widened (up to 30 min) when a missed retry came later.
+        new_win, dp_measured = _cover_window(
+            old_win, min(20, max(old_win + 7, 15)), _missed_rule_values(dp_fns, "duplicate_payment", "min"), cap=30
+        )
+        dp_basis = {"window_minutes": "measured" if dp_measured else "fixed_step", "weight": "fixed_step"}
         new_weight = round(min(44.0, old_weight + 6.0), 1)
         if new_win != old_win or new_weight != old_weight:
             dp_cfg["window_minutes"] = new_win
@@ -416,13 +425,14 @@ def analyze_experiment_deterministic(
         old_win = int(ato_cfg.get("window_minutes", 10))
         old_ctx = float(ato_cfg.get("context_amount_ratio", 3.2))
         old_weight = float(ato_cfg.get("weight", 24.0))
-        # Lookback: cover the oldest device/geo change among missed takeovers, capped at 60 min.
-        # The amount ratio cannot be measured (it is not in the trace).
-        measured_win = _cover_window(old_win, _missed_device_ages(ato_fns), cap=60)
-        new_win = measured_win if measured_win is not None else min(45, max(old_win + 20, 30))
+        # Lookback: at least the previous fixed step; widened (up to 60 min) when a missed takeover's device/geo
+        # change was older. The amount ratio cannot be measured (it is not in the trace).
+        new_win, ato_measured = _cover_window(
+            old_win, min(45, max(old_win + 20, 30)), _missed_device_ages(ato_fns), cap=60
+        )
         new_ctx = round(max(1.65, old_ctx - 1.45), 2)
         ato_basis = {
-            "window_minutes": "measured" if measured_win is not None else "fixed_step",
+            "window_minutes": "measured" if ato_measured else "fixed_step",
             "context_amount_ratio": "fixed_step",
             "weight": "fixed_step",
         }

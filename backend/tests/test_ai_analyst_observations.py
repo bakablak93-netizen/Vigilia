@@ -200,7 +200,7 @@ def test_windows_are_fitted_to_measured_misses_with_shift_margin():
         _fn("D1", "duplicate_payment", "duplicate_payment", 10.0, "min"),
         _fn("D2", "duplicate_payment", "duplicate_payment", 18.0, "min"),
         _ato_fn("A1", 12.0),
-        _ato_fn("A2", 21.0),
+        _ato_fn("A2", 33.0),
     ]
     out = _run(results, [_scenario("duplicate_payment", 2, 4), _scenario("account_takeover_ato", 2, 4)])
 
@@ -210,7 +210,7 @@ def test_windows_are_fitted_to_measured_misses_with_shift_margin():
     assert dp["param_basis"]["window_minutes"] == "measured"
 
     ato = _rec(out, "account_takeover_ato")
-    assert ato["proposed_changes_json"]["window_minutes"]["new"] == 26  # ceil(21 * 1.15) + 1
+    assert ato["proposed_changes_json"]["window_minutes"]["new"] == 39  # ceil(33 * 1.15) + 1, above the 30-min step
     assert ato["param_basis"]["window_minutes"] == "measured"
     assert ato["param_basis"]["context_amount_ratio"] == "fixed_step"
 
@@ -227,9 +227,32 @@ def test_windows_never_shrink_and_respect_caps():
         [_scenario("duplicate_payment", 1, 4)],
     )
     dp = _rec(out, "duplicate_payment")
-    # The measured window (3) would be below the current 5-min window, so the window is not narrowed;
-    # only the weight changes.
-    assert "window_minutes" not in dp["proposed_changes_json"] or dp["proposed_changes_json"]["window_minutes"]["new"] >= 5
+    # The measured window (3) is below the previous fixed step, so the step (15) is kept.
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 15
+    assert dp["param_basis"]["window_minutes"] == "fixed_step"
+
+
+def test_measured_window_never_narrower_than_previous_fixed_step():
+    """Data may only widen a window: misses within the previous step keep the step (duplicates 15, ATO 30)."""
+    results = [
+        _fn("D1", "duplicate_payment", "duplicate_payment", 4.0, "min"),
+        _fn("D2", "duplicate_payment", "duplicate_payment", 9.0, "min"),  # ceil(9 * 1.15) + 1 = 12 < 15
+        _ato_fn("A1", 5.0),
+        _ato_fn("A2", 12.0),  # ceil(12 * 1.15) + 1 = 15 < 30
+    ]
+    out = _run(results, [_scenario("duplicate_payment", 2, 4), _scenario("account_takeover_ato", 2, 4)])
+
+    dp = _rec(out, "duplicate_payment")
+    assert dp["proposed_changes_json"]["window_minutes"]["new"] == 15
+    assert dp["param_basis"]["window_minutes"] == "fixed_step"
+
+    ato = _rec(out, "account_takeover_ato")
+    assert ato["proposed_changes_json"]["window_minutes"]["new"] == 30
+    assert ato["param_basis"]["window_minutes"] == "fixed_step"
+
+    # ATO cap stays at 60 when the data asks for more.
+    out = _run([_ato_fn("A3", 90.0)], [_scenario("account_takeover_ato", 1, 4)])
+    assert _rec(out, "account_takeover_ato")["proposed_changes_json"]["window_minutes"]["new"] == 60
 
 
 def test_falls_back_to_fixed_step_without_traces():
