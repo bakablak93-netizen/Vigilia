@@ -10,6 +10,13 @@ def _safe_div(num: float, den: float) -> float:
     return round(num / den, 4) if den > 0 else 0.0
 
 
+def _is_review(r: Dict[str, Any]) -> bool:
+    """A decision routed to manual review (never auto-blocked)."""
+    if "routing_action" in r:
+        return r.get("routing_action") == "review" and r["predicted_label"] == 0
+    return r["predicted_label"] == 0 and r.get("risk_level") == "medium"
+
+
 def compute_binary_metrics(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """Compute confusion matrix and binary metrics with zero-division safety."""
     total = len(records)
@@ -59,13 +66,19 @@ def compute_binary_metrics(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         ),
         2,
     )
-    review_queue_count = sum(
-        1
-        for r in records
-        if r.get("routing_action") == "review"
-        or ("routing_action" not in r and r["predicted_label"] == 0 and r.get("risk_level") == "medium")
-    )
+    review_queue_count = sum(1 for r in records if _is_review(r))
     review_queue_rate = _safe_div(review_queue_count, total)
+
+    # Routing split of the risk events that were NOT auto-blocked (false negatives):
+    # "review" = held for manual review, "allowed" = passed straight through.
+    # missed_fraud_amount stays the sum of both so existing consumers keep their meaning.
+    review_fraud = [r for r in records if r["ground_truth_label"] == 1 and _is_review(r)]
+    allowed_fraud = [
+        r for r in records if r["predicted_label"] == 0 and r["ground_truth_label"] == 1 and not _is_review(r)
+    ]
+    review_fraud_amount = round(sum(float(r.get("amount_kzt", 0.0) or 0.0) for r in review_fraud), 2)
+    allowed_fraud_amount = round(sum(float(r.get("amount_kzt", 0.0) or 0.0) for r in allowed_fraud), 2)
+    review_legit_count = sum(1 for r in records if r["ground_truth_label"] == 0 and _is_review(r))
 
     risk_dist = {"low": 0, "medium": 0, "high": 0, "critical": 0}
     for r in records:
@@ -94,6 +107,11 @@ def compute_binary_metrics(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
             "false_decline_amount": false_decline_amount,
             "review_queue_count": review_queue_count,
             "review_queue_rate": review_queue_rate,
+            "review_fraud_count": len(review_fraud),
+            "review_fraud_amount": review_fraud_amount,
+            "allowed_fraud_count": len(allowed_fraud),
+            "allowed_fraud_amount": allowed_fraud_amount,
+            "review_legit_count": review_legit_count,
             "risk_level_distribution": risk_dist,
         },
         "confusion_matrix": {

@@ -61,6 +61,10 @@ def _compare_metric_dicts(base_m: Dict[str, Any], cand_m: Dict[str, Any]) -> Dic
         "false_decline_amount",
         "review_queue_count",
         "review_queue_rate",
+        "review_fraud_count",
+        "review_fraud_amount",
+        "allowed_fraud_count",
+        "allowed_fraud_amount",
     ]
     deltas: Dict[str, Any] = {}
     for k in keys:
