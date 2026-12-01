@@ -126,6 +126,7 @@ def get_experiment_detail(
                 "predicted_label": r.predicted_label,
                 "ground_truth_label": r.ground_truth_label,
                 "triggered_rules_json": r.triggered_rules_json,
+                "decision_trace_json": r.decision_trace_json,
             }
             for r in all_results_rows
         ],

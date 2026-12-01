@@ -15,6 +15,42 @@ def _avg(values: List[float]) -> float:
     return round(sum(values) / len(values), 2) if values else 0.0
 
 
+def _missed_rule_values(
+    cases: Sequence[Dict[str, Any]], rule: str, unit_prefix: Optional[str] = None
+) -> List[float]:
+    """
+    Actual values a rule measured on missed transactions, taken from each result's decision trace
+    (accepts the engine's "decision_trace" or the stored "decision_trace_json"). Only non-triggered
+    traces with a numeric value are used; returns [] when no trace is available.
+    """
+    values: List[float] = []
+    for r in cases:
+        trace = r.get("decision_trace") or r.get("decision_trace_json") or {}
+        for rt in trace.get("rules", []) or []:
+            if rt.get("rule_name") != rule or rt.get("triggered"):
+                continue
+            unit = str(rt.get("metric_unit") or "")
+            if unit_prefix is not None and not unit.startswith(unit_prefix):
+                continue
+            val = rt.get("actual_value")
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                values.append(float(val))
+    return values
+
+
+def _span(values: List[float], fmt: str) -> Optional[str]:
+    """'lo–hi' (or a single value) formatted with fmt, or None when nothing was measured."""
+    if not values:
+        return None
+    lo, hi = min(values), max(values)
+    return format(lo, fmt) if lo == hi else f"{format(lo, fmt)}–{format(hi, fmt)}"
+
+
+def _observation(prefix: str, span: Optional[str], suffix: str) -> str:
+    """A measured observation sentence, or an empty string when there is no measurement."""
+    return f" {prefix}{span}{suffix}" if span else ""
+
+
 def analyze_experiment_deterministic(
     metrics: Dict[str, Any],
     scenario_metrics: Sequence[Dict[str, Any]],
@@ -105,8 +141,12 @@ def analyze_experiment_deterministic(
                     "severity": "high" if ua_sm["recall"] < 0.65 else "medium",
                     "title": "Lower unusual amount multiplier threshold and raise rule weight",
                     "explanation": (
-                        f"{ua_sm['false_negatives']} unusual-amount risk events scored avg {avg_score:.1f} (< {decision_threshold:.1f}). "
-                        f"Threshold {old_thresh}x misses 3.2x–4.7x anomalies."
+                        f"{ua_sm['false_negatives']} unusual-amount risk events scored avg {avg_score:.1f} (< {decision_threshold:.1f})."
+                        + _observation(
+                            "Missed events had amount-to-typical-max ratios of ",
+                            _span(_missed_rule_values(ua_fns, "unusual_amount", "x_max"), ".1f"),
+                            f"x against the {old_thresh}x threshold.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "threshold": {"old": old_thresh, "new": new_thresh},
@@ -136,14 +176,18 @@ def analyze_experiment_deterministic(
                     "severity": "high" if nr_sm["recall"] < 0.65 else "medium",
                     "title": "Tighten contextual amount ratio for new recipients",
                     "explanation": (
-                        f"{nr_sm['false_negatives']} risky new-recipient transfers scored avg {avg_score:.1f}. "
-                        f"context_amount_ratio={old_ctx} missed elevated P2P transfers in the 1.6x–2.2x range."
+                        f"{nr_sm['false_negatives']} risky new-recipient transfers scored avg {avg_score:.1f}."
+                        + _observation(
+                            "Missed transfers carried ",
+                            _span(_missed_rule_values(nr_fns, "new_recipient_risk", "signals"), ".0f"),
+                            f" contextual signals; the rule requires {max(1, int(round(float(nr_cfg.get('threshold', 2.0)))))}.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "context_amount_ratio": {"old": old_ctx, "new": new_ctx},
                         "weight": {"old": old_weight, "new": new_weight},
                     },
-                    "expected_impact": "Improves detection of contextual new-recipient transfers while preserving clean daytime payees.",
+                    "expected_impact": f"Counts an elevated amount as a risk signal from {new_ctx}x the customer's average instead of {old_ctx}x.",
                 }
             )
 
@@ -167,14 +211,18 @@ def analyze_experiment_deterministic(
                     "severity": "critical" if dp_sm["recall"] < 0.5 else "high",
                     "title": "Expand duplicate payment detection window and weight",
                     "explanation": (
-                        f"{dp_sm['false_negatives']} duplicate payment events were missed (avg score={avg_score:.1f}). "
-                        f"Window of {old_win} min misses delayed retries occurring 6–15 minutes after the origin payment."
+                        f"{dp_sm['false_negatives']} duplicate payment events were missed (avg score={avg_score:.1f})."
+                        + _observation(
+                            "Missed retries came ",
+                            _span(_missed_rule_values(dp_fns, "duplicate_payment", "min"), ".1f"),
+                            f" min after the matching payment; the window is {old_win} min.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "window_minutes": {"old": old_win, "new": new_win},
                         "weight": {"old": old_weight, "new": new_weight},
                     },
-                    "expected_impact": "Catches delayed duplicate replay attacks within 15 minutes.",
+                    "expected_impact": f"Matches near-identical retries up to {new_win} minutes after the original payment.",
                 }
             )
 
@@ -202,15 +250,19 @@ def analyze_experiment_deterministic(
                     "severity": "high" if ss_sm["recall"] < 0.65 else "medium",
                     "title": "Widen sequence burst window and lower burst count threshold",
                     "explanation": (
-                        f"{ss_sm['false_negatives']} sequence anomalies were missed (avg score={avg_score:.1f}). "
-                        f"Burst threshold={old_thresh} in {old_win} min misses 3-step rapid drains."
+                        f"{ss_sm['false_negatives']} sequence anomalies were missed (avg score={avg_score:.1f})."
+                        + _observation(
+                            "Missed sequences had ",
+                            _span(_missed_rule_values(ss_fns, "suspicious_sequence", "tx/"), ".0f"),
+                            f" operations in the {old_win}-min window; the burst threshold is {old_thresh:g}.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "window_minutes": {"old": old_win, "new": new_win},
                         "threshold": {"old": old_thresh, "new": new_thresh},
                         "weight": {"old": old_weight, "new": new_weight},
                     },
-                    "expected_impact": "Improves detection of 3+ operation structuring bursts while keeping business B2B batch dampening.",
+                    "expected_impact": f"Flags bursts of {new_thresh:g}+ operations within {new_win} min; the dampening for routine business B2B invoices is unchanged.",
                 }
             )
 
@@ -225,8 +277,8 @@ def analyze_experiment_deterministic(
                     "severity": "medium",
                     "title": "Adjust rolling hourly velocity threshold",
                     "explanation": (
-                        f"Lowering frequency threshold from {old_uf_t} to {new_uf_t} tx/hour strengthens compound scoring "
-                        f"for rapid sequence attacks without penalizing low-volume normal activity."
+                        f"Lowering frequency threshold from {old_uf_t} to {new_uf_t} tx/hour adds velocity score "
+                        f"to rapid sequences; its effect on false positives is measured in validation."
                     ),
                     "proposed_changes_json": {"threshold": {"old": old_uf_t, "new": new_uf_t}},
                     "expected_impact": "Reinforces sequence detection through correlated velocity signals.",
@@ -257,10 +309,19 @@ def analyze_experiment_deterministic(
                     "target_rule": "structuring_smurfing",
                     "issue_category": "missed_structuring_splits",
                     "severity": "high" if st_sm["recall"] < 0.7 else "medium",
-                    "title": "Widen structuring window and detect 3-slice sub-threshold splitting",
+                    "title": f"Widen structuring window and detect {new_thresh:g}-slice sub-threshold splitting",
                     "explanation": (
-                        f"{st_sm['false_negatives']} structuring transfers were missed (avg score={avg_score:.1f}). "
-                        f"Requiring {old_thresh} slices inside {old_win} min misses 3-5 staggered sub-threshold splits."
+                        f"{st_sm['false_negatives']} structuring transfers were missed (avg score={avg_score:.1f})."
+                        + _observation(
+                            "Missed series had ",
+                            _span(_missed_rule_values(st_fns, "structuring_smurfing", "slices"), ".0f"),
+                            f" slices inside the {old_win}-min window; the rule requires {old_thresh:g}.",
+                        )
+                        + _observation(
+                            "Series with enough slices reached a cumulative ",
+                            _span(_missed_rule_values(st_fns, "structuring_smurfing", "x_cum"), ".2f"),
+                            f"x of typical max against the {old_ctx}x threshold.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "window_minutes": {"old": old_win, "new": new_win},
@@ -295,8 +356,13 @@ def analyze_experiment_deterministic(
                     "severity": "high" if ato_sm["recall"] < 0.7 else "medium",
                     "title": "Extend device/geo shift lookback for rapid new-recipient cash-out",
                     "explanation": (
-                        f"{ato_sm['false_negatives']} ATO transfers were missed (avg score={avg_score:.1f}). "
-                        f"A {old_win}-min device/geo lookback with {old_ctx}x ratio misses rapid takeovers."
+                        f"{ato_sm['false_negatives']} ATO transfers were missed (avg score={avg_score:.1f})."
+                        + _observation(
+                            "Missed takeovers showed ",
+                            _span(_missed_rule_values(ato_fns, "account_takeover_ato", "signals"), ".0f"),
+                            f" takeover signals; the rule requires {max(2, int(round(float(ato_cfg.get('threshold', 2.0)))))} "
+                            f"within a {old_win}-min device/geo lookback.",
+                        )
                     ),
                     "proposed_changes_json": {
                         "window_minutes": {"old": old_win, "new": new_win},
