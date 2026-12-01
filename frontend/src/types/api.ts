@@ -159,7 +159,20 @@ export interface MetricsSummary {
   false_decline_amount?: number;
   review_queue_count?: number;
   review_queue_rate?: number;
+  /** Risk events not auto-blocked, split by routing (absent on runs stored before the split). */
+  review_fraud_count?: number;
+  review_fraud_amount?: number;
+  allowed_fraud_count?: number;
+  allowed_fraud_amount?: number;
+  review_legit_count?: number;
   risk_level_distribution?: Record<string, number>;
+}
+
+/** The slice a before/after comparison was computed on. */
+export interface ComparisonScope {
+  split_name: string;
+  transaction_count: number;
+  actual_risk_events: number;
 }
 
 export interface ConfusionMatrix {
@@ -505,7 +518,9 @@ export interface EvolutionRun {
   comparison_json: {
     validation_split?: EvolutionComparisonSlice;
     evaluation_split?: EvolutionComparisonSlice;
-    full_dataset?: EvolutionComparisonSlice;
+    comparison_scope?: ComparisonScope;
+    full_dataset?: EvolutionComparisonSlice | null;
+    full_dataset_scope?: ComparisonScope | null;
     full_candidate_experiment_id?: number;
     scenario_comparison?: ScenarioComparisonItem[];
     scenario_audit?: ScenarioAudit;
@@ -879,6 +894,9 @@ export interface ExternalEvolutionRun {
     final_candidate_experiment_id?: number;
     validation_split?: EvolutionComparisonSlice;
     evaluation_split?: EvolutionComparisonSlice;
+    comparison_scope?: ComparisonScope;
+    full_dataset?: EvolutionComparisonSlice | null;
+    full_dataset_scope?: ComparisonScope | null;
     scenario_comparison?: ScenarioComparisonItem[];
     scenario_audit?: ScenarioAudit;
     param_details?: ExternalParamDetail[];

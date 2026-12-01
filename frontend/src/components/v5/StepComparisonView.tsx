@@ -27,11 +27,13 @@ import {
 } from "recharts";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
+import { fillTemplate, formatScope, routingMoney } from "../../utils/sliceScope";
 import type {
   EvolutionRun,
   ExperimentSummary,
   ExperimentTxDiffResponse,
   ExternalEvolutionRun,
+  ComparisonScope,
   MetricsSummary,
   ScenarioComparisonItem,
   SecurityIntelligenceReport,
@@ -69,7 +71,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   diffData,
   onBackToStart,
 }) => {
-  const { t, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
+  const { t, lang, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
@@ -87,7 +89,19 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     evalCandExpId,
     scenarioComparison,
     guardrailChecks,
+    scope,
+    fullCmp,
+    fullScope,
   } = useMemo(() => {
+    // Old stored runs have no comparison_scope: infer it from the compared metrics.
+    const inferScope = (m: MetricsSummary | undefined): ComparisonScope => ({
+      split_name:
+        m && m.total_transactions === experiment.metrics_json.total_transactions
+          ? experiment.split_name
+          : "evaluation",
+      transaction_count: m?.total_transactions ?? 0,
+      actual_risk_events: m?.actual_risk_events ?? 0,
+    });
     if (evolutionRun?.comparison_json?.evaluation_split) {
       const comp = evolutionRun.comparison_json;
       const ev = comp.evaluation_split!;
@@ -101,6 +115,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           evolutionRun.final_candidate_experiment_id ?? experiment.id,
         scenarioComparison: (comp.scenario_comparison || []) as ScenarioComparisonItem[],
         guardrailChecks: comp.guardrail_report?.checks || evolutionRun.guardrails_json?.checks || null,
+        scope: comp.comparison_scope || inferScope(ev.baseline as MetricsSummary),
+        fullCmp: comp.full_dataset || null,
+        fullScope: comp.full_dataset_scope || null,
       };
     }
 
@@ -135,8 +152,11 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         experiment.id,
       scenarioComparison: (comp?.scenario_comparison || []) as ScenarioComparisonItem[],
       guardrailChecks: comp?.guardrail_report?.checks || null,
+      scope: comp?.comparison_scope || inferScope(ev?.baseline as MetricsSummary | undefined),
+      fullCmp: comp?.full_dataset || null,
+      fullScope: comp?.full_dataset_scope || null,
     };
-  }, [evolutionRun, externalEvolution, experiment.id]);
+  }, [evolutionRun, externalEvolution, experiment]);
 
   // Live Attack traces must come from the candidate's own held-out run; never fall back to the baseline experiment.
   const attackTraceExpId: number | null =
@@ -239,8 +259,11 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     }, 1050);
   };
 
-  const baseMissedAmt = base.missed_fraud_amount ?? 0;
-  const candMissedAmt = cand.missed_fraud_amount ?? 0;
+  const baseMoney = routingMoney(base);
+  const candMoney = routingMoney(cand);
+  const beforeTitle = t.v5.beforeTradTitle;
+  const afterTitle = t.v5.afterVigiliaTitle;
+  const scopeText = formatScope(t, lang, scope, true);
   const basePreventedAmt = base.prevented_fraud_amount ?? 0;
   const candPreventedAmt = cand.prevented_fraud_amount ?? 0;
   // Signed: a candidate that prevents less money must show a loss, not "+0".
@@ -368,6 +391,60 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   );
 
 
+  const renderSide = (side: "before" | "after") => {
+    const isAfter = side === "after";
+    const mny = isAfter ? candMoney : baseMoney;
+    const pct = isAfter ? candRecallPct : baseRecallPct;
+    const tone = isAfter
+      ? afterTone
+      : { box: "v4-surface-inset", text: "text-rose-400", bar: "bg-[#EF4444]", track: "bg-[#EF4444]/15" };
+    const rows: Array<{ label: string; amount: number; count: number; cls: string }> = [
+      { label: t.slice.blocked, amount: mny.blockedAmount, count: mny.blockedCount, cls: "text-[#22C55E]" },
+      { label: t.slice.review, amount: mny.reviewAmount, count: mny.reviewCount, cls: "text-[#F59E0B]" },
+      { label: t.slice.allowed, amount: mny.allowedAmount, count: mny.allowedCount, cls: "text-rose-400" },
+      {
+        label: t.slice.falseDeclines,
+        amount: mny.falseDeclineAmount,
+        count: mny.falseDeclineCount,
+        cls: "text-[#CBD5E1]",
+      },
+    ];
+    return (
+      <div className={`rounded-2xl ${isAfter ? tone.box : "v4-surface-inset"} p-4 space-y-2.5`}>
+        <div className="flex items-start justify-between gap-2">
+          <span className={`text-xs font-bold uppercase tracking-wider ${isAfter ? tone.text : "text-[#EF4444]"}`}>
+            {isAfter ? afterTitle : beforeTitle}
+          </span>
+          <span className={`text-xs font-mono shrink-0 ${isAfter ? tone.text : "text-[#94A3B8]"}`}>
+            {isAfter ? candidateVersion : baselineVersion}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
+          <span>{t.slice.autoBlockShare}</span>
+          <span className={`text-base font-bold font-mono tabular-nums ${tone.text}`}>
+            <AnimatedNumber value={pct} decimals={1} suffix="%" />
+          </span>
+        </div>
+        <div className={`h-1.5 w-full rounded-full ${tone.track} overflow-hidden`}>
+          <div
+            className={`h-full rounded-full ${tone.bar} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
+            style={{ width: barsMounted ? `${Math.min(100, pct)}%` : "0%" }}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+          {rows.map((r) => (
+            <div key={r.label} className="min-w-0">
+              <div className="text-[11px] text-[#94A3B8] truncate">{r.label}</div>
+              <div className={`text-sm font-bold tabular-nums whitespace-nowrap ${r.cls}`}>
+                {formatKzt(r.amount)} <span className="text-[11px] font-medium text-[#94A3B8]">({r.count})</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-6 v5-step-enter">
       {noImprovement && (
@@ -384,6 +461,12 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           </div>
         </div>
       )}
+      <div className="text-sm text-[#CBD5E1]">
+        <strong className="text-[#F1F5F9]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</strong>
+        {scope.split_name === "evaluation" && (
+          <span className="text-[#94A3B8]"> {t.slice.heldOutNote}</span>
+        )}
+      </div>
       {/* 3-Column Executive Dashboard Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* COLUMN 1: Сравнение эффективности (Clickable) */}
@@ -402,61 +485,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
             </div>
 
-            {/* БЫЛО — ТРАДИЦИОННАЯ ЗАЩИТА */}
-            <div className="v4-surface-inset p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#EF4444]">
-                  {t.v5.beforeTradTitle}
-                </span>
-                <span className="text-xs font-mono text-[#94A3B8]">
-                  {baselineVersion}
-                </span>
-              </div>
-
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl xl:text-[28px] font-bold text-rose-400 tabular-nums whitespace-nowrap">
-                  <AnimatedNumber value={baseMissedAmt} formatter={formatKzt} />
-                </span>
-                <span className="text-base font-bold text-rose-400 font-mono tabular-nums whitespace-nowrap shrink-0">
-                  <AnimatedNumber value={baseRecallPct} decimals={1} suffix="%" />
-                </span>
-              </div>
-
-              <div className="h-2 w-full rounded-full bg-[#EF4444]/15 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#EF4444] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{ width: barsMounted ? `${Math.min(100, baseRecallPct)}%` : "0%" }}
-                />
-              </div>
-            </div>
-
-            {/* СТАЛО — VIGILIA */}
-            <div className={`rounded-2xl ${afterTone.box} p-5 space-y-3`}>
-              <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-bold uppercase tracking-wider ${afterTone.text}`}>
-                  {t.v5.afterVigiliaTitle}
-                </span>
-                <span className={`text-xs font-mono ${afterTone.text}`}>
-                  {candidateVersion}
-                </span>
-              </div>
-
-              <div className="flex items-baseline justify-between gap-2">
-                <span className={`text-2xl xl:text-[28px] font-bold ${afterTone.text} tabular-nums whitespace-nowrap`}>
-                  <AnimatedNumber value={candMissedAmt} formatter={formatKzt} />
-                </span>
-                <span className={`text-base font-bold ${afterTone.text} font-mono tabular-nums whitespace-nowrap shrink-0`}>
-                  <AnimatedNumber value={candRecallPct} decimals={1} suffix="%" />
-                </span>
-              </div>
-
-              <div className={`h-2 w-full rounded-full ${afterTone.track} overflow-hidden`}>
-                <div
-                  className={`h-full rounded-full ${afterTone.bar} transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
-                  style={{ width: barsMounted ? `${Math.min(100, candRecallPct)}%` : "0%" }}
-                />
-              </div>
-            </div>
+            {renderSide("before")}
+            {renderSide("after")}
           </div>
 
           {/* Bottom Summary: +X ₸ спасено & FPR */}
@@ -472,7 +502,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xs text-[#94A3B8]">FPR</div>
+              <div className="text-xs text-[#94A3B8]">{t.slice.falseDeclines} (FPR)</div>
               <div className="text-lg font-bold text-[#F1F5F9] font-mono tabular-nums whitespace-nowrap">
                 <AnimatedNumber value={candFprPct} decimals={2} suffix="%" />
               </div>
@@ -767,6 +797,45 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         </section>
       </div>
 
+      {fullCmp && fullScope && (
+        <section className="v4-surface px-6 py-4 space-y-2">
+          <div className="text-sm font-semibold text-[#CBD5E1]">
+            {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
+          </div>
+          <div className="flex flex-wrap gap-x-8 gap-y-1.5 text-sm tabular-nums">
+            {(() => {
+              const fb = routingMoney(fullCmp.baseline as MetricsSummary);
+              const fc = routingMoney(fullCmp.candidate as MetricsSummary);
+              const items: Array<[string, string, string, string]> = [
+                [
+                  t.slice.autoBlockShare,
+                  `${((fullCmp.baseline as MetricsSummary).recall * 100).toFixed(1)}%`,
+                  `${((fullCmp.candidate as MetricsSummary).recall * 100).toFixed(1)}%`,
+                  "text-[#F1F5F9]",
+                ],
+                [t.slice.blocked, formatKzt(fb.blockedAmount), formatKzt(fc.blockedAmount), "text-[#22C55E]"],
+                [t.slice.review, formatKzt(fb.reviewAmount), formatKzt(fc.reviewAmount), "text-[#F59E0B]"],
+                [t.slice.allowed, formatKzt(fb.allowedAmount), formatKzt(fc.allowedAmount), "text-rose-400"],
+                [
+                  t.slice.falseDeclines,
+                  formatKzt(fb.falseDeclineAmount),
+                  formatKzt(fc.falseDeclineAmount),
+                  "text-[#CBD5E1]",
+                ],
+              ];
+              return items.map(([label, from, to, cls]) => (
+                <span key={label}>
+                  <span className="text-[#94A3B8]">{label}: </span>
+                  <strong className={cls}>
+                    {from} → {to}
+                  </strong>
+                </span>
+              ));
+            })()}
+          </div>
+        </section>
+      )}
+
       {/* Bottom Action Bar */}
       <div className="relative flex flex-wrap items-center justify-center gap-4 pt-2">
         <a
@@ -794,7 +863,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         open={activeModal === "efficiency"}
         onClose={() => setActiveModal(null)}
         title={t.v5.efficiencyColTitle}
-        subtitle={`${baselineVersion} → ${candidateVersion}`}
+        subtitle={`${baselineVersion} → ${candidateVersion} · ${scopeText}`}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="v4-surface-inset p-4 space-y-1">
@@ -808,9 +877,15 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.v4h.bizMissedAmount}</div>
+            <div className="text-xs text-[#94A3B8]">{t.slice.review}</div>
+            <div className="text-base font-bold text-[#F59E0B] tabular-nums whitespace-nowrap">
+              {formatKzt(baseMoney.reviewAmount)} → {formatKzt(candMoney.reviewAmount)}
+            </div>
+          </div>
+          <div className="v4-surface-inset p-4 space-y-1">
+            <div className="text-xs text-[#94A3B8]">{t.slice.allowed}</div>
             <div className="text-base font-bold text-rose-400 tabular-nums whitespace-nowrap">
-              {formatKzt(baseMissedAmt)} → {formatKzt(candMissedAmt)}
+              {formatKzt(baseMoney.allowedAmount)} → {formatKzt(candMoney.allowedAmount)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">

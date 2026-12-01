@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
 import { buildHistoryItemSummary } from "../../utils/humanExplain";
+import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 
 interface HistoryDrawerProps {
   open: boolean;
@@ -22,7 +23,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
   activeExperimentId,
   onSelectExperiment,
 }) => {
-  const { t, lang, verdictLabel } = useLab();
+  const { t, lang, verdictLabel, formatKzt } = useLab();
 
   if (!open) return null;
 
@@ -95,9 +96,32 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           {exp.defense_version || `#${exp.defense_config_id}`} ·{" "}
                           {new Date(exp.created_at).toLocaleString()}
                         </div>
-                        <div className="text-xs text-[#D4DDD7] mt-1.5">
+                        <div className="text-xs font-semibold text-[#F4F6F4] mt-1.5">
+                          {fillTemplate(t.slice.historySlice, {
+                            scope: formatScope(t, lang, scopeOfExperiment(exp), true),
+                          })}
+                        </div>
+                        <div className="text-xs text-[#D4DDD7] mt-1">
                           {buildHistoryItemSummary(exp, lang)}
                         </div>
+                        {(() => {
+                          const mny = routingMoney(exp.metrics_json);
+                          return (
+                            <div className="text-xs text-[#A1ABA4] mt-1 tabular-nums">
+                              {t.slice.blocked}: <strong className="text-[#43D17A]">{formatKzt(mny.blockedAmount)}</strong>
+                              {mny.available && (
+                                <>
+                                  {" · "}
+                                  {t.slice.review}:{" "}
+                                  <strong className="text-[#F59E0B]">{formatKzt(mny.reviewAmount)}</strong>
+                                </>
+                              )}
+                              {" · "}
+                              {mny.available ? t.slice.allowed : t.v4h.bizMissedAmount}:{" "}
+                              <strong className="text-rose-400">{formatKzt(mny.allowedAmount)}</strong>
+                            </div>
+                          );
+                        })()}
                       </div>
                       <button
                         type="button"
@@ -114,7 +138,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/[0.05] text-xs">
                       <div className="flex flex-wrap items-center gap-3 tabular-nums">
                         <span className="text-[#A1ABA4]">
-                          {t.focus.detectedOfTotal}{" "}
+                          {t.slice.blocked}{" "}
                           <strong className="text-[#43D17A]">
                             {exp.metrics_json.true_positives}/
                             {exp.metrics_json.actual_risk_events}

@@ -20,6 +20,7 @@ import type { AnalyticsTab } from "../unified/AnalyticsDrawer";
 import type { RankedWeaknessItem } from "../unified/WorkspaceResultsBlock";
 import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import { StepProgressChecklist } from "./StepProgressChecklist";
+import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 
 interface StepDiagnosisViewProps {
   experiment: ExperimentSummary;
@@ -55,8 +56,9 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
   const recallPct =
     m.actual_risk_events > 0 ? (m.true_positives / m.actual_risk_events) * 100 : 0;
   const fprPct = m.false_positive_rate * 100;
-  const missedAmount = m.missed_fraud_amount ?? 0;
-  const preventedAmount = m.prevented_fraud_amount ?? 0;
+  const money = routingMoney(m);
+  const reviewPct = m.actual_risk_events > 0 ? (money.reviewCount / m.actual_risk_events) * 100 : 0;
+  const allowedPct = m.actual_risk_events > 0 ? (money.allowedCount / m.actual_risk_events) * 100 : 0;
   const falseDeclineAmount = m.false_decline_amount ?? 0;
   const reviewQueueCount = m.review_queue_count ?? 0;
   const reviewQueuePct = (m.review_queue_rate ?? 0) * 100;
@@ -107,77 +109,76 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             </span>
           </div>
           <span className="text-sm text-[#94A3B8] tabular-nums">
-            {experiment.engine_name || t.ext.internalLabel} · {m.total_transactions}{" "}
-            {t.v34.sec1OpsUnit}
+            {experiment.engine_name || t.ext.internalLabel} · {t.slice.scopeLabel}{" "}
+            <strong className="text-[#CBD5E1] font-semibold">
+              {formatScope(t, lang, scopeOfExperiment(experiment), true)}
+            </strong>
           </span>
         </div>
 
-        {/* Center Hero Figures */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 space-y-2">
-            <div className="text-sm font-medium text-[#94A3B8] uppercase tracking-wider">
-              {t.v4h.bizMissedAmount}
-            </div>
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span
-                className={`text-4xl sm:text-[46px] font-bold tracking-tight tabular-nums leading-none whitespace-nowrap ${
-                  missedAmount > 0 || m.false_negatives > 0
-                    ? "text-rose-400"
-                    : "text-[#22C55E]"
-                }`}
-              >
-                <AnimatedNumber value={missedAmount} formatter={formatKzt} />
-              </span>
-              <span className="text-xl sm:text-2xl font-semibold text-[#94A3B8]">
-                {t.v5.missedHeroSuffix}
-              </span>
-            </div>
-            <p className="text-[15px] text-[#CBD5E1] leading-relaxed pt-1">
-              {conclusion.whatFound}
-            </p>
+        {/* Money by routing outcome: auto-blocked / manual review / let through */}
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              {
+                label: t.slice.blocked,
+                amount: money.blockedAmount,
+                count: money.blockedCount,
+                tone: "bg-[#16A34A]/12 text-[#22C55E]",
+              },
+              {
+                label: t.slice.review,
+                amount: money.reviewAmount,
+                count: money.reviewCount,
+                tone: "bg-[#F59E0B]/10 text-[#F59E0B]",
+              },
+              {
+                label: t.slice.allowed,
+                amount: money.allowedAmount,
+                count: money.allowedCount,
+                tone:
+                  money.allowedCount > 0
+                    ? "bg-[#EF4444]/10 text-rose-400"
+                    : "bg-[#161E1B] text-[#CBD5E1]",
+              },
+            ].map((tile) => (
+              <div key={tile.label} className={`rounded-2xl px-5 py-4 ${tile.tone}`}>
+                <div className="text-sm font-medium text-[#94A3B8]">{tile.label}</div>
+                <div className="text-2xl sm:text-[28px] font-bold tabular-nums leading-tight mt-1 whitespace-nowrap">
+                  <AnimatedNumber value={tile.amount} formatter={formatKzt} />
+                </div>
+                <div className="text-sm text-[#94A3B8] tabular-nums mt-0.5">
+                  {tile.count} / {m.actual_risk_events} {t.slice.riskyUnit}
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-            <div className="rounded-2xl bg-[#16A34A]/12 px-5 py-4 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-medium text-[#94A3B8]">
-                  {t.v4h.bizPreventedAmount}
-                </div>
-                <div className="text-2xl font-bold text-[#22C55E] tabular-nums mt-0.5">
-                  <AnimatedNumber value={preventedAmount} formatter={formatKzt} />{" "}
-                  <span className="text-sm font-semibold text-[#22C55E]/80">
-                    {t.v5.savedHeroSuffix}
-                  </span>
-                </div>
-              </div>
-              <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-[#0B100E]/70 text-[#22C55E] shrink-0">
-                TP: {m.true_positives}
-              </span>
-            </div>
-
-            <div className="v4-surface-inset px-5 py-3.5 flex items-center justify-between gap-4 text-sm">
-              <div>
-                <div className="text-[#94A3B8]">{t.v4h.bizFalseDeclineAmount}</div>
-                <div className="font-bold text-[#F1F5F9] tabular-nums text-base">
-                  <AnimatedNumber value={falseDeclineAmount} formatter={formatKzt} />
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[#94A3B8]">{t.v4h.bizReviewQueue}</div>
-                <div className="font-bold text-[#F1F5F9] tabular-nums text-base">
-                  {reviewQueueCount} ({reviewQueuePct.toFixed(1)}%)
-                </div>
-              </div>
-            </div>
+          {!money.available && (
+            <p className="text-xs text-[#94A3B8]">{t.slice.splitUnavailable}</p>
+          )}
+          <p className="text-[15px] text-[#CBD5E1] leading-relaxed">{conclusion.whatFound}</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#94A3B8] tabular-nums">
+            <span>
+              {t.slice.falseDeclines}:{" "}
+              <strong className="text-[#F1F5F9]">
+                <AnimatedNumber value={falseDeclineAmount} formatter={formatKzt} />
+              </strong>{" "}
+              ({m.false_positives})
+            </span>
+            <span>
+              {fillTemplate(t.slice.reviewQueueLine, {
+                n: reviewQueueCount,
+                r: money.available ? money.reviewCount : "—",
+              })}{" "}
+              ({reviewQueuePct.toFixed(1)}%)
+            </span>
           </div>
         </div>
 
-        {/* Clean Wide Animated Progress Bar: Caught vs Missed */}
+        {/* Auto-block share bar: blocked / review / let through */}
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-[#CBD5E1]">
-              {t.v5.caughtVsMissedLabel}
-            </span>
+            <span className="font-semibold text-[#CBD5E1]">{t.slice.autoBlockedBar}</span>
             <span className="font-mono font-semibold tabular-nums">
               <span className={getRecallColorClass(recallPct)}>
                 <AnimatedNumber value={recallPct} decimals={1} suffix="%" />
@@ -186,17 +187,20 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               <span className="text-[#94A3B8]">
                 {m.true_positives} / {m.actual_risk_events}
               </span>
-              {m.false_negatives > 0 && (
-                <span className="text-[#EF4444] ml-2">
-                  (FN: {m.false_negatives})
-                </span>
-              )}
             </span>
           </div>
-          <div className="h-3 w-full rounded-full bg-[#EF4444]/20 overflow-hidden">
+          <div className="h-3 w-full rounded-full bg-[#161E1B] overflow-hidden flex">
             <div
-              className="h-full rounded-full bg-[#22C55E] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="h-full bg-[#22C55E] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${barWidth}%` }}
+            />
+            <div
+              className="h-full bg-[#F59E0B]/70"
+              style={{ width: `${barWidth > 0 ? reviewPct : 0}%` }}
+            />
+            <div
+              className="h-full bg-[#EF4444]/60"
+              style={{ width: `${barWidth > 0 ? allowedPct : 0}%` }}
             />
           </div>
         </div>

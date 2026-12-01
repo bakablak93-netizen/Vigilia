@@ -26,6 +26,7 @@ import {
 } from "../../utils/paramSemantics";
 import type { ValidatingPhase } from "../../hooks/useDefenseWorkflow";
 import { StepProgressChecklist } from "./StepProgressChecklist";
+import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
 
 interface StepConfigureViewProps {
   experiment: ExperimentSummary;
@@ -312,6 +313,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 <span>{t.v4h.btnVerifyExternalThreshold}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
+              <p className="text-xs text-[#94A3B8]">{t.slice.bbThresholdHint}</p>
             </div>
           )}
 
@@ -328,6 +330,11 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
 
           {experiment.adapter_type === "external_api" && (
             <div className="pt-2 flex flex-wrap items-center gap-3">
+              <p className="basis-full text-xs text-[#94A3B8]">
+                {fillTemplate(t.slice.bbRetestHint, {
+                  scope: formatScope(t, lang, scopeOfExperiment(experiment), true),
+                })}
+              </p>
               <button
                 type="button"
                 disabled={retesting}

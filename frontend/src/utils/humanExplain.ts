@@ -119,6 +119,10 @@ export function buildVigiliaConclusion(
 
   const recall = tp / actualRisks;
   const fpr = m.false_positive_rate;
+  // Not auto-blocked risk events split by routing (older stored runs have no split: treat all as allowed).
+  const reviewN = m.review_fraud_count ?? 0;
+  const allowedN = m.allowed_fraud_count ?? Math.max(0, fn - reviewN);
+  const onlyReview = fn > 0 && allowedN === 0;
 
   let tone: VigiliaConclusionData["tone"] = "good";
   if (missing > 0 || recall < 0.5 || fpr > 0.03) {
@@ -132,7 +136,9 @@ export function buildVigiliaConclusion(
       tone === "good"
         ? "Clean on test set"
         : tone === "danger"
-          ? "High miss / risk rate"
+          ? onlyReview
+            ? "Low auto-block rate"
+            : "High miss / risk rate"
           : "Weaknesses detected";
     const whatChecked = `We tested «${engName}» on ${fmtNum(totalTx, lang)} synthetic test operations.`;
     const fpClause =
@@ -141,11 +147,13 @@ export function buildVigiliaConclusion(
         : `Also, ${fp} legitimate ${fp === 1 ? "operation was" : "operations were"} falsely flagged as risky.`;
     const missingClause =
       missing > 0 ? ` (${missing} operations did not receive a response from the API.)` : "";
-    const whatFound = `Out of ${actualRisks} risky test operations, the defense detected ${tp} (${fmtPct(recall, lang)}) and missed ${fn}. ${fpClause}${missingClause}`;
+    const whatFound = `Out of ${actualRisks} risky test operations, the defense auto-blocked ${tp} (${fmtPct(recall, lang)}), sent ${reviewN} to manual review and let ${allowedN} through unchecked. ${fpClause}${missingClause}`;
 
     let whatMeans: string;
     if (fn === 0 && fp === 0) {
       whatMeans = `On this synthetic test set, the defense caught all risky test cases with zero false blocks. This confirms behavior on this sample only.`;
+    } else if (recall < 0.5 && onlyReview) {
+      whatMeans = `The defense rarely blocks automatically: risky operations end up in the manual review queue and load the analysts.${worstList ? ` Least auto-blocked scenarios: ${worstList}.` : ""}`;
     } else if (recall < 0.5) {
       whatMeans = `On this test set, the defense frequently misses risky test operations.${worstList ? ` The weakest scenarios are: ${worstList}.` : ""}`;
     } else if (fn > 0) {
@@ -177,7 +185,9 @@ export function buildVigiliaConclusion(
       tone === "good"
         ? "Тест жинағында қате жоқ"
         : tone === "danger"
-          ? "Өткізу деңгейі жоғары"
+          ? onlyReview
+            ? "Автоматты бұғаттау аз"
+            : "Өткізу деңгейі жоғары"
           : "Әлсіз тұстар анықталды";
     const whatChecked = `Біз «${engName}» антифрод-жүйесін ${fmtNum(totalTx, lang)} тест операциясында тексердік.`;
     const fpClause =
@@ -186,11 +196,13 @@ export function buildVigiliaConclusion(
         : `Сонымен қатар ${fp} заңды операция қате түрде қауіпті деп белгіленді.`;
     const missingClause =
       missing > 0 ? ` (${missing} операция бойынша сыртқы API жауап бермеді.)` : "";
-    const whatFound = `${actualRisks} қауіпті тест операциясының ${tp}-і анықталды (${fmtPct(recall, lang)}), ал ${fn}-і өткізіліп алынды. ${fpClause}${missingClause}`;
+    const whatFound = `${actualRisks} қауіпті тест операциясының ${tp}-і автоматты бұғатталды (${fmtPct(recall, lang)}), ${reviewN}-і қолмен тексеруге жіберілді, ${allowedN}-і тексерусіз өткізілді. ${fpClause}${missingClause}`;
 
     let whatMeans: string;
     if (fn === 0 && fp === 0) {
       whatMeans = `Бұл синтетикалық жинақта барлық қауіпті операциялар жалған бұғаттаусыз анықталды.`;
+    } else if (recall < 0.5 && onlyReview) {
+      whatMeans = `Қорғаныс автоматты түрде сирек бұғаттайды: қауіпті операциялар қолмен тексеру кезегіне түсіп, талдаушыларға жүктеме түсіреді.${worstList ? ` Ең аз бұғатталатын сценарийлер: ${worstList}.` : ""}`;
     } else if (recall < 0.5) {
       whatMeans = `Осы тест жинағында қорғаныс қауіпті операцияларды жиі өткізіп алады.${worstList ? ` Ең әлсіз сценарийлер: ${worstList}.` : ""}`;
     } else if (fn > 0) {
@@ -222,7 +234,9 @@ export function buildVigiliaConclusion(
     tone === "good"
       ? "На тесте проблем не выявлено"
       : tone === "danger"
-        ? "Высокий уровень пропусков"
+        ? onlyReview
+          ? "Мало автоматических блокировок"
+          : "Высокий уровень пропусков"
         : "Обнаружены слабые места";
   const whatChecked = `Мы проверили антифрод-систему «${engName}» на ${fmtNum(totalTx, lang)} тестовых операциях.`;
   const fpMod10 = fp % 10;
@@ -237,11 +251,13 @@ export function buildVigiliaConclusion(
           : `Также ${fp} обычных операций были ошибочно помечены как рискованные.`;
   const missingClause =
     missing > 0 ? ` (${missing} операций не получили ответ от внешнего API.)` : "";
-  const whatFound = `Из ${actualRisks} рискованных тестовых операций защита обнаружила ${tp} (${fmtPct(recall, lang)}), а ${fn} пропустила. ${fpClause}${missingClause}`;
+  const whatFound = `Из ${actualRisks} рискованных тестовых операций защита автоматически заблокировала ${tp} (${fmtPct(recall, lang)}), ${reviewN} отправила на ручную проверку, ${allowedN} пропустила без проверки. ${fpClause}${missingClause}`;
 
   let whatMeans: string;
   if (fn === 0 && fp === 0) {
     whatMeans = `На данном тестовом наборе все рискованные операции были обнаружены без ложных блокировок. Вывод относится только к этой выборке.`;
+  } else if (recall < 0.5 && onlyReview) {
+    whatMeans = `Защита почти ничего не блокирует автоматически: рискованные операции уходят в очередь ручной проверки и нагружают аналитиков.${worstList ? ` Меньше всего автоблокировок в сценариях: ${worstList}.` : ""}`;
   } else if (recall < 0.5) {
     whatMeans = `На данном тестовом наборе защита часто пропускает рискованные операции.${worstList ? ` Наиболее проблемные сценарии: ${worstList}.` : ""}`;
   } else if (fn > 0) {
@@ -915,11 +931,20 @@ export function buildHistoryItemSummary(
         ? `0 қауіпті жағдай · ${m.false_positives} жалған бұғаттау`
         : `0 рискованных кейсов · ${m.false_positives} ложных блокировок`;
   }
+  const reviewN = m.review_fraud_count;
+  const allowedN = m.allowed_fraud_count;
+  const split = reviewN !== undefined && allowedN !== undefined;
   if (lang === "en") {
-    return `Caught ${m.true_positives}/${m.actual_risk_events} risky ops · ${m.false_negatives} missed · ${m.false_positives} false blocks`;
+    return split
+      ? `Blocked ${m.true_positives}/${m.actual_risk_events} risky ops · ${reviewN} in manual review · ${allowedN} let through · ${m.false_positives} false blocks`
+      : `Blocked ${m.true_positives}/${m.actual_risk_events} risky ops · ${m.false_negatives} not blocked · ${m.false_positives} false blocks`;
   }
   if (lang === "kk") {
-    return `${m.actual_risk_events} ішінен ${m.true_positives} табылды · ${m.false_negatives} өткізілді · ${m.false_positives} FP`;
+    return split
+      ? `${m.actual_risk_events} қауіптінің ${m.true_positives}-і бұғатталды · ${reviewN} қолмен тексеруде · ${allowedN} өткізілді · ${m.false_positives} жалған бұғаттау`
+      : `${m.actual_risk_events} қауіптінің ${m.true_positives}-і бұғатталды · ${m.false_negatives} бұғатталмады · ${m.false_positives} жалған бұғаттау`;
   }
-  return `Найдено ${m.true_positives} из ${m.actual_risk_events} угроз · пропущено ${m.false_negatives} · ложных блокировок ${m.false_positives}`;
+  return split
+    ? `Заблокировано ${m.true_positives} из ${m.actual_risk_events} угроз · на ручной проверке ${reviewN} · пропущено без проверки ${allowedN} · ложных блокировок ${m.false_positives}`
+    : `Заблокировано ${m.true_positives} из ${m.actual_risk_events} угроз · не заблокировано ${m.false_negatives} · ложных блокировок ${m.false_positives}`;
 }
