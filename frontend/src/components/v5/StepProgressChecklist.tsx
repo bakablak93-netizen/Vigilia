@@ -1,33 +1,33 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Check, Loader2, X } from "lucide-react";
 
 interface StepProgressChecklistProps {
   title: string;
   steps: string[];
+  /**
+   * Number of steps that have really finished, derived from the state of the actual requests.
+   * Omit when progress inside a single server request is not observable: then no step is
+   * ticked or marked current, and only the header spinner shows that work is running.
+   */
+  completedCount?: number;
+  note?: string;
   cancelLabel?: string;
   onCancel?: () => void;
 }
 
 /**
- * Borderless dark animated step-by-step progress card for analysis & verification phases.
+ * Progress card for analysis & verification. Never advances on a timer: ticks reflect real request state only.
  */
 export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
   title,
   steps,
+  completedCount,
+  note,
   cancelLabel,
   onCancel,
 }) => {
-  const [completedIdx, setCompletedIdx] = useState(0);
-
-  useEffect(() => {
-    setCompletedIdx(0);
-    const t1 = window.setTimeout(() => setCompletedIdx(1), 500);
-    const t2 = window.setTimeout(() => setCompletedIdx(2), 1150);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-    };
-  }, [title, steps.length]);
+  const progressKnown = completedCount !== undefined;
+  const completedIdx = progressKnown ? Math.min(completedCount, steps.length) : -1;
 
   return (
     <div className="v4-surface p-8 sm:p-10 max-w-xl mx-auto space-y-6 v5-step-enter">
@@ -54,10 +54,12 @@ export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
         <div className="v4-shimmer-bar" />
       </div>
 
+      {note && <p className="text-sm text-[#94A3B8]">{note}</p>}
+
       <div className="space-y-3">
         {steps.map((label, idx) => {
-          const isDone = idx < completedIdx;
-          const isCurrent = idx === completedIdx;
+          const isDone = progressKnown && idx < completedIdx;
+          const isCurrent = progressKnown && idx === completedIdx;
           return (
             <div
               key={label}

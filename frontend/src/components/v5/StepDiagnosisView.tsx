@@ -77,6 +77,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
       <StepProgressChecklist
         title={t.v4h.stageAnalyzeLabel}
         steps={[t.v5.checklistAnalyze1, t.v5.checklistAnalyze2, t.v5.checklistAnalyze3]}
+        note={t.v5.checklistServerNote}
         cancelLabel={t.v4h.btnCancelImprovement}
         onCancel={onCancelImprovement}
       />

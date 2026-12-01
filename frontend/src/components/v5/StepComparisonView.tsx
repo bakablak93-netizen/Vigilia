@@ -531,6 +531,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     ))}
                   </select>
 
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">{t.v5.liveAttackReplayNote}</p>
+
                   <button
                     type="button"
                     disabled={attackPhase === "flowing"}

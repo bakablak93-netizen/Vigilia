@@ -304,6 +304,7 @@ export const UnifiedDefensePage: React.FC = () => {
                 externalEvolution={wf.activeExternalEvolution}
                 analyzing={wf.analyzePending}
                 validating={wf.validatePending || wf.improvementPhase === "VERIFICATION"}
+                validatingPhase={wf.validatingPhase}
                 selectedCandidateKey={wf.selectedCandidateKey}
                 onSelectCandidateKey={wf.setSelectedCandidateKey}
                 onValidate={wf.triggerValidate}

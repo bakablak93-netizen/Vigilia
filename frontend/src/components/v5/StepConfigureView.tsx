@@ -24,6 +24,7 @@ import {
   type DefenseMechanismKey,
   getParamSemanticExplanation,
 } from "../../utils/paramSemantics";
+import type { ValidatingPhase } from "../../hooks/useDefenseWorkflow";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 
 interface StepConfigureViewProps {
@@ -32,6 +33,8 @@ interface StepConfigureViewProps {
   externalEvolution: ExternalEvolutionRun | null;
   analyzing: boolean;
   validating: boolean;
+  /** Real client-side phase of the verification requests (null when unknown, e.g. after a reload). */
+  validatingPhase?: ValidatingPhase;
   selectedCandidateKey: string | null;
   onSelectCandidateKey: (key: string) => void;
   onValidate: () => void;
@@ -61,6 +64,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
   externalEvolution,
   analyzing,
   validating,
+  validatingPhase = null,
   selectedCandidateKey,
   onSelectCandidateKey,
   onValidate,
@@ -203,6 +207,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
       <StepProgressChecklist
         title={t.v4h.stageAnalyzeLabel}
         steps={[t.v5.checklistAnalyze1, t.v5.checklistAnalyze2, t.v5.checklistAnalyze3]}
+        note={t.v5.checklistServerNote}
         cancelLabel={t.v4h.btnCancelImprovement}
         onCancel={onCancelImprovement}
       />
@@ -214,6 +219,15 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
       <StepProgressChecklist
         title={t.v4h.stageVerifyLabel}
         steps={[t.v5.checklistVerify1, t.v5.checklistVerify2, t.v5.checklistVerify3]}
+        completedCount={
+          validatingPhase === "diffing"
+            ? 2
+            : validatingPhase === "eval_cand"
+              ? 1
+              : validatingPhase === "eval_base"
+                ? 0
+                : undefined
+        }
       />
     );
   }
