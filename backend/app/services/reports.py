@@ -50,6 +50,27 @@ def _sanitize_csv_cell(value: Any) -> Any:
     return value
 
 
+SLICE_NAMES_RU = {
+    "all": "весь набор",
+    "evaluation": "контрольный срез",
+    "validation": "срез подбора",
+    "calibration": "калибровочный срез",
+}
+
+
+def describe_slice(split_name: Optional[str], metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """Slice an experiment's numbers were computed on, with a human label for the report."""
+    split = split_name or "all"
+    total = int(metrics.get("total_transactions", 0) or 0)
+    risky = int(metrics.get("actual_risk_events", 0) or 0)
+    return {
+        "split_name": split,
+        "transaction_count": total,
+        "actual_risk_events": risky,
+        "label": f"{SLICE_NAMES_RU.get(split, split)} · {total} операций · {risky} рискованных",
+    }
+
+
 def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, Any]:
     dataset = db.query(Dataset).filter(Dataset.id == experiment.dataset_id).first()
     defense = (
@@ -82,6 +103,16 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
         .order_by(ExternalEvolutionRun.id.desc())
         .first()
     )
+    if not evo and not ext_evo:
+        # A black-box threshold check stores its held-out candidate only inside comparison_json.
+        ext_evo = next(
+            (
+                r
+                for r in db.query(ExternalEvolutionRun).order_by(ExternalEvolutionRun.id.desc()).all()
+                if (r.comparison_json or {}).get("final_candidate_experiment_id") == experiment.id
+            ),
+            None,
+        )
 
     metrics = experiment.metrics_json or {}
     comp_json = (
@@ -95,6 +126,10 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
     business_metrics: Dict[str, Any] = {
         "prevented_fraud_amount": float(metrics.get("prevented_fraud_amount", 0.0)),
         "missed_fraud_amount": float(metrics.get("missed_fraud_amount", 0.0)),
+        "review_fraud_count": metrics.get("review_fraud_count"),
+        "review_fraud_amount": metrics.get("review_fraud_amount"),
+        "allowed_fraud_count": metrics.get("allowed_fraud_count"),
+        "allowed_fraud_amount": metrics.get("allowed_fraud_amount"),
         "false_decline_amount": float(metrics.get("false_decline_amount", 0.0)),
         "review_queue_count": int(metrics.get("review_queue_count", 0)),
         "review_queue_rate": float(metrics.get("review_queue_rate", 0.0)),
@@ -138,7 +173,28 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
             "adversarial_shift": adv_shift,
         }
 
+    # Before/after on this experiment's own slice, when this run is the "after" side of a comparison.
+    before_after: Optional[Dict[str, Any]] = None
+    eval_pair = comp_json.get("evaluation_split") or {}
+    final_cand_id = (evo.final_candidate_experiment_id if evo else None) or comp_json.get(
+        "final_candidate_experiment_id"
+    )
+    if (
+        final_cand_id == experiment.id
+        and eval_pair.get("baseline")
+        and eval_pair.get("candidate")
+        and int(eval_pair["candidate"].get("total_transactions", -1)) == int(metrics.get("total_transactions", -2))
+    ):
+        before_after = {
+            "baseline_version": comp_json.get("baseline_version"),
+            "candidate_version": comp_json.get("candidate_version"),
+            "baseline": eval_pair["baseline"],
+            "candidate": eval_pair["candidate"],
+        }
+
     return {
+        "slice": describe_slice(experiment.split_name, metrics),
+        "before_after": before_after,
         "report_metadata": {
             "platform": "VIGILIA 4.0 — Intelligent Bank Defense Laboratory",
             "experiment_id": experiment.id,
@@ -405,6 +461,56 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
     d_fp = _fmt_delta_kzt(biz_deltas.get("delta_false_decline_amount"))
     d_rev = biz_deltas.get("delta_review_queue_count")
     d_rev_str = f" ({int(d_rev):+d})" if d_rev is not None else ""
+    slice_label = (rep.get("slice") or {}).get("label", "")
+    has_split = m.get("review_fraud_amount") is not None and m.get("allowed_fraud_amount") is not None
+    if has_split:
+        review_card = f"""<div class="card"><div class="label">На ручной проверке</div>
+      <div class="val">{_fmt_kzt(m.get('review_fraud_amount', 0))}</div>
+      <div class="sub">{m.get('review_fraud_count', 0)} рискованных</div></div>"""
+        allowed_amt = float(m.get("allowed_fraud_amount", 0) or 0)
+        allowed_card = f"""<div class="card {'card-danger' if allowed_amt > 0 else 'card-good'}"><div class="label">Пропущено без проверки</div>
+      <div class="val {'val-danger' if allowed_amt > 0 else 'val-good'}">{_fmt_kzt(allowed_amt)}</div>
+      <div class="sub">{m.get('allowed_fraud_count', 0)} рискованных</div></div>"""
+        rev_risky_str = f", из них рискованных {m.get('review_fraud_count', 0)}"
+    else:
+        review_card = ""
+        allowed_card = f"""<div class="card card-danger"><div class="label">Не заблокировано</div>
+      <div class="val val-danger">{_fmt_kzt(biz.get('missed_fraud_amount', 0))}</div>
+      <div class="sub">разбивка по маршрутизации недоступна для этого прогона</div></div>"""
+        rev_risky_str = ""
+
+    before_after_html = ""
+    ba = rep.get("before_after")
+    if ba:
+        def _row(label: str, key: str, money: bool = False, pct: bool = False) -> str:
+            def _v(d: Dict[str, Any]) -> str:
+                val = d.get(key)
+                if val is None:
+                    return "—"
+                if money:
+                    return _fmt_kzt(val)
+                if pct:
+                    return f"{float(val) * 100:.1f}%"
+                return str(val)
+            return (
+                f"<tr><td>{label}</td><td class='num'>{_v(ba['baseline'])}</td>"
+                f"<td class='num'>{_v(ba['candidate'])}</td></tr>"
+            )
+
+        before_after_html = f"""
+  <h2>Было / стало на одном срезе <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
+  <table>
+    <thead><tr><th>Показатель</th><th>Было — {html.escape(str(ba.get('baseline_version') or ''))}</th><th>Стало — {html.escape(str(ba.get('candidate_version') or ''))}</th></tr></thead>
+    <tbody>
+      {_row('Доля автоблокировки', 'recall', pct=True)}
+      {_row('Заблокировано, ₸', 'prevented_fraud_amount', money=True)}
+      {_row('На ручной проверке, ₸', 'review_fraud_amount', money=True)}
+      {_row('Пропущено без проверки, ₸', 'allowed_fraud_amount', money=True)}
+      {_row('Ложные блокировки, ₸', 'false_decline_amount', money=True)}
+      {_row('Ложные блокировки, операций', 'false_positives')}
+      {_row('Очередь ручной проверки, операций', 'review_queue_count')}
+    </tbody>
+  </table>"""
 
     return f"""<!doctype html>
 <html lang="ru">
@@ -443,6 +549,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
     <div>
       <h1>VIGILIA 4.0 — Intelligent Bank Defense Laboratory</h1>
       <div class="meta">Experiment Report #{experiment.id}: {html.escape(experiment.name)}</div>
+      <div class="meta"><strong>Срез: {html.escape(slice_label)}</strong> — все цифры отчёта посчитаны на нём.</div>
     </div>
     <div class="meta" style="text-align:right;">
       <div>Defense: <strong>{html.escape(str(df.get('version')))}</strong> (Threshold {df.get('decision_threshold')})</div>
@@ -459,28 +566,24 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
     <div class="card"><div class="label">False Positive Rate</div><div class="val">{float(m.get('false_positive_rate', 0)) * 100:.2f}%</div></div>
   </div>
 
-  <h2>Финансовый эффект и нагрузка Review</h2>
+  <h2>Финансовый эффект по маршрутизации <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
   <div class="grid">
     <div class="card card-good">
-      <div class="label">Заблокированный фрод</div>
+      <div class="label">Заблокировано автоматически</div>
       <div class="val val-good">{_fmt_kzt(biz.get('prevented_fraud_amount', 0))}</div>
-      {f'<div class="sub">Изменение: {d_prev}</div>' if d_prev else ''}
+      <div class="sub">{m.get('true_positives', 0)} из {m.get('actual_risk_events', 0)} рискованных</div>
     </div>
-    <div class="card {'card-danger' if float(biz.get('missed_fraud_amount', 0)) > 0 else 'card-good'}">
-      <div class="label">Пропущенный фрод</div>
-      <div class="val {'val-danger' if float(biz.get('missed_fraud_amount', 0)) > 0 else 'val-good'}">{_fmt_kzt(biz.get('missed_fraud_amount', 0))}</div>
-      {f'<div class="sub">Изменение: {d_miss}</div>' if d_miss else ''}
-    </div>
+    {review_card}
+    {allowed_card}
     <div class="card">
-      <div class="label">Ложные отказы</div>
+      <div class="label">Ложные блокировки</div>
       <div class="val">{_fmt_kzt(biz.get('false_decline_amount', 0))}</div>
-      {f'<div class="sub">Изменение: {d_fp}</div>' if d_fp else ''}
-    </div>
-    <div class="card">
-      <div class="label">Очередь Review</div>
-      <div class="val">{rev_count} <span class="sub">({rev_rate_pct:.1f}%){d_rev_str}</span></div>
+      <div class="sub">{m.get('false_positives', 0)} легальных операций</div>
     </div>
   </div>
+  <p style="font-size:12px;color:#526068;">Очередь ручной проверки: {rev_count} операций ({rev_rate_pct:.1f}%){rev_risky_str}. Операции на ручной проверке не считаются пропущенными: их смотрит аналитик.</p>
+
+  {before_after_html}
 
   {adv_html}
 

@@ -103,6 +103,19 @@ def test_internal_evolution_labels_slices_and_full_candidate_matches(client: Tes
         _assert_routing_split(ev[side])
         _assert_routing_split(cmp_["full_dataset"][side])
 
+    # The report opened from step 3 is the held-out candidate: it states the slice and shows
+    # before/after on that same slice; the step-1 report states the full dataset.
+    final_html = client.get(f"/api/reports/{val['final_candidate_experiment_id']}/export?format=html").text
+    n = scope["transaction_count"]
+    assert f"Срез: контрольный срез · {n} операций" in final_html
+    assert "Было / стало на одном срезе" in final_html
+    assert "На ручной проверке" in final_html and "Пропущено без проверки" in final_html
+    step1_html = client.get(f"/api/reports/{exp['id']}/export?format=html").text
+    assert "Срез: весь набор · 1000 операций · 50 рискованных" in step1_html
+    assert "Было / стало на одном срезе" not in step1_html
+    report = client.get(f"/api/reports/{val['final_candidate_experiment_id']}").json()
+    assert report["before_after"]["candidate"]["recall"] == ev["candidate"]["recall"]
+
 
 @pytest.fixture
 def live_external_b():
