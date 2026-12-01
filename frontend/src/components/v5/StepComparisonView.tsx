@@ -248,24 +248,46 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const candRecallPct = cand.recall * 100;
   const candFprPct = cand.false_positive_rate * 100;
 
-  // Radar data for Adversarial Shift Check (±15%)
+  // Adversarial shift: only a stress test that actually ran counts. The backend marks a skipped
+  // check as status "unavailable" (with passed=true), so "passed" alone must never be trusted.
+  const shiftClean = adversarialShift?.candidate_clean_metrics;
+  const shiftShifted = adversarialShift?.candidate_shifted_metrics;
+  const shiftState: "passed" | "failed" | "not_run" =
+    adversarialShift?.status === "evaluated" && shiftClean && shiftShifted
+      ? adversarialShift.passed
+        ? "passed"
+        : "failed"
+      : "not_run";
+  const shiftGain = shiftState === "not_run" ? null : adversarialShift?.recall_gain_vs_baseline_shifted ?? null;
+
+  // Radar for the stress test: every axis is a real percentage (0–100, higher is better).
+  // The FPR axis is shown as 1 − FPR after the shift, i.e. the share of legitimate operations not blocked.
   const radarData = useMemo(() => {
-    const cleanRec = (adversarialShift?.candidate_clean_metrics?.recall ?? cand.recall) * 100;
-    const shiftRec = (adversarialShift?.candidate_shifted_metrics?.recall ?? cand.recall) * 100;
-    const cleanPrec = (adversarialShift?.candidate_clean_metrics?.precision ?? cand.precision) * 100;
-    const shiftPrec = (adversarialShift?.candidate_shifted_metrics?.precision ?? cand.precision) * 100;
-    const fprStability = Math.max(
-      0,
-      100 - ((adversarialShift?.candidate_shifted_metrics?.false_positive_rate ?? cand.false_positive_rate) * 1000)
-    );
+    if (shiftState === "not_run" || !shiftClean || !shiftShifted) return null;
     return [
-      { metric: "Clean", value: Math.round(cleanRec) },
-      { metric: "Shift", value: Math.round(shiftRec) },
-      { metric: "Prec", value: Math.round(cleanPrec) },
-      { metric: "S-Prec", value: Math.round(shiftPrec) },
-      { metric: "FPR", value: Math.round(fprStability) },
+      { metric: "Recall", value: Number((shiftClean.recall * 100).toFixed(1)) },
+      { metric: "Recall·shift", value: Number((shiftShifted.recall * 100).toFixed(1)) },
+      { metric: "Precision", value: Number((shiftClean.precision * 100).toFixed(1)) },
+      { metric: "Precision·shift", value: Number((shiftShifted.precision * 100).toFixed(1)) },
+      {
+        metric: "1−FPR·shift",
+        value: Number(((1 - shiftShifted.false_positive_rate) * 100).toFixed(2)),
+      },
     ];
-  }, [adversarialShift, cand]);
+  }, [shiftState, shiftClean, shiftShifted]);
+
+  const shiftBadgeClass =
+    shiftState === "passed"
+      ? "bg-[#16A34A]/20 text-[#22C55E]"
+      : shiftState === "failed"
+        ? "bg-[#F59E0B]/20 text-[#F59E0B]"
+        : "bg-white/5 text-[#94A3B8]";
+  const shiftBadgeLabel =
+    shiftState === "passed"
+      ? t.v5.resilienceHigh
+      : shiftState === "failed"
+        ? t.v5.resilienceModerate
+        : t.v5.shiftNotRun;
 
   const attackScenarios = useMemo(() => {
     const order = [
@@ -617,36 +639,27 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                    adversarialShift?.passed !== false
-                      ? "bg-[#16A34A]/20 text-[#22C55E]"
-                      : "bg-[#F59E0B]/20 text-[#F59E0B]"
-                  }`}
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${shiftBadgeClass}`}
                 >
-                  {adversarialShift?.passed !== false ? (
+                  {shiftState === "passed" ? (
                     <ShieldCheck className="h-3.5 w-3.5" />
-                  ) : (
+                  ) : shiftState === "failed" ? (
                     <AlertTriangle className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {adversarialShift?.passed !== false
-                      ? t.v5.resilienceHigh
-                      : t.v5.resilienceModerate}
-                  </span>
+                  ) : null}
+                  <span>{shiftBadgeLabel}</span>
                 </span>
                 <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
               </div>
             </div>
 
             <div className="v4-surface-inset p-3 flex items-center gap-3">
+              {radarData && (
               <div className="w-36 h-28 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="58%" data={radarData}>
                     <PolarGrid stroke="rgba(148, 163, 184, 0.18)" />
-                    <PolarAngleAxis
-                      dataKey="metric"
-                      tick={{ fill: "#94A3B8", fontSize: 9 }}
-                    />
+                    {/* Thumbnail: axis labels are shown in the detail modal, where they fit. */}
+                    <PolarAngleAxis dataKey="metric" tick={false} />
                     <Radar
                       dataKey="value"
                       stroke="#22C55E"
@@ -656,14 +669,17 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
+              )}
               <div className="space-y-1 text-sm">
-                <div className="font-bold text-[#F1F5F9]">
-                  {adversarialShift?.passed !== false
+                <div className={`font-bold ${shiftState === "not_run" ? "text-[#94A3B8]" : "text-[#F1F5F9]"}`}>
+                  {shiftState === "passed"
                     ? t.v5.shiftStressPassed
-                    : t.v5.shiftStressSensitive}
+                    : shiftState === "failed"
+                      ? t.v5.shiftStressSensitive
+                      : t.v5.shiftNotRun}
                 </div>
                 <p className="text-xs text-[#94A3B8] leading-relaxed">
-                  {t.v4h.advShiftDesc}
+                  {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.v4h.advShiftDesc}
                 </p>
               </div>
             </div>
@@ -859,18 +875,19 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         title="Adversarial Shift Check (±10–15%)"
         subtitle={t.v4h.advShiftDesc}
         badge={
-          <span
-            className={`px-3 py-0.5 rounded-full text-xs font-bold ${
-              adversarialShift?.passed !== false
-                ? "bg-[#16A34A]/20 text-[#22C55E]"
-                : "bg-[#F59E0B]/20 text-[#F59E0B]"
-            }`}
-          >
-            {adversarialShift?.passed !== false ? t.v5.resilienceHigh : t.v5.resilienceModerate}
+          <span className={`px-3 py-0.5 rounded-full text-xs font-bold ${shiftBadgeClass}`}>
+            {shiftBadgeLabel}
           </span>
         }
       >
+        {shiftState === "not_run" || !radarData || !shiftClean || !shiftShifted ? (
+          <div className="v4-surface-inset p-5 space-y-1.5">
+            <div className="text-sm font-bold text-[#CBD5E1]">{t.v5.shiftNotRun}</div>
+            <p className="text-sm text-[#94A3B8] leading-relaxed">{t.v5.shiftNotRunNote}</p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div className="space-y-2">
           <div className="v4-surface-inset p-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
@@ -894,31 +911,45 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </RadarChart>
             </ResponsiveContainer>
           </div>
+          <p className="text-xs text-[#94A3B8] leading-relaxed">{t.v5.radarScaleNote}</p>
+          </div>
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftCleanRecall}</div>
                 <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
-                  {((adversarialShift?.candidate_clean_metrics?.recall ?? cand.recall) * 100).toFixed(1)}%
+                  {(shiftClean.recall * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftShiftedRecall}</div>
-                <div className="text-xl font-bold text-[#22C55E] font-mono tabular-nums mt-0.5">
-                  {((adversarialShift?.candidate_shifted_metrics?.recall ?? cand.recall) * 100).toFixed(1)}%
+                <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
+                  {(shiftShifted.recall * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftShiftedFpr}</div>
                 <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
-                  {((adversarialShift?.candidate_shifted_metrics?.false_positive_rate ?? cand.false_positive_rate) * 100).toFixed(2)}%
+                  {(shiftShifted.false_positive_rate * 100).toFixed(2)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftVsBaseline}</div>
-                <div className="text-xl font-bold text-[#22C55E] font-mono tabular-nums mt-0.5">
-                  +{((adversarialShift?.recall_gain_vs_baseline_shifted ?? (cand.recall - base.recall)) * 100).toFixed(1)} {t.focus.ppUnit}
+                <div
+                  className={`text-xl font-bold font-mono tabular-nums mt-0.5 ${
+                    shiftGain === null
+                      ? "text-[#94A3B8]"
+                      : shiftGain > 0
+                        ? "text-[#22C55E]"
+                        : shiftGain < 0
+                          ? "text-rose-400"
+                          : "text-[#F1F5F9]"
+                  }`}
+                >
+                  {shiftGain === null
+                    ? "—"
+                    : `${shiftGain > 0 ? "+" : shiftGain < 0 ? "−" : ""}${Math.abs(shiftGain * 100).toFixed(1)} ${t.focus.ppUnit}`}
                 </div>
               </div>
             </div>
@@ -948,6 +979,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             )}
           </div>
         </div>
+        )}
       </DetailOverlayModal>
 
       {/* MODAL 3: Статистика по сценариям */}
