@@ -78,6 +78,9 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
   const isInternal = !selectedEngine || selectedEngine.adapter_type === "internal";
   const isExternalApi = selectedEngine?.adapter_type === "external_api";
   const isImported = selectedEngine?.adapter_type === "imported";
+  const selectedOffline = isExternalApi && !selectedEngine?.online;
+  const engineName = (code: string, fallback: string) =>
+    (t.engines.names as Record<string, string>)[code] || fallback;
 
   const handleDatasetChange = (raw: string) => {
     if (!raw) {
@@ -161,19 +164,27 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
                   value={selectedEngineCode}
                   onChange={(e) => onChangeEngineCode(e.target.value)}
                 >
-                  {engines.map((eng) => (
-                    <option key={eng.code} value={eng.code}>
-                      {eng.name} (
-                      {eng.diagnostic_mode === "black_box"
-                        ? t.ext.modeBlackBox
-                        : t.ext.modeWhiteBox}
-                      {eng.adapter_type === "external_api"
-                        ? ` · ${eng.online ? t.ext.connected : t.ext.disconnected}`
-                        : ""}
-                      )
-                    </option>
-                  ))}
+                  {engines.map((eng) => {
+                    // An external service that does not answer cannot be selected.
+                    const offline = eng.adapter_type === "external_api" && !eng.online;
+                    return (
+                      <option key={eng.code} value={eng.code} disabled={offline && eng.code !== selectedEngineCode}>
+                        {engineName(eng.code, eng.name)} ·{" "}
+                        {eng.diagnostic_mode === "black_box" ? t.ext.modeBlackBox : t.ext.modeWhiteBox}
+                        {offline ? ` · ${t.engines.offline}` : ""}
+                      </option>
+                    );
+                  })}
                 </select>
+                {selectedEngine && (
+                  <p className="mt-1.5 text-xs text-[#A1ABA4]">
+                    {(t.engines.hints as Record<string, string>)[selectedEngine.code] ||
+                      selectedEngine.description}
+                  </p>
+                )}
+                {selectedOffline && (
+                  <p className="mt-1 text-xs text-[#F16B6B]">{t.engines.offlineSelected}</p>
+                )}
               </div>
             )}
 
@@ -370,7 +381,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
           {onRunCheck && (
             <button
               type="button"
-              disabled={isImported && !importContent.trim()}
+              disabled={(isImported && !importContent.trim()) || selectedOffline}
               onClick={() => {
                 onClose();
                 onRunCheck();

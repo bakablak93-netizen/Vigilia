@@ -759,6 +759,24 @@ export const translations = {
       backToStartBtn: "ВЕРНУТЬСЯ К НАЧАЛУ",
       newTestBtn: "Новый тест",
     },
+    engines: {
+      names: {
+        internal_vigilia: "Встроенная защита VIGILIA",
+        external_b: "External Antifraud B — с доступом к правилам",
+        external_b_blackbox: "External Antifraud B — без доступа к правилам",
+        mock_bank_ml: "Mock Bank ML (порт 8020)",
+        imported_predictions: "Решения из файла (CSV / JSON)",
+      },
+      hints: {
+        internal_vigilia: "Встроенный движок правил: VIGILIA видит и настраивает все параметры.",
+        external_b: "Внешний движок B: VIGILIA видит его параметры и может их подобрать (White-Box).",
+        external_b_blackbox: "Тот же движок B, но VIGILIA получает только оценку риска и решение — правила вендора скрыты (Black-Box).",
+        mock_bank_ml: "Отдельный ML-сервис банка на порту 8020.",
+        imported_predictions: "Решения, выгруженные из другой системы файлом; правила недоступны (Black-Box).",
+      },
+      offline: "не запущен",
+      offlineSelected: "Сервис этого движка не отвечает. Выберите другой движок или запустите сервис.",
+    },
     slice: {
       all: "весь набор",
       evaluation: "контрольный срез",
@@ -1552,6 +1570,24 @@ export const translations = {
       backToStartBtn: "БАСЫНА ОРАЛУ",
       newTestBtn: "Жаңа тест",
     },
+    engines: {
+      names: {
+        internal_vigilia: "VIGILIA кірістірілген қорғанысы",
+        external_b: "External Antifraud B — ережелерге қолжетімділікпен",
+        external_b_blackbox: "External Antifraud B — ережелерге қолжетімсіз",
+        mock_bank_ml: "Mock Bank ML (8020 порт)",
+        imported_predictions: "Файлдан шешімдер (CSV / JSON)",
+      },
+      hints: {
+        internal_vigilia: "Кірістірілген ережелер қозғалтқышы: VIGILIA барлық параметрлерді көреді және баптайды.",
+        external_b: "Сыртқы B қозғалтқышы: VIGILIA оның параметрлерін көреді және іріктей алады (White-Box).",
+        external_b_blackbox: "Сол B қозғалтқышы, бірақ VIGILIA тек тәуекел бағасы мен шешімді алады — вендор ережелері жабық (Black-Box).",
+        mock_bank_ml: "8020 порттағы банктің жеке ML-сервисі.",
+        imported_predictions: "Басқа жүйеден файлмен түсірілген шешімдер; ережелер қолжетімсіз (Black-Box).",
+      },
+      offline: "іске қосылмаған",
+      offlineSelected: "Бұл қозғалтқыштың сервисі жауап бермейді. Басқа қозғалтқышты таңдаңыз немесе сервисті іске қосыңыз.",
+    },
     slice: {
       all: "толық жинақ",
       evaluation: "бақылау бөлігі",
@@ -2344,6 +2380,24 @@ export const translations = {
       downloadDetailHtml: "DOWNLOAD DETAILED HTML REPORT",
       backToStartBtn: "BACK TO START",
       newTestBtn: "New Test",
+    },
+    engines: {
+      names: {
+        internal_vigilia: "VIGILIA built-in defense",
+        external_b: "External Antifraud B — with rule access",
+        external_b_blackbox: "External Antifraud B — without rule access",
+        mock_bank_ml: "Mock Bank ML (port 8020)",
+        imported_predictions: "Decisions from a file (CSV / JSON)",
+      },
+      hints: {
+        internal_vigilia: "Built-in rule engine: VIGILIA sees and tunes every parameter.",
+        external_b: "External engine B: VIGILIA sees its parameters and can tune them (White-Box).",
+        external_b_blackbox: "The same engine B, but VIGILIA only gets the risk score and decision — vendor rules stay hidden (Black-Box).",
+        mock_bank_ml: "Separate bank ML service on port 8020.",
+        imported_predictions: "Decisions exported from another system as a file; rules are not available (Black-Box).",
+      },
+      offline: "not running",
+      offlineSelected: "This engine's service is not responding. Pick another engine or start the service.",
     },
     slice: {
       all: "full dataset",
