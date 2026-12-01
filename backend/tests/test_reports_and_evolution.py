@@ -187,3 +187,33 @@ def test_verdict_ignores_a_stress_test_that_did_not_run():
     v_not_run, _, gr_not_run = evaluate_evolution_verdict(cmp_, cmp_, adversarial_shift=not_run)
     assert v_not_run == v_none
     assert gr_not_run["checks"]["adversarial_shift_ok"] is None
+
+
+def test_html_report_is_russian_and_never_fakes_zero(client: TestClient):
+    """RU report: no English headings/buttons; unmeasurable shares are "—"; FPR carries absolute counts."""
+    import re
+
+    exp_id = _plain_experiment(client)
+    page = client.get(f"/api/reports/{exp_id}/export?format=html").text
+    for english in (
+        "Print / Save PDF",
+        "Scenario Effectiveness Breakdown",
+        "Analytical Summary",
+        "Confusion Matrix",
+        "Experiment Report",
+        "Generated from isolated",
+        "No parameter changes",
+        "Total Transactions",
+    ):
+        assert english not in page, english
+    assert "Печать / сохранить в PDF" in page
+    assert "Результаты по сценариям" in page
+    assert "Итог и рекомендации по правилам" in page
+
+    row = re.search(r"<tr><td><strong>Обычная активность</strong></td>(.*?)</tr>", page)
+    assert row, "normal activity row missing"
+    cells = re.findall(r"<td class='num'>(.*?)</td>", row.group(1))
+    # Operations, risky, blocked, not blocked, false blocks, auto-block share, precision, F1, FPR
+    assert cells[1] == "0"
+    assert cells[5] == "—" and cells[2] == "—" and cells[3] == "—"
+    assert re.fullmatch(r"\d+,\d% \(\d+ из \d+\)", cells[8]), cells[8]

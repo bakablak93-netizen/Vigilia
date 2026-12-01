@@ -525,7 +525,7 @@ def test_full_api_v2_workflow_benchmark_intelligence_and_demo(client: TestClient
     # 8. Printable HTML report export
     r_html = client.get(f"/api/reports/{exp['id']}/export?format=html")
     assert r_html.status_code == 200
-    assert "<title>VIGILIA Report" in r_html.text
+    assert "<title>Отчёт VIGILIA" in r_html.text
 
     # 9. Competition Demo Mode launch & non-destructive reset
     r_demo = client.post("/api/demo/launch")
@@ -770,8 +770,8 @@ def test_business_metrics_exact_sums_and_deltas(client: TestClient):
     assert r_rep_html.status_code == 200
     assert "Финансовый эффект" in r_rep_html.text
     assert "Стабильность при сдвиге сумм и времени" in r_rep_html.text
-    assert "structuring_smurfing" in r_rep_html.text
-    assert "account_takeover_ato" in r_rep_html.text
+    assert "Дробление сумм" in r_rep_html.text
+    assert "Захват аккаунта (ATO)" in r_rep_html.text
 
 
 def test_decision_trace_persisted_and_returned(client: TestClient):

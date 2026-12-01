@@ -32,6 +32,77 @@ SCENARIO_LABELS: Dict[str, str] = {
 }
 
 
+# Report-only Russian names (no technical keys) for scenarios, rules and rule parameters.
+SCENARIO_NAMES_RU: Dict[str, str] = {
+    "normal_activity": "Обычная активность",
+    "unusual_amount": "Необычная сумма",
+    "new_recipient_risk": "Новый получатель",
+    "duplicate_payment": "Повторный платёж",
+    "suspicious_sequence": "Подозрительная серия",
+    "structuring_smurfing": "Дробление сумм",
+    "account_takeover_ato": "Захват аккаунта (ATO)",
+}
+RULE_NAMES_RU: Dict[str, str] = {
+    **SCENARIO_NAMES_RU,
+    "unusual_frequency": "Частота операций за час",
+    "global": "Общий порог решения",
+}
+PARAM_NAMES_RU: Dict[str, str] = {
+    "window_minutes": "окно, мин",
+    "weight": "вес",
+    "threshold": "порог правила",
+    "context_amount_ratio": "порог превышения средней суммы, раз",
+    "decision_threshold": "общий порог решения",
+}
+
+
+def _pct_or_dash(num: int, den: int, digits: int = 1) -> str:
+    """Share as a percentage, or "—" when there is nothing to measure (never a fake 0%)."""
+    if den <= 0:
+        return "—"
+    return f"{num / den * 100:.{digits}f}%".replace(".", ",")
+
+
+def _has_cyrillic(text: str) -> bool:
+    return any("а" <= ch.lower() <= "я" or ch in "ёЁ" for ch in text)
+
+
+def _recommendation_ru(rec: Dict[str, Any]) -> str:
+    """Russian line for a recommendation: Russian text as is, otherwise rule name + parameter changes."""
+    if _has_cyrillic(str(rec.get("title", ""))):
+        return f"<li><strong>{html.escape(str(rec['title']))}</strong>: {html.escape(str(rec.get('explanation', '')))}</li>"
+    rule = str(rec.get("target_rule", ""))
+    changes = []
+    for key, val in (rec.get("proposed_changes_json") or {}).items():
+        if isinstance(val, dict) and "old" in val and "new" in val:
+            changes.append(f"{PARAM_NAMES_RU.get(key, key)}: {val['old']} → {val['new']}")
+    body = "; ".join(changes) if changes else "изменение параметров не указано"
+    return f"<li><strong>{html.escape(RULE_NAMES_RU.get(rule, rule))}</strong>: {html.escape(body)}</li>"
+
+
+def _summary_ru(m: Dict[str, Any], slice_label: str) -> str:
+    """Summary paragraph built from the metrics themselves (the stored summary text is English)."""
+    total = int(m.get("total_transactions", 0) or 0)
+    risky = int(m.get("actual_risk_events", 0) or 0)
+    tp = int(m.get("true_positives", 0) or 0)
+    fp = int(m.get("false_positives", 0) or 0)
+    legit = total - risky
+    parts = [f"Проверено {total} операций ({slice_label}), из них рискованных {risky}."]
+    if risky > 0:
+        if m.get("review_fraud_count") is not None and m.get("allowed_fraud_count") is not None:
+            parts.append(
+                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky)}), на ручной проверке "
+                f"{m.get('review_fraud_count')}, пропущено без проверки {m.get('allowed_fraud_count')}."
+            )
+        else:
+            parts.append(
+                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky)}), не заблокировано "
+                f"{int(m.get('false_negatives', 0) or 0)}."
+            )
+    parts.append(f"Ложные блокировки: {fp} из {legit} легальных операций ({_pct_or_dash(fp, legit, 2)}).")
+    return " ".join(parts)
+
+
 def _scenario_label(scenario_type: str) -> str:
     return SCENARIO_LABELS.get(scenario_type, scenario_type)
 
@@ -394,30 +465,35 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
         return f"{sign}{_fmt_kzt(abs(num))}"
 
     scen_rows_html = ""
-    for s in rep["scenario_metrics"]:
-        sc_type = str(s.get("scenario_type", ""))
-        sc_label = str(s.get("scenario_label") or _scenario_label(sc_type))
+    for sm in rep["scenario_metrics"]:
+        sc_type = str(sm.get("scenario_type", ""))
+        total = int(sm.get("total_transactions", 0) or 0)
+        risky = int(sm.get("actual_risk_events", 0) or 0)
+        tp = int(sm.get("true_positives", 0) or 0)
+        fp = int(sm.get("false_positives", 0) or 0)
+        fn = int(sm.get("false_negatives", 0) or 0)
+        legit = total - risky
+        precision = _pct_or_dash(tp, tp + fp)
+        f1 = f"{float(sm.get('f1_score', 0)) * 100:.1f}%".replace(".", ",") if risky > 0 and tp + fp > 0 else "—"
+        # FPR on a handful of legitimate operations swings wildly: always show the absolute count.
+        fpr = f"{_pct_or_dash(fp, legit, 1)} ({fp} из {legit})" if legit > 0 else "—"
         scen_rows_html += (
             f"<tr>"
-            f"<td><strong>{html.escape(sc_label)}</strong></td>"
-            f"<td class='num'>{s['total_transactions']}</td>"
-            f"<td class='num'>{s['actual_risk_events']}</td>"
-            f"<td class='num'>{s['true_positives']}</td>"
-            f"<td class='num'>{s['false_positives']}</td>"
-            f"<td class='num'>{s['false_negatives']}</td>"
-            f"<td class='num'>{float(s['recall']) * 100:.1f}%</td>"
-            f"<td class='num'>{float(s['precision']) * 100:.1f}%</td>"
-            f"<td class='num'>{float(s['f1_score']) * 100:.1f}%</td>"
-            f"<td class='num'>{float(s['false_positive_rate']) * 100:.2f}%</td>"
+            f"<td><strong>{html.escape(SCENARIO_NAMES_RU.get(sc_type, sc_type))}</strong></td>"
+            f"<td class='num'>{total}</td>"
+            f"<td class='num'>{risky}</td>"
+            f"<td class='num'>{tp if risky > 0 else '—'}</td>"
+            f"<td class='num'>{fn if risky > 0 else '—'}</td>"
+            f"<td class='num'>{fp}</td>"
+            f"<td class='num'>{_pct_or_dash(tp, risky)}</td>"
+            f"<td class='num'>{precision}</td>"
+            f"<td class='num'>{f1}</td>"
+            f"<td class='num'>{fpr}</td>"
             f"</tr>"
         )
 
-    rec_rows_html = ""
-    for r in rep["recommendations"]:
-        rec_rows_html += (
-            f"<li><strong>[{html.escape(r['target_rule'])}] {html.escape(r['title'])}</strong>: "
-            f"{html.escape(r['explanation'])}</li>"
-        )
+    rec_rows_html = "".join(_recommendation_ru(r) for r in rep["recommendations"])
+    f1_overall = f"{float(m.get('f1_score', 0)) * 100:.1f}%".replace(".", ",")
 
     adv_html = ""
     if adv:
@@ -444,13 +520,23 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
             vs_base = float(adv.get("recall_gain_vs_baseline_shifted") or 0.0) * 100
             adv_cards_html = f"""
             <div class="grid">
-              <div class="card"><div class="label">Clean Recall</div><div class="val">{float(clean_m.get('recall', 0)) * 100:.1f}%</div></div>
-              <div class="card"><div class="label">Shifted Recall</div><div class="val">{float(shifted_m.get('recall', 0)) * 100:.1f}% <span class="sub">({rec_delta:+.1f}%)</span></div></div>
-              <div class="card"><div class="label">Shifted FPR</div><div class="val">{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}% <span class="sub">({fpr_delta:+.2f}%)</span></div></div>
+              <div class="card"><div class="label">Автоблокировка без сдвига</div><div class="val">{float(clean_m.get('recall', 0)) * 100:.1f}%</div></div>
+              <div class="card"><div class="label">Автоблокировка со сдвигом</div><div class="val">{float(shifted_m.get('recall', 0)) * 100:.1f}% <span class="sub">({rec_delta:+.1f}%)</span></div></div>
+              <div class="card"><div class="label">Ложные блокировки со сдвигом</div><div class="val">{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}% <span class="sub">({fpr_delta:+.2f}%)</span></div></div>
               <div class="card"><div class="label">К базе на сдвиге</div><div class="val val-good">{vs_base:+.1f} п.п.</div></div>
             </div>
             """
-        reason_txt = html.escape(str(adv.get("reason") or ""))
+        # The stored reason is English; state the same facts in Russian.
+        if st == "evaluated" and clean_m and shifted_m:
+            reason_txt = (
+                f"Суммы и интервалы на контрольном срезе сдвинуты на ±10–15%. Автоблокировка "
+                f"{float(clean_m.get('recall', 0)) * 100:.1f}% → {float(shifted_m.get('recall', 0)) * 100:.1f}%, "
+                f"ложные блокировки {float(clean_m.get('false_positive_rate', 0)) * 100:.2f}% → "
+                f"{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}%. Проверяет, что результат не случаен, "
+                f"но не оценивает его качество."
+            )
+        else:
+            reason_txt = "Проверка сдвигом для этого прогона не проводилась, оценки стабильности нет."
         adv_html = f"""
         <h2>Стабильность при сдвиге сумм и времени ±10–15% <span class="badge {badge_cls}">{badge_txt}</span></h2>
         {adv_cards_html}
@@ -519,7 +605,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <title>VIGILIA Report #{experiment.id} — {html.escape(experiment.name)}</title>
+  <title>Отчёт VIGILIA #{experiment.id} — {html.escape(experiment.name)}</title>
   <style>
     body {{ font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17262E; background: #FFFFFF; margin: 32px; line-height: 1.5; }}
     .header {{ border-bottom: 2px solid #008F36; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }}
@@ -551,22 +637,22 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
   <div class="header">
     <div>
       <h1>{html.escape(APP_TITLE)}</h1>
-      <div class="meta">Experiment Report #{experiment.id}: {html.escape(experiment.name)}</div>
+      <div class="meta">Отчёт по проверке #{experiment.id}: {html.escape(experiment.name)}</div>
       <div class="meta"><strong>Срез: {html.escape(slice_label)}</strong> — все цифры отчёта посчитаны на нём.</div>
     </div>
     <div class="meta" style="text-align:right;">
-      <div>Defense: <strong>{html.escape(str(df.get('version')))}</strong> (Threshold {df.get('decision_threshold')})</div>
-      <div>Dataset: {html.escape(str(ds.get('name')))} (Seed {ds.get('seed')}, Split: {html.escape(str(ds.get('split_name')))})</div>
+      <div>Защита: <strong>{html.escape(str(df.get('version')))}</strong> (порог решения {df.get('decision_threshold') if df.get('decision_threshold') is not None else '—'})</div>
+      <div>Набор данных: {html.escape(str(ds.get('name')))} (seed {ds.get('seed')})</div>
     </div>
   </div>
-  <button class="no-print" onclick="window.print()" style="padding:8px 16px;background:#008F36;color:#fff;border:none;border-radius:999px;font-weight:600;cursor:pointer;">Print / Save PDF</button>
+  <button class="no-print" onclick="window.print()" style="padding:8px 16px;background:#008F36;color:#fff;border:none;border-radius:999px;font-weight:600;cursor:pointer;">Печать / сохранить в PDF</button>
 
-  <h2>Ключевые метрики защиты</h2>
+  <h2>Ключевые метрики защиты <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
   <div class="grid">
-    <div class="card"><div class="label">Recall</div><div class="val">{float(m.get('recall', 0)) * 100:.1f}%</div></div>
-    <div class="card"><div class="label">Precision</div><div class="val">{float(m.get('precision', 0)) * 100:.1f}%</div></div>
-    <div class="card"><div class="label">F1 Score</div><div class="val">{float(m.get('f1_score', 0)) * 100:.1f}%</div></div>
-    <div class="card"><div class="label">False Positive Rate</div><div class="val">{float(m.get('false_positive_rate', 0)) * 100:.2f}%</div></div>
+    <div class="card"><div class="label">Доля автоблокировки</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('actual_risk_events', 0) or 0))}</div><div class="sub">{m.get('true_positives', 0)} из {m.get('actual_risk_events', 0)} рискованных</div></div>
+    <div class="card"><div class="label">Точность блокировок</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('true_positives', 0) or 0) + int(m.get('false_positives', 0) or 0))}</div><div class="sub">доля рискованных среди заблокированных</div></div>
+    <div class="card"><div class="label">F1-мера</div><div class="val">{f1_overall}</div></div>
+    <div class="card"><div class="label">Ложные блокировки среди легальных</div><div class="val">{_pct_or_dash(int(m.get('false_positives', 0) or 0), int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0), 2)}</div><div class="sub">{m.get('false_positives', 0)} из {int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0)} легальных</div></div>
   </div>
 
   <h2>Финансовый эффект по маршрутизации <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
@@ -590,31 +676,32 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 
   {adv_html}
 
-  <h2>Confusion Matrix & Volume</h2>
+  <h2>Решения и объём</h2>
   <p style="font-size:13px;">
-    Total Transactions: <strong>{m.get('total_transactions')}</strong> |
-    Actual Risk Events: <strong>{m.get('actual_risk_events')}</strong> |
-    TP: <strong>{m.get('true_positives')}</strong> |
-    FP: <strong>{m.get('false_positives')}</strong> |
-    FN: <strong>{m.get('false_negatives')}</strong> |
-    TN: <strong>{m.get('true_negatives')}</strong>
+    Операций: <strong>{m.get('total_transactions')}</strong> |
+    рискованных: <strong>{m.get('actual_risk_events')}</strong> |
+    рискованных заблокировано: <strong>{m.get('true_positives')}</strong> |
+    рискованных не заблокировано: <strong>{m.get('false_negatives')}</strong> |
+    легальных заблокировано по ошибке: <strong>{m.get('false_positives')}</strong> |
+    легальных пропущено верно: <strong>{m.get('true_negatives')}</strong>
   </p>
 
-  <h2>Scenario Effectiveness Breakdown</h2>
+  <h2>Результаты по сценариям</h2>
   <table>
     <thead>
       <tr>
-        <th>Scenario</th><th>Total</th><th>Actual Risk</th><th>TP</th><th>FP</th><th>FN</th><th>Recall</th><th>Precision</th><th>F1</th><th>FPR</th>
+        <th>Сценарий</th><th>Операций</th><th>Рискованных</th><th>Заблокировано</th><th>Не заблокировано</th><th>Ложные блокировки</th><th>Доля автоблокировки</th><th>Точность блокировок</th><th>F1</th><th>Ложные блокировки среди легальных</th>
       </tr>
     </thead>
     <tbody>{scen_rows_html}</tbody>
   </table>
+  <p style="font-size:11px;color:#526068;">«—» — показатель не измеряется: в сценарии нет рискованных операций (или нет блокировок). У ложных блокировок указано абсолютное число: на нескольких легальных операциях одна ошибка даёт десятки процентов.</p>
 
-  <h2>Analytical Summary & Rule Recommendations</h2>
-  <p style="font-size:13px;">{html.escape(rep['summary'])}</p>
-  <ul style="font-size:12px;">{rec_rows_html or '<li>No parameter changes recommended.</li>'}</ul>
+  <h2>Итог и рекомендации по правилам</h2>
+  <p style="font-size:13px;">{html.escape(_summary_ru(m, slice_label))}</p>
+  <ul style="font-size:12px;">{rec_rows_html or '<li>Изменения параметров не предлагаются.</li>'}</ul>
 
-  <div class="disclaimer">{html.escape(rep['report_metadata']['disclaimer'])}</div>
+  <div class="disclaimer">Отчёт построен на изолированных синтетических данных виртуального банка. Не содержит реальных клиентских данных и не относится к промышленной инфраструктуре банка.</div>
 </body>
 </html>"""
 
