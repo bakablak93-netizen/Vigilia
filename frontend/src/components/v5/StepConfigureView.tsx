@@ -28,6 +28,7 @@ import {
 import type { ValidatingPhase } from "../../hooks/useDefenseWorkflow";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
+import { recText } from "../../utils/recText";
 
 interface StepConfigureViewProps {
   experiment: ExperimentSummary;
@@ -348,12 +349,18 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           )}
           {externalEvolution.recommendations_json.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => (
-                <div key={`${rec.title}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
-                  <div className="font-semibold text-[#F1F5F9] text-[15px]">{rec.title}</div>
-                  <p className="text-sm text-[#94A3B8]">{rec.explanation}</p>
-                </div>
-              ))}
+              {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => {
+                const txt = recText(rec, lang);
+                return (
+                  <div key={`${rec.target_rule}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
+                    <div className="font-semibold text-[#F1F5F9] text-[15px]">{txt.title}</div>
+                    <p className="text-sm text-[#94A3B8]">{txt.explanation}</p>
+                    {txt.expected_impact && (
+                      <p className="text-xs text-[#CBD5E1]">→ {txt.expected_impact}</p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 

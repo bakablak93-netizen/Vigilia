@@ -301,6 +301,14 @@ export interface RecommendationItem {
   explanation: string;
   proposed_changes_json: Record<string, { old: unknown; new: unknown }>;
   expected_impact: string;
+  /** Texts in every language, rendered by the backend from the same measured parameters. */
+  i18n?: Partial<Record<"ru" | "kk" | "en", RecommendationText>>;
+}
+
+export interface RecommendationText {
+  title: string;
+  explanation: string;
+  expected_impact: string;
 }
 
 export interface AnalystReport {
