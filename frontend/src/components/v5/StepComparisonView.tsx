@@ -261,8 +261,17 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   const baseMoney = routingMoney(base);
   const candMoney = routingMoney(cand);
-  const beforeTitle = t.v5.beforeTradTitle;
-  const afterTitle = t.v5.afterVigiliaTitle;
+  const isBlackBoxCmp = experiment.diagnostic_mode === "black_box" && !evolutionRun && Boolean(externalEvolution);
+  // A retest compares directly against the step-1 run; a threshold check builds its own held-out baseline.
+  const isVendorRetest =
+    isBlackBoxCmp &&
+    externalEvolution?.comparison_json?.final_baseline_experiment_id === externalEvolution?.baseline_experiment_id;
+  const beforeTitle = isBlackBoxCmp ? t.slice.bbBeforeTitle : t.v5.beforeTradTitle;
+  const afterTitle = isBlackBoxCmp
+    ? isVendorRetest
+      ? t.slice.bbUpdatedTitle
+      : t.slice.bbPolicyTitle
+    : t.v5.afterVigiliaTitle;
   const scopeText = formatScope(t, lang, scope, true);
   const basePreventedAmt = base.prevented_fraud_amount ?? 0;
   const candPreventedAmt = cand.prevented_fraud_amount ?? 0;
@@ -278,7 +287,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   // neutral when nothing changed, red when the candidate regressed.
   const activeVerdict = evolutionRun?.verdict ?? externalEvolution?.verdict ?? null;
   const regressed = activeVerdict === "rejected_regression" || cand.recall < base.recall - 1e-9;
-  const afterTone = noImprovement
+  // Neutral when nothing changed or the verdict is mixed; red when the candidate regressed.
+  const afterTone = noImprovement || activeVerdict === "mixed"
     ? { box: "bg-white/[0.04]", text: "text-[#CBD5E1]", bar: "bg-[#94A3B8]", track: "bg-white/10" }
     : regressed
       ? { box: "bg-[#EF4444]/10", text: "text-rose-400", bar: "bg-rose-400", track: "bg-rose-400/15" }
@@ -315,17 +325,24 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     ];
   }, [shiftState, shiftClean, shiftShifted]);
 
+  // "Stable" only says the result holds under the shift, not that it is good: a version that
+  // auto-blocks under half of the risky operations never gets a green badge.
+  const shiftLowDetection = (shiftClean?.recall ?? cand.recall) < 0.5;
   const shiftBadgeClass =
     shiftState === "passed"
-      ? "bg-[#16A34A]/20 text-[#22C55E]"
+      ? shiftLowDetection
+        ? "bg-white/10 text-[#CBD5E1]"
+        : "bg-[#16A34A]/20 text-[#22C55E]"
       : shiftState === "failed"
         ? "bg-[#F59E0B]/20 text-[#F59E0B]"
         : "bg-white/5 text-[#94A3B8]";
   const shiftBadgeLabel =
     shiftState === "passed"
-      ? t.v5.resilienceHigh
+      ? shiftLowDetection
+        ? t.slice.stabilityStableLow
+        : t.slice.stabilityStable
       : shiftState === "failed"
-        ? t.v5.resilienceModerate
+        ? t.slice.stabilitySensitive
         : t.v5.shiftNotRun;
 
   const attackScenarios = useMemo(() => {
@@ -459,6 +476,15 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </div>
             <p className="text-xs text-[#CBD5E1]">{t.v5.noImprovementNote}</p>
           </div>
+        </div>
+      )}
+      {activeVerdict === "mixed" && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 flex items-start gap-3"
+        >
+          <AlertTriangle className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" />
+          <p className="text-sm font-semibold text-[#F59E0B]">{t.slice.verdictMixed}</p>
         </div>
       )}
       <div className="text-sm text-[#CBD5E1]">
@@ -687,7 +713,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                ADVERSARIAL SHIFT CHECK
+                {t.slice.stabilityTitle}
               </span>
               <div className="flex items-center gap-2">
                 <span
@@ -725,13 +751,13 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <div className="space-y-1 text-sm">
                 <div className={`font-bold ${shiftState === "not_run" ? "text-[#94A3B8]" : "text-[#F1F5F9]"}`}>
                   {shiftState === "passed"
-                    ? t.v5.shiftStressPassed
+                    ? t.slice.stabilityHeadStable
                     : shiftState === "failed"
-                      ? t.v5.shiftStressSensitive
+                      ? t.slice.stabilityHeadSensitive
                       : t.v5.shiftNotRun}
                 </div>
                 <p className="text-xs text-[#94A3B8] leading-relaxed">
-                  {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.v4h.advShiftDesc}
+                  {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.slice.stabilityDesc}
                 </p>
               </div>
             </div>
@@ -980,8 +1006,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       <DetailOverlayModal
         open={activeModal === "shift"}
         onClose={() => setActiveModal(null)}
-        title="Adversarial Shift Check (±10–15%)"
-        subtitle={t.v4h.advShiftDesc}
+        title={t.slice.stabilityTitle}
+        subtitle={t.slice.stabilityDesc}
         badge={
           <span className={`px-3 py-0.5 rounded-full text-xs font-bold ${shiftBadgeClass}`}>
             {shiftBadgeLabel}

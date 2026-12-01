@@ -173,3 +173,8 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     assert tc["full_dataset_scope"]["split_name"] == "all"
     assert tc["full_dataset"]["baseline"]["missed_fraud_amount"] == exp2["metrics_json"]["missed_fraud_amount"]
     _assert_routing_split(tc["full_dataset"]["candidate"])
+    # Threshold check auto-blocks well under half of the risky operations: the report must not call it robust.
+    if t1.json()["comparison_json"]["evaluation_split"]["candidate"]["recall"] < 0.5:
+        html_t1 = client.get(f"/api/reports/{tc['final_candidate_experiment_id']}/export?format=html").text
+        assert "Стабильно, но выявление низкое" in html_t1 or "меняется при сдвиге" in html_t1
+        assert "Устойчиво к сдвигу" not in html_t1

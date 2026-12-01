@@ -764,7 +764,7 @@ def test_business_metrics_exact_sums_and_deltas(client: TestClient):
     r_rep_html = client.get(f"/api/reports/{cand_exp_id}/export?format=html")
     assert r_rep_html.status_code == 200
     assert "Финансовый эффект" in r_rep_html.text
-    assert "Adversarial Shift Check" in r_rep_html.text
+    assert "Стабильность при сдвиге сумм и времени" in r_rep_html.text
     assert "structuring_smurfing" in r_rep_html.text
     assert "account_takeover_ato" in r_rep_html.text
 

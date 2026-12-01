@@ -426,11 +426,13 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
             badge_cls = "badge-muted"
             badge_txt = "Недоступно (статический импорт)"
         elif passed:
-            badge_cls = "badge-good"
-            badge_txt = "Устойчиво к сдвигу (±10–15%)"
+            # "Stable" says the result holds under the shift, not that it is good.
+            low_detection = float((adv.get("candidate_clean_metrics") or {}).get("recall", 0) or 0) < 0.5
+            badge_cls = "badge-muted" if low_detection else "badge-good"
+            badge_txt = "Стабильно, но выявление низкое" if low_detection else "Стабильно при сдвиге ±15%"
         else:
             badge_cls = "badge-bad"
-            badge_txt = "Чувствительность к сдвигу"
+            badge_txt = "Результат меняется при сдвиге ±15%"
 
         clean_m = adv.get("candidate_clean_metrics") or {}
         shifted_m = adv.get("candidate_shifted_metrics") or {}
@@ -449,7 +451,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
             """
         reason_txt = html.escape(str(adv.get("reason") or ""))
         adv_html = f"""
-        <h2>Adversarial Shift Check (±10–15%) <span class="badge {badge_cls}">{badge_txt}</span></h2>
+        <h2>Стабильность при сдвиге сумм и времени ±10–15% <span class="badge {badge_cls}">{badge_txt}</span></h2>
         {adv_cards_html}
         {f'<p style="font-size:12px;color:#526068;">{reason_txt}</p>' if reason_txt else ''}
         """
