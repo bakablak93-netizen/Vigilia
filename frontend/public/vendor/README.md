@@ -8,4 +8,5 @@ Served as static files by Vite from `frontend/public/`, so the demo and `pitch.h
 | `fonts/*.woff2`, `fonts/fonts.css` | npm `@fontsource-variable/*@5.3.0`, variable `wght` files, subsets latin, latin-ext (₸), cyrillic, cyrillic-ext (Kazakh letters) | SIL OFL 1.1, `fonts/LICENSE-*.txt` |
 
 To update: `npm pack <package>@<version>`, copy the same files, keep the `unicode-range` values from the
-package CSS. Paths in `pitch.html` are relative (`vendor/...`), so it works from any base path.
+package CSS. The app (`frontend/index.html`) and `pitch.html` share `fonts/fonts.css` (Inter is used by the
+app, Manrope and JetBrains Mono by both). Paths in `pitch.html` are relative (`vendor/...`), so it works from any base path.

@@ -4,15 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VIGILIA — Intelligent Bank Defense Laboratory</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Non-blocking: without internet the page must still paint at once (system fonts). -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
+    <!-- Fonts are local (public/vendor/fonts): the demo must not depend on internet access. -->
+    <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
     <style>
       /* Shown until React mounts (first Vite load on Windows can take several seconds). */
       html, body { margin: 0; background: #0a0e0d; color: #f1f5f9; }
