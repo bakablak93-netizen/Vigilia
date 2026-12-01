@@ -98,3 +98,20 @@ backend\.venv\Scripts\pytest.exe backend\tests\test_vigilia.py -v
 cd frontend
 npm run build
 ```
+
+---
+
+## External Benchmark: PaySim
+
+`scripts/import_paysim.py` loads the public PaySim dataset (Kaggle `ealaxi/paysim1` CSV, or the HF parquet mirror
+`purulalwani/Synthetic-Financial-Datasets-For-Fraud-Detection`) as a VIGILIA dataset with the same
+calibration/validation/evaluation split procedure as the simulator. The generator is not modified.
+`scripts/run_external_evolution.py` then runs the baseline and Defense Evolution on it and prints before/after metrics.
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\import_paysim.py --input PS_20174392719_1491204439457_log.csv --sample-size 100000
+backend\.venv\Scripts\python.exe scripts\run_external_evolution.py --dataset-id <id printed above>
+```
+
+Imported datasets get a negative `seed`, so the UI never reuses them for the demo flow.
+PaySim is itself simulated (calibrated on real mobile-money logs). See the script docstring for the field mapping and its limits.
