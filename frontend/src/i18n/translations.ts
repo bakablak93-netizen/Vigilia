@@ -256,6 +256,7 @@ export const translations = {
       mixed: "Смешанный результат (есть компромисс)",
       no_significant_improvement: "Значимого улучшения нет",
       rejected_regression: "Отклонено: ухудшение или рост ложных блокировок",
+      no_improvement_found: "Улучшений не найдено",
       insufficient_evidence: "Недостаточно данных для надёжного вывода",
       pending_validation: "Ожидает контрольной проверки",
       baseline: "Исходная база",
@@ -704,6 +705,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. НАСТРОЙКА ПРАВИЛ",
+      noImprovementNote: "Ни один вариант не изменил параметры защиты, поэтому новая версия не создана. Текущая версия остаётся активной.",
       step3: "03. СРАВНЕНИЕ РЕЗУЛЬТАТОВ",
       missedHeroSuffix: "пропущено",
       savedHeroSuffix: "спасено",
@@ -1001,6 +1003,7 @@ export const translations = {
       mixed: "Аралас нәтиже (ымыра бар)",
       no_significant_improvement: "Елеулі жақсарту жоқ",
       rejected_regression: "Қабылданбады: нашарлау немесе жалған бұғаттау өсті",
+      no_improvement_found: "Жақсарту табылмады",
       insufficient_evidence: "Сенімді қорытынды үшін деректер жеткіліксіз",
       pending_validation: "Бақылау тексеруін күтуде",
       baseline: "Бастапқы негіз",
@@ -1449,6 +1452,7 @@ export const translations = {
     v5: {
       step1: "01. ДИАГНОСТИКА",
       step2: "02. ЕРЕЖЕЛЕРДІ БАПТАУ",
+      noImprovementNote: "Ешбір нұсқа қорғаныс параметрлерін өзгертпеді, сондықтан жаңа нұсқа жасалмады. Ағымдағы нұсқа белсенді болып қалады.",
       step3: "03. НӘТИЖЕЛЕРДІ САЛЫСТЫРУ",
       missedHeroSuffix: "өткізілді",
       savedHeroSuffix: "құтқарылды",
@@ -1746,6 +1750,7 @@ export const translations = {
       mixed: "Mixed Result (Trade-off)",
       no_significant_improvement: "No Significant Improvement",
       rejected_regression: "Rejected: Regression or Higher False Blocks",
+      no_improvement_found: "No Improvement Found",
       insufficient_evidence: "Insufficient Data for Conclusion",
       pending_validation: "Pending Verification",
       baseline: "Baseline Reference",
@@ -2194,6 +2199,7 @@ export const translations = {
     v5: {
       step1: "01. DIAGNOSTICS",
       step2: "02. RULE TUNING",
+      noImprovementNote: "No candidate changed any defense parameter, so no new version was created. The current version stays active.",
       step3: "03. RESULTS COMPARISON",
       missedHeroSuffix: "missed",
       savedHeroSuffix: "saved",

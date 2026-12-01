@@ -70,7 +70,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   intelligence,
   onBackToStart,
 }) => {
-  const { t, scenarioLabel, ruleLabel, formatKzt } = useLab();
+  const { t, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
+  const noImprovement = evolutionRun?.verdict === "no_improvement_found";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
   const [barsMounted, setBarsMounted] = useState(false);
@@ -341,6 +342,20 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   return (
     <div className="space-y-6 v5-step-enter">
+      {noImprovement && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#E3AD56]/40 bg-[#E3AD56]/10 p-4 flex items-start gap-3"
+        >
+          <AlertTriangle className="h-5 w-5 text-[#E3AD56] shrink-0 mt-0.5" />
+          <div className="space-y-1 min-w-0">
+            <div className="text-sm font-bold text-[#E3AD56]">
+              {verdictLabel("no_improvement_found")}
+            </div>
+            <p className="text-xs text-[#CBD5E1]">{t.v5.noImprovementNote}</p>
+          </div>
+        </div>
+      )}
       {/* 3-Column Executive Dashboard Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* COLUMN 1: Сравнение эффективности (Clickable) */}

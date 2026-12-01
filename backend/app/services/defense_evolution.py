@@ -934,6 +934,62 @@ def analyze_for_evolution(
     return evo_run
 
 
+NO_IMPROVEMENT_VERDICT = "no_improvement_found"
+
+
+def _complete_without_new_version(
+    db: Session,
+    evo_run: EvolutionRun,
+    dataset: Dataset,
+    baseline_exp: Experiment,
+    baseline_config: DefenseConfiguration,
+    val_baseline_exp: Optional[Experiment],
+    chosen_key: str,
+    active_guardrails: Dict[str, Any],
+) -> EvolutionRun:
+    """
+    The chosen candidate changes no parameter, so there is nothing to version.
+    Do not create a DefenseConfiguration; record the held-out baseline metrics and an explicit verdict.
+    """
+    eval_base_exp = run_experiment_pipeline(
+        db=db,
+        dataset=dataset,
+        defense_config=baseline_config,
+        name=f"[Evo-Final Baseline] {baseline_config.version}",
+        split_name="evaluation",
+        scenarios=baseline_exp.scenarios_json,
+    )
+    eval_m = eval_base_exp.metrics_json
+    val_m = val_baseline_exp.metrics_json if val_baseline_exp else eval_m
+
+    evo_run.candidate_config_id = None
+    evo_run.selected_candidate_key = chosen_key
+    evo_run.final_baseline_experiment_id = eval_base_exp.id
+    evo_run.final_candidate_experiment_id = None
+    evo_run.changed_params_json = []
+    evo_run.comparison_json = {
+        **(evo_run.comparison_json or {}),
+        "no_changes": True,
+        "validation_split": _compare_metric_dicts(val_m, val_m),
+        "evaluation_split": _compare_metric_dicts(eval_m, eval_m),
+        "scenario_comparison": [],
+        "evaluation_remaining_weaknesses": _collect_unfixed_weaknesses(eval_base_exp.scenario_metrics_json),
+        "baseline_version": baseline_config.version,
+        "candidate_version": baseline_config.version,
+        "selected_candidate_key": chosen_key,
+    }
+    evo_run.guardrails_json = active_guardrails
+    evo_run.tradeoff_assessment = (
+        "No improvement found: no candidate changed any parameter, so no new defense version was created. "
+        f"{baseline_config.version} remains active."
+    )
+    evo_run.verdict = NO_IMPROVEMENT_VERDICT
+    evo_run.status = "completed"
+    db.commit()
+    db.refresh(evo_run)
+    return evo_run
+
+
 def validate_and_evaluate_evolution(
     db: Session,
     evo_run: EvolutionRun,
@@ -992,6 +1048,18 @@ def validate_and_evaluate_evolution(
         parent_threshold=baseline_config.decision_threshold,
         new_threshold=thresh_to_use,
     )
+    if not raw_diffs:
+        return _complete_without_new_version(
+            db=db,
+            evo_run=evo_run,
+            dataset=dataset,
+            baseline_exp=baseline_exp,
+            baseline_config=baseline_config,
+            val_baseline_exp=val_baseline_exp,
+            chosen_key=chosen_key,
+            active_guardrails=active_guardrails,
+        )
+
     existing_diff_meta = {
         (d["rule"], d["param"]): d
         for d in (cand_entry.get("changed_params", []) if cand_entry else evo_run.changed_params_json or [])

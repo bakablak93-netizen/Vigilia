@@ -70,3 +70,37 @@ def test_report_and_exports_for_experiment_without_evolution(client: TestClient)
         assert resp.status_code == 200, f"{fmt}: {resp.text[:300]}"
         assert resp.headers["content-type"].startswith(ctype)
         assert resp.content
+
+
+def test_evolution_with_no_changes_creates_no_new_version(client: TestClient):
+    exp_id = _plain_experiment(client)
+    configs_before = client.get("/api/defense/configurations").json()
+    baseline = next(c for c in configs_before if c["is_baseline"])
+
+    analyzed = client.post("/api/evolution/analyze", json={"experiment_id": exp_id})
+    assert analyzed.status_code == 201, analyzed.text
+
+    # A candidate identical to the baseline: zero changed parameters.
+    validated = client.post(
+        "/api/evolution/validate",
+        json={
+            "evolution_run_id": analyzed.json()["id"],
+            "custom_rules_config": baseline["rules_config_json"],
+            "custom_decision_threshold": baseline["decision_threshold"],
+        },
+    )
+    assert validated.status_code == 200, validated.text
+    evo = validated.json()
+
+    assert evo["verdict"] == "no_improvement_found"
+    assert evo["status"] == "completed"
+    assert evo["candidate_config_id"] is None
+    assert evo["changed_params_json"] == []
+    cmp_ = evo["comparison_json"]
+    assert cmp_["no_changes"] is True
+    assert cmp_["candidate_version"] == cmp_["baseline_version"] == baseline["version"]
+    assert cmp_["evaluation_split"]["baseline"] == cmp_["evaluation_split"]["candidate"]
+
+    configs_after = client.get("/api/defense/configurations").json()
+    assert len(configs_after) == len(configs_before)
+    assert client.get(f"/api/reports/{exp_id}").status_code == 200
