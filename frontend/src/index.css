@@ -128,40 +128,6 @@
 /* -------------------------------------------------------------------------- */
 /* Animated Waves, Step Transitions, Stagger & Accordions                     */
 /* -------------------------------------------------------------------------- */
-@keyframes vigiliaWaveDrift1 {
-  0% {
-    transform: translate3d(-6%, 0px, 0);
-  }
-  50% {
-    transform: translate3d(3%, -22px, 0);
-  }
-  100% {
-    transform: translate3d(7%, 12px, 0);
-  }
-}
-
-@keyframes vigiliaWaveDrift2 {
-  0% {
-    transform: translate3d(6%, 12px, 0);
-  }
-  50% {
-    transform: translate3d(-4%, -18px, 0);
-  }
-  100% {
-    transform: translate3d(-7%, 6px, 0);
-  }
-}
-
-.v5-wave-1 {
-  animation: vigiliaWaveDrift1 11s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.v5-wave-2 {
-  animation: vigiliaWaveDrift2 13.5s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
 @keyframes focusFadeIn {
   from {
     opacity: 0;
@@ -291,8 +257,6 @@
   html {
     scroll-behavior: auto;
   }
-  .v5-wave-1,
-  .v5-wave-2,
   .v5-modal-enter,
   .focus-enter,
   .v4-reveal,

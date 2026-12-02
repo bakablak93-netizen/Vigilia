@@ -11,7 +11,7 @@ import { AnalyticsDrawer } from "../components/unified/AnalyticsDrawer";
 import { HistoryDrawer } from "../components/unified/HistoryDrawer";
 import { SettingsModal } from "../components/unified/SettingsModal";
 import { TestParamsModal } from "../components/unified/TestParamsModal";
-import { AnimatedFlowBackground } from "../components/v4/AnimatedFlowBackground";
+import { ParticleWaves } from "../components/v4/ParticleWaves";
 import { VigiliaPixelLogo } from "../components/v4/VigiliaPixelLogo";
 import { StepComparisonView } from "../components/v5/StepComparisonView";
 import { StepConfigureView } from "../components/v5/StepConfigureView";
@@ -336,15 +336,10 @@ export const UnifiedDefensePage: React.FC = () => {
     );
   };
 
-  const inWorkspace = wf.stage === "results" || wf.stage === "comparison";
 
   return (
-    <div className="relative min-h-screen bg-[#0A0E0D] text-[#F1F5F9] overflow-x-hidden">
-      <AnimatedFlowBackground
-        compact={inWorkspace}
-        paused={wf.analyticsOpen}
-        enabled={wf.bgAnimationEnabled}
-      />
+    <div className="relative min-h-screen bg-[#050807] text-[#F1F5F9] overflow-x-hidden">
+      <ParticleWaves paused={wf.analyticsOpen} enabled={wf.bgAnimationEnabled} />
 
       <main className="relative z-10">
         {wf.stage === "idle" || wf.stage === "testing"

@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { X } from "lucide-react";
-import { AnimatedFlowBackground } from "./AnimatedFlowBackground";
 
 interface DetailOverlayModalProps {
   open: boolean;
@@ -51,8 +50,6 @@ export const DetailOverlayModal: React.FC<DetailOverlayModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="relative overflow-hidden bg-[#0E1412]/88 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85)] v5-modal-enter"
       >
-        <AnimatedFlowBackground variant="modal" enabled />
-
         {/* Header */}
         <div className="relative z-10 px-6 sm:px-8 pt-6 pb-4 flex items-start justify-between gap-4 shrink-0">
           <div className="space-y-1 min-w-0">
