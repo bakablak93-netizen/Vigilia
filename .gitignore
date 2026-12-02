@@ -31,3 +31,6 @@ Thumbs.db
 logs/
 _backups/
 *.tsbuildinfo
+
+# Docker image export (SAVE_DOCKER_IMAGE.bat)
+*.tar

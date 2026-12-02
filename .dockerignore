@@ -26,3 +26,10 @@ logs/
 *.joblib
 .env
 .env.*
+
+# Not part of the image
+backend/tests
+mock_bank_antifraud
+scripts
+*.bat
+*.tar
