@@ -68,6 +68,8 @@ External Antifraud B для black-box сценария. Нужен только 
 Контейнер работает полностью без сети: шрифты, Three.js и все данные внутри образа.
 
 Порт 5173 должен быть свободен: не запускайте одновременно `START_WINDOWS.bat`.
+Это тот же образ, что и для Render (раздел «Деплой на Render»): порт приходит из `PORT`, `START_DOCKER.bat` задаёт `PORT=5173`.
+Кнопка Live Demo ведёт на `http://localhost:5173/`, когда презентация открыта с localhost, и на развёрнутое приложение — в остальных случаях.
 Лёгкий режим презентации для слабых ноутбуков: `http://localhost:5173/pitch.html?lite` или клавиша L.
 
 ## Running on Windows
@@ -114,6 +116,56 @@ npm run dev -- --port 5173
 - OpenAPI Docs: `http://localhost:8001/docs`
 
 ---
+
+## Деплой на Render
+
+Рабочий деплой: https://vigilia-hqsj.onrender.com (интерфейс, API под `/api`, документация API — `/docs`).
+
+**Сервис.** Render → *Web Service*, Runtime **Docker**, ветка `main`, Dockerfile в корне репозитория
+(Root Directory пустой, Dockerfile Path — `./Dockerfile`). Build Command и Start Command не задаются:
+сборку и запуск описывает сам Dockerfile. Health Check Path — `/api/health`.
+
+**Что внутри контейнера** (`Dockerfile` + `docker/start.sh`):
+
+| Процесс | Адрес | Зачем |
+|---|---|---|
+| VIGILIA (FastAPI + собранный React-интерфейс) | `0.0.0.0:$PORT` | всё, что видит пользователь |
+| External Antifraud B | `127.0.0.1:8010`, только внутри контейнера | внешний движок для white-box и black-box демо |
+
+Если любой из двух процессов завершается, `start.sh` останавливает второй и контейнер завершается
+с ошибкой — Render перезапускает его. Mock Bank ML Antifraud (порт 8020) в образе не запускается и в
+списке движков не показывается.
+
+**Переменные окружения**
+
+| Переменная | Значение | Кто задаёт |
+|---|---|---|
+| `PORT` | порт, который слушает приложение (без неё — 8000) | Render задаёт сам, вручную не нужно |
+| `VIGILIA_DISABLED_ENGINES` | `mock_bank_ml` — движки, которых в этом деплое нет | уже задана в Dockerfile |
+| `VIGILIA_LLM_API_KEY`, `VIGILIA_LLM_BASE_URL`, `VIGILIA_LLM_MODEL` | необязательно: LLM-пояснения ИИ-аналитика; без них аналитик работает детерминированно | в настройках сервиса на Render (ключ — как Secret) |
+| `VIGILIA_DATABASE_URL` | по умолчанию SQLite-файл внутри контейнера | менять не нужно, см. ниже |
+
+`VIGILIA_CORS_ORIGINS` на Render не нужна: интерфейс и API отдаются с одного адреса.
+
+**Данные не сохраняются.** База — SQLite-файл в файловой системе контейнера, а она на Render временная.
+При каждом деплое, перезапуске и пробуждении сервиса после простоя (на бесплатном тарифе сервис
+засыпает) база создаётся заново: наборы данных, эксперименты, история проверок и версии защиты
+исчезают, остаются только встроенные Defense v1.0 и движки. Для демо это нормально — штатный сценарий
+каждый раз пересчитывается с нуля. Если историю нужно хранить, подключите к сервису Render Disk и
+укажите `VIGILIA_DATABASE_URL=sqlite:////<путь-к-диску>/vigilia.db`.
+
+**Проверка образа локально**
+
+```bash
+docker build -t vigilia .
+```
+
+```bash
+docker run --rm -e PORT=10000 -p 10000:10000 vigilia
+```
+
+После старта: http://localhost:10000, а `http://localhost:10000/api/external/engines` показывает оба
+External Antifraud B с `"online": true`.
 
 ## Running Tests
 

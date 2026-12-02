@@ -1,10 +1,11 @@
 """External Antifraud Testing, CSV/JSON Import, External Evolution, and Engine Comparison endpoints."""
 
-from typing import List
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..database import get_db
 from ..models import AntifraudEngine, EngineComparison, Experiment, ExternalEvolutionRun
 from ..schemas import (
@@ -41,8 +42,21 @@ router = APIRouter(prefix="/api/external", tags=["external-antifraud"])
 
 
 def _ensure_engines(db: Session) -> List[AntifraudEngine]:
+    """Engines available in this deployment: registered and not disabled via VIGILIA_DISABLED_ENGINES."""
     seed_default_engines(db)
-    return db.query(AntifraudEngine).order_by(AntifraudEngine.id.asc()).all()
+    disabled = get_settings().disabled_engine_codes
+    return [
+        eng
+        for eng in db.query(AntifraudEngine).order_by(AntifraudEngine.id.asc()).all()
+        if eng.code not in disabled
+    ]
+
+
+def _get_enabled_engine(db: Session, engine_id: Optional[int]) -> Optional[AntifraudEngine]:
+    """An engine by id, or None when it does not exist or is disabled in this deployment."""
+    if engine_id is None:
+        return None
+    return next((eng for eng in _ensure_engines(db) if eng.id == engine_id), None)
 
 
 @router.get("/engines", response_model=List[AntifraudEngineView])
@@ -74,8 +88,7 @@ def list_engines(db: Session = Depends(get_db)):
 
 @router.get("/engines/{engine_id}/status")
 def get_engine_status(engine_id: int, db: Session = Depends(get_db)):
-    _ensure_engines(db)
-    eng = db.query(AntifraudEngine).filter(AntifraudEngine.id == engine_id).first()
+    eng = _get_enabled_engine(db, engine_id)
     if not eng:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Antifraud engine not found")
     return check_engine_status(eng)
@@ -86,8 +99,7 @@ def run_external_experiment(
     payload: ExternalExperimentRunRequest,
     db: Session = Depends(get_db),
 ):
-    _ensure_engines(db)
-    eng = db.query(AntifraudEngine).filter(AntifraudEngine.id == payload.engine_id).first()
+    eng = _get_enabled_engine(db, payload.engine_id)
     if not eng:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Antifraud engine not found")
     if eng.adapter_type != "external_api":
@@ -296,17 +308,11 @@ def compare_engines(
     payload: EngineComparisonCreateRequest,
     db: Session = Depends(get_db),
 ):
-    _ensure_engines(db)
-    left_eng = (
-        db.query(AntifraudEngine).filter(AntifraudEngine.id == payload.left_engine_id).first()
-        if payload.left_engine_id is not None
-        else None
-    )
-    right_eng = (
-        db.query(AntifraudEngine).filter(AntifraudEngine.id == payload.right_engine_id).first()
-        if payload.right_engine_id is not None
-        else None
-    )
+    left_eng = _get_enabled_engine(db, payload.left_engine_id)
+    right_eng = _get_enabled_engine(db, payload.right_engine_id)
+    for requested, found in ((payload.left_engine_id, left_eng), (payload.right_engine_id, right_eng)):
+        if requested is not None and found is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Antifraud engine not found")
     try:
         return compare_two_engines(
             db=db,

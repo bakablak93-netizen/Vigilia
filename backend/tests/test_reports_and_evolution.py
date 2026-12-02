@@ -228,3 +228,33 @@ def test_html_report_uses_local_fonts_served_by_backend(client: TestClient):
     assert css.status_code == 200 and "font-family: 'Inter'" in css.text
     font = client.get("/vendor/fonts/inter-cyrillic-ext-wght-normal.woff2")
     assert font.status_code == 200 and len(font.content) > 1000
+
+
+def test_disabled_engines_are_hidden_and_cannot_run(client: TestClient, monkeypatch):
+    """VIGILIA_DISABLED_ENGINES hides an engine the deployment does not run (Docker: mock_bank_ml on 8020)."""
+    from app.config import get_settings
+
+    before = client.get("/api/external/engines").json()
+    mock = next(e for e in before if e["code"] == "mock_bank_ml")  # registered while not disabled
+
+    monkeypatch.setenv("VIGILIA_DISABLED_ENGINES", "mock_bank_ml")
+    get_settings.cache_clear()
+    try:
+        after = client.get("/api/external/engines").json()
+        assert "mock_bank_ml" not in {e["code"] for e in after}
+        assert {"external_b", "external_b_blackbox"} <= {e["code"] for e in after}
+
+        assert client.get(f"/api/external/engines/{mock['id']}/status").status_code == 404
+        run = client.post(
+            "/api/external/experiments",
+            json={"engine_id": mock["id"], "dataset_id": 1, "split_name": "evaluation"},
+        )
+        assert run.status_code == 404
+        cmp_ = client.post(
+            "/api/external/compare",
+            json={"dataset_id": 1, "split_name": "evaluation", "left_engine_id": mock["id"]},
+        )
+        assert cmp_.status_code == 404
+    finally:
+        monkeypatch.delenv("VIGILIA_DISABLED_ENGINES")
+        get_settings.cache_clear()

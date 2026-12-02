@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence
 import httpx
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..models import (
     AntifraudEngine,
     Dataset,
@@ -103,11 +104,12 @@ BUILTIN_ENGINES: List[Dict[str, Any]] = [
 
 
 def seed_default_engines(db: Session) -> None:
-    """Idempotently register built-in internal, external demo, and import adapters."""
+    """Idempotently register built-in internal, external demo, and import adapters (except disabled ones)."""
     existing_codes = {row[0] for row in db.query(AntifraudEngine.code).all()}
+    disabled = get_settings().disabled_engine_codes
     added = False
     for spec in BUILTIN_ENGINES:
-        if spec["code"] not in existing_codes:
+        if spec["code"] not in existing_codes and spec["code"] not in disabled:
             db.add(AntifraudEngine(**spec))
             added = True
     if added:

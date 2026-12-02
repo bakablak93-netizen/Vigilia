@@ -77,7 +77,7 @@ if "!IMAGE_CURRENT!"=="1" (
 :: ---------------------------------------------------------------- 3. Fresh container on localhost:5173
 :: A new container each time: the demo starts from a clean database.
 docker rm -f %CONTAINER% >nul 2>&1
-docker run -d --name %CONTAINER% -p 5173:5173 %IMAGE% >nul
+docker run -d --name %CONTAINER% -e PORT=5173 -p 5173:5173 %IMAGE% >nul
 if !ERRORLEVEL! neq 0 (
     echo [ОШИБКА] Контейнер не запустился. Чаще всего порт 5173 занят:
     echo          остановите STOP_WINDOWS.bat или другую программу на этом порту и повторите.

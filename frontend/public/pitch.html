@@ -876,10 +876,22 @@
             <p class="body-copy">
               Қазір тікелей стендте сыртқы ML-модельдің осалдықтарын тауып, қорғанысты нақты уақытта күшейтіп көрсетеміз.
             </p>
-            <a href="http://localhost:5173/" target="_blank" rel="noopener" class="cta-btn" id="demo-link">
+            <a href="https://vigilia-hqsj.onrender.com/" target="_blank" rel="noopener" class="cta-btn" id="demo-link">
               <span>Live Demo ашу</span>
               <span>→</span>
             </a>
+            <script>
+              // Live Demo: the local dev UI when the pitch is opened locally (localhost, 127.0.0.1 or file://),
+              // the deployed app everywhere else (e.g. vigilia-pitch.onrender.com).
+              (function () {
+                var link = document.getElementById("demo-link");
+                if (!link) return;
+                var host = window.location.hostname;
+                var isLocal =
+                  window.location.protocol === "file:" || host === "localhost" || host === "127.0.0.1";
+                link.href = isLocal ? "http://localhost:5173/" : "https://vigilia-hqsj.onrender.com/";
+              })();
+            </script>
           </div>
         </div>
       </div>

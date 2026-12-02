@@ -14,10 +14,12 @@ RUN npm run build
 # black-box demo. Everything is inside the image: the container needs no internet at run time.
 FROM python:3.11-slim AS runtime
 
+# VIGILIA_DISABLED_ENGINES: the mock ML engine (port 8020) is not started in this image, so it is not
+# offered at all. External Antifraud B (port 8010) runs next to the app, see docker/start.sh.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/backend \
-    PORT=5173
+    VIGILIA_DISABLED_ENGINES=mock_bank_ml
 
 WORKDIR /app
 
@@ -27,12 +29,16 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 COPY backend/ /app/backend/
 COPY external_antifraud_b/ /app/external_antifraud_b/
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
-COPY docker/entrypoint.sh /app/entrypoint.sh
-RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+COPY docker/start.sh /app/start.sh
+# A Windows checkout may have CRLF line endings; bash needs LF.
+RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh
 
-EXPOSE 5173
+# The app listens on $PORT: set by Render; START_DOCKER.bat sets 5173; 8000 when unset.
+# 8010 (External Antifraud B) stays inside the container.
+EXPOSE 8000
 
+# START_DOCKER.bat waits for "healthy" before opening the browser.
 HEALTHCHECK --interval=5s --timeout=3s --start-period=10s --retries=12 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5173/api/health', timeout=2).status == 200 else 1)"
+  CMD python -c "import os,sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '8000'), timeout=2).status == 200 else 1)"
 
-CMD ["/app/entrypoint.sh"]
+CMD ["/app/start.sh"]
