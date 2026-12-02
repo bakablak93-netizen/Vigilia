@@ -96,6 +96,24 @@ def create_app() -> FastAPI:
     app.include_router(demo.router)
     app.include_router(external_engines.router)
 
+    # Local fonts (and other vendored assets) for pages the backend serves itself, e.g. the HTML report:
+    # from the production build if present, else straight from frontend/public (dev launch via the bat).
+    repo_root = Path(__file__).resolve().parents[2]
+    vendor_dir = next(
+        (
+            d
+            for d in (
+                repo_root / "frontend" / "dist" / "vendor",
+                repo_root / "frontend" / "public" / "vendor",
+                Path.cwd() / "frontend" / "dist" / "vendor",
+            )
+            if (d / "fonts" / "fonts.css").is_file()
+        ),
+        None,
+    )
+    if vendor_dir is not None:
+        app.mount("/vendor", StaticFiles(directory=str(vendor_dir)), name="vendor")
+
     dist_candidates = [
         Path(__file__).resolve().parents[2] / "frontend" / "dist",
         Path.cwd() / "frontend" / "dist",

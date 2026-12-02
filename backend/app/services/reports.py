@@ -596,6 +596,8 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 <head>
   <meta charset="utf-8" />
   <title>Отчёт VIGILIA #{experiment.id} — {html.escape(experiment.name)}</title>
+  <!-- Same local fonts as the app (served by the backend at /vendor), no internet needed. -->
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
   <style>
     body {{ font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17262E; background: #FFFFFF; margin: 32px; line-height: 1.5; }}
     .header {{ border-bottom: 2px solid #008F36; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }}

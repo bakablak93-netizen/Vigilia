@@ -217,3 +217,14 @@ def test_html_report_is_russian_and_never_fakes_zero(client: TestClient):
     assert cells[1] == "0"
     assert cells[5] == "—" and cells[2] == "—" and cells[3] == "—"
     assert re.fullmatch(r"\d+,\d% \(\d+ из \d+\)", cells[8]), cells[8]
+
+
+def test_html_report_uses_local_fonts_served_by_backend(client: TestClient):
+    exp_id = _plain_experiment(client)
+    page = client.get(f"/api/reports/{exp_id}/export?format=html").text
+    assert '<link rel="stylesheet" href="/vendor/fonts/fonts.css" />' in page
+    assert "fonts.googleapis" not in page
+    css = client.get("/vendor/fonts/fonts.css")
+    assert css.status_code == 200 and "font-family: 'Inter'" in css.text
+    font = client.get("/vendor/fonts/inter-cyrillic-ext-wght-normal.woff2")
+    assert font.status_code == 200 and len(font.content) > 1000
