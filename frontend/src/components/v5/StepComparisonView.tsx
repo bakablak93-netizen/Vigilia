@@ -27,6 +27,7 @@ import {
 } from "recharts";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
+import { afterCardTone, type AfterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney } from "../../utils/sliceScope";
 import type {
   EvolutionRun,
@@ -63,6 +64,13 @@ interface LiveAttackSample {
 }
 
 type ModalKind = "efficiency" | "attack" | "shift" | "scenarios" | null;
+
+const AFTER_TONE_CLASSES: Record<AfterCardTone, { box: string; text: string; bar: string; track: string }> = {
+  green: { box: "bg-[#16A34A]/10", text: "text-[#22C55E]", bar: "bg-[#22C55E]", track: "bg-[#22C55E]/15" },
+  amber: { box: "bg-[#F59E0B]/10", text: "text-[#F59E0B]", bar: "bg-[#F59E0B]", track: "bg-[#F59E0B]/15" },
+  red: { box: "bg-[#EF4444]/10", text: "text-rose-400", bar: "bg-rose-400", track: "bg-rose-400/15" },
+  neutral: { box: "bg-white/[0.04]", text: "text-[#CBD5E1]", bar: "bg-[#94A3B8]", track: "bg-white/10" },
+};
 
 export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   experiment,
@@ -285,16 +293,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const preventedDeltaPrefix = preventedDeltaSign > 0 ? "+" : preventedDeltaSign < 0 ? "−" : "";
   const preventedDeltaSuffix =
     preventedDeltaSign > 0 ? t.v5.savedHeroSuffix : preventedDeltaSign < 0 ? t.v5.lostSuffix : t.v5.unchangedSuffix;
-  // "After" card is styled as a win only for a real, non-worse new version:
-  // neutral when nothing changed, red when the candidate regressed.
+  // "After" card colour: green only for "improved" with detection >= 50%; amber for "improved" below 50%
+  // or "mixed"; red for a regression; neutral when nothing changed. Rule and tests: utils/afterCardTone.
   const activeVerdict = evolutionRun?.verdict ?? externalEvolution?.verdict ?? null;
-  const regressed = activeVerdict === "rejected_regression" || cand.recall < base.recall - 1e-9;
-  // Neutral when nothing changed or the verdict is mixed; red when the candidate regressed.
-  const afterTone = noImprovement || activeVerdict === "mixed"
-    ? { box: "bg-white/[0.04]", text: "text-[#CBD5E1]", bar: "bg-[#94A3B8]", track: "bg-white/10" }
-    : regressed
-      ? { box: "bg-[#EF4444]/10", text: "text-rose-400", bar: "bg-rose-400", track: "bg-rose-400/15" }
-      : { box: "bg-[#16A34A]/10", text: "text-[#22C55E]", bar: "bg-[#22C55E]", track: "bg-[#22C55E]/15" };
+  const afterTone = AFTER_TONE_CLASSES[afterCardTone(activeVerdict, cand.recall, base.recall)];
   const baseRecallPct = base.recall * 100;
   const candRecallPct = cand.recall * 100;
   const candFprPct = cand.false_positive_rate * 100;
