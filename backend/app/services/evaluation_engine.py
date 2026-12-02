@@ -181,6 +181,11 @@ def evaluate_predictions(
                 "false_positive_rate": m["false_positive_rate"],
                 "false_negative_rate": m["false_negative_rate"],
                 "avg_risk_score": m["avg_risk_score"],
+                # Routing split per scenario, so scenario cards match the overall money tiles.
+                "review_fraud_count": m["review_fraud_count"],
+                "review_fraud_amount": m["review_fraud_amount"],
+                "allowed_fraud_count": m["allowed_fraud_count"],
+                "allowed_fraud_amount": m["allowed_fraud_amount"],
             }
         )
 
