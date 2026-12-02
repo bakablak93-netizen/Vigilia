@@ -17,7 +17,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
       </h4>
       <div className="grid grid-cols-2 gap-2.5 text-center">
         <div className="rounded-xl bg-[#43D17A]/10 p-3">
-          <div className="text-[11px] font-medium text-[#43D17A]">
+          <div className="text-[13px] font-medium text-[#43D17A]">
             {t.result.tpTitle}
           </div>
           <div
@@ -28,7 +28,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
           </div>
         </div>
         <div className="rounded-xl bg-[#F16B6B]/10 p-3">
-          <div className="text-[11px] font-medium text-[#F16B6B]">
+          <div className="text-[13px] font-medium text-[#F16B6B]">
             {t.result.fpTitle}
           </div>
           <div
@@ -39,7 +39,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
           </div>
         </div>
         <div className="rounded-xl bg-[#E3AD56]/10 p-3">
-          <div className="text-[11px] font-medium text-[#E3AD56]">
+          <div className="text-[13px] font-medium text-[#E3AD56]">
             {t.result.fnTitle}
           </div>
           <div
@@ -50,7 +50,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
           </div>
         </div>
         <div className="rounded-xl bg-[#171A18] p-3">
-          <div className="text-[11px] font-medium text-[#77837C]">
+          <div className="text-[13px] font-medium text-[#77837C]">
             {t.result.tnTitle}
           </div>
           <div

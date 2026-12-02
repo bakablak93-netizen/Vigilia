@@ -69,6 +69,12 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [theme]);
 
+  // <html lang> follows the UI language: screen readers pick the right voice, and CSS (:lang(kk))
+  // swaps Unbounded labels for Onest, which has the Kazakh letters.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const t = translations[lang] as (typeof translations)["ru"];
 
   const scenarioLabel = (key: string): string => {

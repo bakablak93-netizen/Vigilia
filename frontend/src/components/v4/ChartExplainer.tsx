@@ -23,7 +23,7 @@ export const ChartExplainer: React.FC<ChartExplainerProps> = ({ content }) => {
           <div className="text-[#F4F6F4] font-medium leading-snug">
             {content.shortSummary}
           </div>
-          <div className="text-[11px] text-[#A1ABA4] flex items-center gap-1.5">
+          <div className="text-[13px] text-[#A1ABA4] flex items-center gap-1.5">
             <Sparkles className="h-3 w-3 text-[#E3AD56] shrink-0" />
             <span>{content.attentionPoint}</span>
           </div>
@@ -31,7 +31,7 @@ export const ChartExplainer: React.FC<ChartExplainerProps> = ({ content }) => {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="text-[11px] font-semibold text-[#43D17A] hover:text-[#6EE7A0] inline-flex items-center gap-1 shrink-0 py-0.5"
+          className="text-[13px] font-semibold text-[#43D17A] hover:text-[#6EE7A0] inline-flex items-center gap-1 shrink-0 py-0.5"
         >
           <span>{expanded ? t.v4h.explainLess : t.v4h.explainMore}</span>
           {expanded ? (
@@ -43,7 +43,7 @@ export const ChartExplainer: React.FC<ChartExplainerProps> = ({ content }) => {
       </div>
 
       {expanded && (
-        <div className="pt-2 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+        <div className="pt-2 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13px] leading-relaxed">
           <div>
             <div className="font-semibold text-[#77837C] mb-0.5">
               {t.v4h.chartWhatShows}

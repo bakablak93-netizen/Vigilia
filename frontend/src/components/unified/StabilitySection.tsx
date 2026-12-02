@@ -111,7 +111,7 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                 {activeBenchmark.completed_runs} / {activeBenchmark.total_runs}
               </div>
               {cmp?.seed_f1_wins !== undefined && (
-                <div className="text-[11px] text-[#A1ABA4] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#A1ABA4] mt-0.5 tabular-nums">
                   {t.v33.stabilityWins}: {cmp.seed_f1_wins}/{activeBenchmark.total_runs}
                 </div>
               )}

@@ -24,8 +24,17 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+        // Onest — text; Unbounded — numbers, labels, buttons. Unbounded lacks the Kazakh letters
+        // ә ғ қ ң ө ұ ү һ, so Onest follows it in every stack and supplies those glyphs.
+        sans: ["Onest", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["Unbounded", "Onest", "system-ui", "sans-serif"],
+        // Numbers were set in a monospace face; the redesign sets them in Unbounded (tabular-nums keeps columns aligned).
+        mono: ["Unbounded", "Onest", "system-ui", "sans-serif"],
+        label: ["Unbounded", "Onest", "system-ui", "sans-serif"],
+      },
+      fontSize: {
+        // Captions are never smaller than 13 px.
+        xs: ["13px", { lineHeight: "18px" }],
       },
     },
   },

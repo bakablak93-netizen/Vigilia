@@ -73,7 +73,7 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <AlertTriangle className="h-4 w-4 text-[#E3AD56] shrink-0" />
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-wider text-[#77837C]">
+              <div className="text-[13px] uppercase tracking-wider text-[#77837C]">
                 {t.v33.weaknessDetailTitle} · {scenarioLabel(weakness.scenarioType)}
               </div>
               <h2 className="text-base font-bold text-[#F4F6F4] truncate">
@@ -132,19 +132,19 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           {/* TP / FP / FN / TN */}
           <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
             <div className="rounded-xl bg-[#43D17A]/10 py-2.5">
-              <div className="text-[10px] text-[#43D17A]">TP</div>
+              <div className="text-[13px] text-[#43D17A]">TP</div>
               <div className="text-base font-bold text-[#43D17A]">{tp}</div>
             </div>
             <div className="rounded-xl bg-[#F16B6B]/10 py-2.5">
-              <div className="text-[10px] text-[#F16B6B]">FP</div>
+              <div className="text-[13px] text-[#F16B6B]">FP</div>
               <div className="text-base font-bold text-[#F16B6B]">{fp}</div>
             </div>
             <div className="rounded-xl bg-[#E3AD56]/10 py-2.5">
-              <div className="text-[10px] text-[#E3AD56]">FN</div>
+              <div className="text-[13px] text-[#E3AD56]">FN</div>
               <div className="text-base font-bold text-[#E3AD56]">{fn}</div>
             </div>
             <div className="rounded-xl bg-[#202522] py-2.5">
-              <div className="text-[10px] text-[#77837C]">TN</div>
+              <div className="text-[13px] text-[#77837C]">TN</div>
               <div className="text-base font-bold text-[#F4F6F4]">{tn}</div>
             </div>
           </div>
@@ -219,7 +219,7 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
                     <Eye className="h-3.5 w-3.5 text-[#43D17A]" />
                     <span>{smp.transaction_code}</span>
                     <span className="text-[#77837C]">({formatKzt(smp.amount_kzt)})</span>
-                    <span className="text-[10px] text-[#E3AD56]">{smp.outcome}</span>
+                    <span className="text-[13px] text-[#E3AD56]">{smp.outcome}</span>
                   </button>
                 ))}
               </div>

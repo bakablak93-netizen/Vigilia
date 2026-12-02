@@ -200,7 +200,7 @@ export const TransactionInspectorView: React.FC<TransactionInspectorViewProps> =
                       </td>
                       <td className="px-3.5 py-2.5 text-right">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          className={`inline-block px-2 py-0.5 rounded-full text-[13px] font-semibold ${
                             outcomePill[row.outcome] || outcomePill.TN
                           }`}
                         >

@@ -2,17 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* -------------------------------------------------------------------------- */
+/* VIGILIA design tokens (step-3 mockup V2): solid cards, deep shadows,        */
+/* radii 28 / 22 / 16, Unbounded for numbers, labels and buttons, Onest text.  */
+/* -------------------------------------------------------------------------- */
 :root {
-  --v4-bg: #0A0E0D;
-  --v4-surface: rgba(18, 24, 22, 0.80);
-  --v4-surface-elevated: rgba(22, 30, 27, 0.78);
-  --v4-surface-inset: rgba(11, 16, 14, 0.75);
-  --v4-green: #16A34A;
-  --v4-green-bright: #22C55E;
-  --v4-text: #F1F5F9;
-  --v4-text-muted: #94A3B8;
-  --v4-danger: #EF4444;
-  --v4-warning: #F59E0B;
+  --v-bg: #050807;
+  --v-card: #0D1412;
+  --v-plaque: #121A17;
+  --v-plaque-soft: #17221E;
+  --v-track: #1A2420;
+  --v-text: #E8EEEB;
+  --v-text-2: #B8C4BF;
+  --v-muted: #7E8E88;
+  --v-dim: #5E6E68;
+  --v-green: #22C55E;
+  --v-green-soft: #4ADE80;
+  --v-red: #F07178;
+  --v-red-bar: #E5484D;
+  --v-amber: #F5B041;
+  --v-amber-dim: #B7791F;
+  --v-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  --v-display: "Unbounded", "Onest", system-ui, sans-serif;
+  --v-text-font: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -21,11 +33,11 @@
   }
 
   body {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
-    background-color: #0A0E0D;
-    color: #F1F5F9;
+    font-family: var(--v-text-font);
+    background-color: var(--v-bg);
+    color: var(--v-text);
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -35,67 +47,102 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* -------------------------------------------------------------------------- */
-/* VIGILIA — Borderless Dark Minimalism (Tonal Depth, Zero Harsh Borders)     */
-/* -------------------------------------------------------------------------- */
+/* Unbounded has no Kazakh letters (ә ғ қ ң ө ұ ү һ). Numbers stay Unbounded in every language;
+   text labels and buttons switch to Onest in Kazakh so a word is never drawn in two fonts. */
+:lang(kk) .font-label,
+:lang(kk) .v-k,
+:lang(kk) .btn-primary,
+:lang(kk) .lab-btn-accent,
+:lang(kk) .btn-subtle,
+:lang(kk) .lab-btn-secondary,
+:lang(kk) .lab-btn-primary,
+:lang(kk) .lab-btn-danger {
+  font-family: var(--v-text-font);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Small caps-style section label: "ПОВТОР АТАКИ", "СДВИГ ±15%". */
+.v-k {
+  font-family: var(--v-display);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--v-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Field caption: "Заблокировано", "На проверке". */
+.v-lbl {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--v-muted);
+}
+
+/* 12 px progress bar with a rounded track. */
+.v-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--v-track);
+  overflow: hidden;
+}
+
+/* Cards: solid, borderless, deep shadow, radius 28. */
 .v4-surface,
 .lab-card {
-  background: rgba(18, 24, 22, 0.80);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--v-card);
   border: none;
-  border-radius: 22px;
-  box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.58);
+  border-radius: 28px;
+  box-shadow: var(--v-shadow);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease,
     box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Plaques inside a card: radius 22. */
 .v4-surface-elevated,
 .dp-elevated {
-  background: rgba(22, 30, 27, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--v-plaque);
   border: none;
-  border-radius: 18px;
-  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.48);
+  border-radius: 22px;
+  box-shadow: none;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease,
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 220ms ease;
 }
 
 .v4-surface-elevated:hover,
 .dp-elevated:hover {
-  background: rgba(26, 36, 32, 0.88);
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.56);
+  background: #152019;
 }
 
 .v4-surface-inset {
-  background: rgba(11, 16, 14, 0.78);
+  background: var(--v-plaque);
   border: none;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
+/* Inputs and selects: radius 16. */
 .lab-input {
-  @apply w-full rounded-xl px-3.5 py-2.5 text-[15px] text-[#F1F5F9] placeholder:text-[#64748B] bg-[#0B100E]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22C55E]/40 transition-all duration-150;
+  @apply w-full rounded-2xl px-4 py-2.5 text-[15px] text-[#E8EEEB] placeholder:text-[#5E6E68] bg-[#121A17] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22C55E]/40 transition-all duration-150;
 }
 
 /* -------------------------------------------------------------------------- */
-/* Clean Minimalist Buttons (Zero heavy borders, calm banking green)          */
+/* Buttons: radius 16, Unbounded                                               */
 /* -------------------------------------------------------------------------- */
 .btn-primary,
 .lab-btn-accent {
-  @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-[#16A34A] text-white px-6 py-3 text-[15px] font-semibold tracking-[0.01em] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22C55E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E0D] disabled:opacity-45 disabled:cursor-not-allowed;
-  box-shadow: 0 10px 24px -8px rgba(22, 163, 74, 0.42);
+  @apply inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#22C55E] text-[#04130A] px-6 py-3 text-[14px] font-bold tracking-[0.06em] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050807] disabled:opacity-45 disabled:cursor-not-allowed;
+  font-family: var(--v-display);
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.32);
 }
 
 .btn-primary:hover:not(:disabled),
 .lab-btn-accent:hover:not(:disabled) {
-  background-color: #15803D;
+  background-color: #4ADE80;
   transform: translateY(-1.5px);
-  box-shadow: 0 14px 28px -8px rgba(22, 163, 74, 0.52);
+  box-shadow: 0 0 30px rgba(34, 197, 94, 0.45);
 }
 
 .btn-primary:active:not(:disabled),
@@ -106,7 +153,8 @@
 .btn-subtle,
 .lab-btn-secondary,
 .lab-btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#161E1B]/85 hover:bg-[#1E2925] text-[#F1F5F9] px-4 py-2.5 text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22C55E]/40 disabled:opacity-45 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#17221E] hover:bg-[#1E2C27] text-[#E8EEEB] px-4 py-2.5 text-[13px] font-semibold tracking-[0.03em] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22C55E]/40 disabled:opacity-45 disabled:cursor-not-allowed;
+  font-family: var(--v-display);
 }
 
 .btn-subtle:hover:not(:disabled),
@@ -122,7 +170,8 @@
 }
 
 .lab-btn-danger {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#EF4444]/15 hover:bg-[#EF4444]/25 text-[#EF4444] px-4 py-2.5 text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444] disabled:opacity-45 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EF4444]/15 hover:bg-[#EF4444]/25 text-[#F07178] px-4 py-2.5 text-[13px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444] disabled:opacity-45 disabled:cursor-not-allowed;
+  font-family: var(--v-display);
 }
 
 /* -------------------------------------------------------------------------- */

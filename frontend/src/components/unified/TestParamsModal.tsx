@@ -253,14 +253,14 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
                 </div>
 
                 {!importContent.trim() && (
-                  <div className="rounded-xl bg-[#E3AD56]/12 px-3 py-2 text-[11px] text-[#E3AD56]">
+                  <div className="rounded-xl bg-[#E3AD56]/12 px-3 py-2 text-[13px] text-[#E3AD56]">
                     {t.ext.importMissingAlert}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-[#77837C] mb-1">
+                    <label className="block text-[13px] text-[#77837C] mb-1">
                       {t.ext.importVersionLabel}
                     </label>
                     <input
@@ -271,7 +271,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#77837C] mb-1">
+                    <label className="block text-[13px] text-[#77837C] mb-1">
                       {t.ext.importFormatLabel}
                     </label>
                     <select
@@ -289,12 +289,12 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
 
                 <textarea
                   rows={4}
-                  className="lab-input font-mono text-[11px] bg-[#171A18]"
+                  className="lab-input font-mono text-[13px] bg-[#171A18]"
                   placeholder={t.ext.importPlaceholder}
                   value={importContent}
                   onChange={(e) => onChangeImportContent(e.target.value)}
                 />
-                <p className="text-[11px] text-[#77837C]">{t.ext.importHint}</p>
+                <p className="text-[13px] text-[#77837C]">{t.ext.importHint}</p>
               </div>
             )}
 

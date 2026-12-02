@@ -138,7 +138,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="col-span-2">
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.splitLabel}
               </label>
               <select
@@ -158,7 +158,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             </div>
 
             <div className="col-span-2">
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.main.datasetLabel}
               </label>
               <input
@@ -170,7 +170,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.txCount}
               </label>
               <input
@@ -184,7 +184,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.custCount}
               </label>
               <input
@@ -198,7 +198,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.riskPct}
               </label>
               <input
@@ -212,7 +212,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.seed}
               </label>
               <input
@@ -226,7 +226,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
           </div>
 
           <div>
-            <div className="text-[11px] text-[#71818B] mb-1.5">
+            <div className="text-[13px] text-[#71818B] mb-1.5">
               {t.advanced.scenariosLabel}
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -237,7 +237,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                     key={key}
                     type="button"
                     onClick={() => toggleScenario(key)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-[13px] transition-colors ${
                       active
                         ? "bg-[#008F36]/25 text-[#43D17A] font-medium"
                         : "bg-[#171A18] text-[#77837C] hover:text-[#F4F6F4]"
@@ -275,7 +275,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
               <span>{t.advanced.rulesSection}</span>
             </div>
             {selectedDefense && (
-              <span className="font-mono text-[11px] text-[#77837C]">
+              <span className="font-mono text-[13px] text-[#77837C]">
                 {selectedDefense.version}
               </span>
             )}
@@ -283,7 +283,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.newVersionName}
               </label>
               <input
@@ -294,7 +294,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#71818B] mb-1">
+              <label className="block text-[13px] text-[#71818B] mb-1">
                 {t.advanced.decisionThreshold}
               </label>
               <input
@@ -321,7 +321,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => updateRule(key, "enabled", !rule.enabled)}
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    className={`px-2.5 py-0.5 rounded-full text-[13px] font-semibold ${
                       rule.enabled
                         ? "bg-[#43D17A]/15 text-[#43D17A]"
                         : "bg-[#202522] text-[#77837C]"
@@ -333,7 +333,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-[#71818B] mb-0.5">
+                    <label className="block text-[13px] text-[#71818B] mb-0.5">
                       {t.advanced.thresholdHint}
                     </label>
                     <input
@@ -345,7 +345,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-[#71818B] mb-0.5">
+                    <label className="block text-[13px] text-[#71818B] mb-0.5">
                       {t.advanced.weightHint}
                     </label>
                     <input
@@ -358,7 +358,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                   </div>
                   {rule.window_minutes !== undefined && rule.window_minutes !== null && (
                     <div>
-                      <label className="block text-[10px] text-[#71818B] mb-0.5">
+                      <label className="block text-[13px] text-[#71818B] mb-0.5">
                         {t.advanced.windowHint}
                       </label>
                       <input
@@ -375,7 +375,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                   {rule.context_amount_ratio !== undefined &&
                     rule.context_amount_ratio !== null && (
                       <div>
-                        <label className="block text-[10px] text-[#71818B] mb-0.5">
+                        <label className="block text-[13px] text-[#71818B] mb-0.5">
                           {t.advanced.contextRatioHint}
                         </label>
                         <input

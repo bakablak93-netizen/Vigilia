@@ -87,7 +87,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   return (
     <div className="dp-elevated p-4">
-      <div className="text-[11px] font-semibold text-[#77837C] uppercase tracking-wider">
+      <div className="text-[13px] font-semibold text-[#77837C] uppercase tracking-wider">
         {label}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-2">

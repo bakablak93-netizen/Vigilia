@@ -83,7 +83,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-2.5 py-1 text-[11px] font-semibold uppercase rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
+                className={`px-2.5 py-1 text-[13px] font-semibold uppercase rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
                   lang === code
                     ? "bg-[#00B846] text-[#F4F6F4] shadow-[0_2px_10px_rgba(0,184,70,0.35)]"
                     : "text-[#77837C] hover:text-[#F4F6F4]"
@@ -104,7 +104,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <History className="h-3.5 w-3.5 text-[#43D17A]" />
             <span className="hidden sm:inline">{t.topBar.history}</span>
             {historyCount > 0 && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-[#00B846]/20 text-[#43D17A]">
+              <span className="font-mono text-[13px] px-1.5 py-0.5 rounded-full bg-[#00B846]/20 text-[#43D17A]">
                 {historyCount}
               </span>
             )}

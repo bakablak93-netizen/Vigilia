@@ -760,7 +760,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                             {ruleLabel(key)}
                           </span>
                           <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            className={`text-[13px] font-semibold px-2 py-0.5 rounded-full ${
                               cfg.enabled
                                 ? "bg-[#43D17A]/15 text-[#43D17A]"
                                 : "bg-[#171A18] text-[#77837C]"
@@ -769,7 +769,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                             {cfg.enabled ? t.advanced.enabled : t.advanced.disabled}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-[#A1ABA4] flex flex-wrap gap-3">
+                        <div className="text-[13px] font-mono text-[#A1ABA4] flex flex-wrap gap-3">
                           <span>
                             {t.advanced.thresholdHint}: {cfg.threshold}
                           </span>

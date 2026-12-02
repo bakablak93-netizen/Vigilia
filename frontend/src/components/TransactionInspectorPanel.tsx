@@ -50,7 +50,7 @@ export const TransactionInspectorPanel: React.FC<Props> = ({
                 {item.transaction_code}
               </span>
               <span
-                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeCls}`}
+                className={`text-[13px] font-semibold px-2.5 py-0.5 rounded-full ${badgeCls}`}
                 title={item.outcome}
               >
                 {item.outcome} · {outcomeTitle}
@@ -81,14 +81,14 @@ export const TransactionInspectorPanel: React.FC<Props> = ({
           <div className="font-mono font-semibold text-[#F4F6F4] mt-0.5">
             {item.customer_code}
           </div>
-          <div className="text-[10px] text-[#77837C]">{item.customer_segment}</div>
+          <div className="text-[13px] text-[#77837C]">{item.customer_segment}</div>
         </div>
         <div className="p-3 rounded-xl bg-[#171A18]">
           <div className="text-[#77837C]">{t.inspector.recipient}</div>
           <div className="font-mono font-semibold text-[#F4F6F4] mt-0.5">
             {item.recipient_code}
           </div>
-          <div className="text-[10px] text-[#A1ABA4]">
+          <div className="text-[13px] text-[#A1ABA4]">
             {item.is_new_recipient ? t.inspector.newPayee : t.inspector.knownPayee}
           </div>
         </div>
@@ -101,7 +101,7 @@ export const TransactionInspectorPanel: React.FC<Props> = ({
         <div className="p-3 rounded-xl bg-[#171A18]">
           <div className="text-[#77837C]">{t.inspector.channel}</div>
           <div className="font-medium text-[#F4F6F4] mt-0.5">{item.channel}</div>
-          <div className="text-[10px] text-[#77837C]">{item.transaction_type}</div>
+          <div className="text-[13px] text-[#77837C]">{item.transaction_type}</div>
         </div>
         <div className="p-3 rounded-xl bg-[#171A18]">
           <div className="text-[#77837C]">{t.inspector.score}</div>
@@ -110,14 +110,14 @@ export const TransactionInspectorPanel: React.FC<Props> = ({
               <div className="font-bold tabular-nums text-sm mt-0.5 text-[#43D17A]">
                 {Number(item.risk_score).toFixed(1)} / 100
               </div>
-              <div className="text-[10px] text-[#77837C]">
+              <div className="text-[13px] text-[#77837C]">
                 {t.inspector.threshold}: {item.decision_threshold} (
                 {item.gap_to_threshold >= 0 ? "+" : ""}
                 {item.gap_to_threshold.toFixed(1)})
               </div>
             </>
           ) : (
-            <div className="text-[11px] text-[#A1ABA4] mt-1">
+            <div className="text-[13px] text-[#A1ABA4] mt-1">
               {t.v33.inspectorScoreUnavailable}
             </div>
           )}
@@ -140,7 +140,7 @@ export const TransactionInspectorPanel: React.FC<Props> = ({
 
       {/* Engine & Config attribution */}
       {(item.engine_name || engineName || item.defense_version || defenseVersion) && (
-        <div className="flex flex-wrap gap-4 text-[11px] text-[#A1ABA4]">
+        <div className="flex flex-wrap gap-4 text-[13px] text-[#A1ABA4]">
           <span>
             {t.v33.inspectorEngineTested}:{" "}
             <strong className="text-[#F4F6F4]">

@@ -453,9 +453,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
           {rows.map((r) => (
             <div key={r.label} className="min-w-0">
-              <div className="text-[11px] text-[#94A3B8] truncate">{r.label}</div>
+              <div className="text-[13px] text-[#94A3B8] truncate">{r.label}</div>
               <div className={`text-sm font-bold tabular-nums whitespace-nowrap ${r.cls}`}>
-                {formatKzt(r.amount)} <span className="text-[11px] font-medium text-[#94A3B8]">({r.count})</span>
+                {formatKzt(r.amount)} <span className="text-[13px] font-medium text-[#94A3B8]">({r.count})</span>
               </div>
             </div>
           ))}
@@ -475,7 +475,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     ];
     return (
       <div className="space-y-1.5">
-        <div className="text-[11px] leading-snug space-y-0.5">
+        <div className="text-[13px] leading-snug space-y-0.5">
           <div className="text-[#EF4444] font-semibold">
             {beforeTitle} · <span className="font-mono">{baselineVersion}</span>
           </div>
@@ -485,7 +485,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         </div>
         <table className="w-full text-[13px] tabular-nums">
           <thead>
-            <tr className="text-[11px] uppercase tracking-wider text-[#94A3B8]">
+            <tr className="text-[13px] uppercase tracking-wider text-[#94A3B8]">
               <th className="text-left font-medium py-0.5"></th>
               <th className="text-right font-semibold py-0.5 text-[#EF4444]">{t.v5.beforeTitle}</th>
               <th className={`text-right font-semibold py-0.5 ${afterTone.text}`}>{t.v5.afterTitle}</th>
@@ -494,14 +494,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <tbody>
             {rows.map((r) => (
               <tr key={r.label} className="border-t border-white/[0.05]">
-                <td className="py-1 pr-2 text-[12px] text-[#94A3B8] leading-tight">{r.label}</td>
+                <td className="py-1 pr-2 text-[13px] text-[#94A3B8] leading-tight">{r.label}</td>
                 <td className={`py-1 text-right font-semibold whitespace-nowrap ${r.cls}`}>
                   {r.before}
-                  {r.bc !== undefined && <span className="ml-1 text-[10px] font-medium text-[#94A3B8]">({r.bc})</span>}
+                  {r.bc !== undefined && <span className="ml-1 text-[13px] font-medium text-[#94A3B8]">({r.bc})</span>}
                 </td>
                 <td className={`py-1 pl-2 text-right font-semibold whitespace-nowrap ${r.cls}`}>
                   {r.after}
-                  {r.ac !== undefined && <span className="ml-1 text-[10px] font-medium text-[#94A3B8]">({r.ac})</span>}
+                  {r.ac !== undefined && <span className="ml-1 text-[13px] font-medium text-[#94A3B8]">({r.ac})</span>}
                 </td>
               </tr>
             ))}
@@ -655,7 +655,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     ))}
                   </select>
 
-                  <p className="text-xs short:text-[11px] text-[#94A3B8] leading-relaxed short:leading-snug">{t.v5.liveAttackReplayNote}</p>
+                  <p className="text-xs short:text-[13px] text-[#94A3B8] leading-relaxed short:leading-snug">{t.v5.liveAttackReplayNote}</p>
 
                   <button
                     type="button"
@@ -785,7 +785,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${shiftBadgeClass}`}
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[13px] font-bold ${shiftBadgeClass}`}
                 >
                   {shiftState === "passed" ? (
                     <ShieldCheck className="h-3.5 w-3.5" />
@@ -824,7 +824,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       ? t.slice.stabilityHeadSensitive
                       : t.v5.shiftNotRun}
                 </div>
-                <p className="text-xs short:text-[11px] text-[#94A3B8] leading-relaxed short:leading-snug">
+                <p className="text-xs short:text-[13px] text-[#94A3B8] leading-relaxed short:leading-snug">
                   {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.slice.stabilityDesc}
                 </p>
               </div>
@@ -857,7 +857,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 const deltaPct = hasRecall ? (sc.recall_delta ?? 0) * 100 : 0;
                 return (
                   <div key={sc.scenario_type} className="space-y-1 short:space-y-0.5">
-                    <div className="flex items-center justify-between gap-2 text-xs short:text-[11px] short:leading-4">
+                    <div className="flex items-center justify-between gap-2 text-xs short:text-[13px] short:leading-4">
                       <span className="text-[#CBD5E1] font-medium truncate">
                         {scenarioLabel(sc.scenario_type)}
                       </span>
@@ -894,7 +894,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       {fullCmp && fullScope && (
         <section className="v4-surface px-6 py-4 short:px-4 short:py-2.5">
           {/* Title on its own line on tall screens; inline with the numbers on short ones. */}
-          <div className="flex flex-wrap gap-x-8 gap-y-1.5 short:gap-x-5 short:gap-y-0.5 text-sm short:text-[12px] tabular-nums">
+          <div className="flex flex-wrap gap-x-8 gap-y-1.5 short:gap-x-5 short:gap-y-0.5 text-sm short:text-[13px] tabular-nums">
             <div className="basis-full short:basis-auto font-semibold text-[#CBD5E1] pb-1 short:pb-0">
               {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
             </div>

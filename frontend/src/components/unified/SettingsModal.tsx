@@ -144,7 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="text-xs font-semibold text-[#F4F6F4]">
               {t.v4h.bgAnimationLabel}
             </div>
-            <div className="text-[11px] text-[#77837C]">
+            <div className="text-[13px] text-[#77837C]">
               {t.v4h.bgAnimationHint}
             </div>
           </div>
@@ -174,7 +174,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label className="block text-[11px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#77837C] mb-1">
                 {t.settings.txCount}
               </label>
               <input
@@ -192,7 +192,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#77837C] mb-1">
                 {t.settings.custCount}
               </label>
               <input
@@ -210,7 +210,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#77837C] mb-1">
                 {t.settings.riskPct}
               </label>
               <input
@@ -228,7 +228,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#77837C] mb-1">
                 {t.settings.seed}
               </label>
               <input

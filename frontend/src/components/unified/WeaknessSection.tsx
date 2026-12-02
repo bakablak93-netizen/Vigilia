@@ -220,7 +220,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        className={`text-[13px] font-semibold px-2 py-0.5 rounded-full ${
                           severityStyle[w.severity]
                         }`}
                       >
@@ -290,7 +290,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                                 setInspectedTx(smp);
                                 setShowWhyError(true);
                               }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#142028] border border-[#E4E9ED] dark:border-[#2A3E4A] hover:border-[#087F70] font-mono text-[11px]"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#142028] border border-[#E4E9ED] dark:border-[#2A3E4A] hover:border-[#087F70] font-mono text-[13px]"
                             >
                               <Eye className="h-3 w-3 text-[#087F70]" />
                               <span>{smp.transaction_code}</span>
@@ -417,7 +417,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                       {Object.entries(rec.proposed_changes_json).map(([param, diff]) => (
                         <span
                           key={param}
-                          className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#F6F8FA] dark:bg-[#0E171D]"
+                          className="font-mono text-[13px] px-2 py-0.5 rounded bg-[#F6F8FA] dark:bg-[#0E171D]"
                         >
                           {param}: {String(diff.old)} →{" "}
                           <strong className="text-[#087F70]">{String(diff.new)}</strong>
@@ -458,7 +458,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                   key={smp.transaction_code}
                   type="button"
                   onClick={() => setInspectedTx(smp)}
-                  className={`px-2 py-1 rounded text-[11px] font-mono border transition-colors ${
+                  className={`px-2 py-1 rounded text-[13px] font-mono border transition-colors ${
                     inspectedTx?.transaction_code === smp.transaction_code
                       ? "bg-[#142B34] text-white border-[#142B34]"
                       : "border-[#E4E9ED] dark:border-[#2A3E4A] hover:border-[#087F70]"
@@ -476,7 +476,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
             />
           </div>
 
-          <div className="text-[11px] text-[#71818B]">{t.detect.reliabilityNote}</div>
+          <div className="text-[13px] text-[#71818B]">{t.detect.reliabilityNote}</div>
         </div>
       )}
     </section>

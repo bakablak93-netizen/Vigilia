@@ -299,7 +299,7 @@ export const RiskDistributionChart: React.FC<RiskDistributionChartProps> = ({
         <div className="text-xs font-semibold text-[#F4F6F4]">
           {t.v33.chartRiskDistTitle}
         </div>
-        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[11px]">
+        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[13px]">
           <button
             type="button"
             onClick={() => setView("truth")}
@@ -422,7 +422,7 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
         <span className="text-xs font-semibold text-[#F4F6F4]">
           {t.v33.chartDefenseCmpTitle}
         </span>
-        <span className="text-[11px] font-mono text-[#A1ABA4] tabular-nums">
+        <span className="text-[13px] font-mono text-[#A1ABA4] tabular-nums">
           FPR: {fprBefore.toFixed(2)}% →{" "}
           <strong className={fprIncreased ? "text-[#F16B6B]" : "text-[#43D17A]"}>
             {fprAfter.toFixed(2)}%
@@ -503,7 +503,7 @@ export const StabilityComparisonChart: React.FC<StabilityComparisonChartProps> =
         <div className="text-xs font-semibold text-[#F4F6F4]">
           {t.v33.chartStabilityTitle}
         </div>
-        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[11px]">
+        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[13px]">
           {(
             [
               ["recall", t.v33.stabilityMetricRecall],

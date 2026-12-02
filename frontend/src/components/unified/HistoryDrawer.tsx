@@ -89,7 +89,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                             </span>
                             {historyTitle(t, lang, exp, engines)}
                           </span>
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#171A18] text-[#A1ABA4]">
+                          <span className="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#171A18] text-[#A1ABA4]">
                             {exp.adapter_type === "external_api"
                               ? t.ext.adapterExternal
                               : exp.adapter_type === "imported"
@@ -158,7 +158,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           </strong>{" "}
                           ({fprPct})
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#43D17A]/15 text-[#43D17A]">
+                        <span className="px-2 py-0.5 rounded-full text-[13px] font-medium bg-[#43D17A]/15 text-[#43D17A]">
                           {exp.status === "completed" ? t.result.statusCompleted : exp.status}
                         </span>
                       </div>
@@ -167,7 +167,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         <a
                           href={api.exportUrl(exp.id, "json")}
                           download
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[11px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
                         >
                           <FileJson className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportJson}</span>
@@ -175,7 +175,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         <a
                           href={api.exportUrl(exp.id, "csv")}
                           download
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[11px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
                         >
                           <FileSpreadsheet className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportCsv}</span>
@@ -184,7 +184,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           href={api.exportUrl(exp.id, "html")}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[11px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
                         >
                           <Printer className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportHtml}</span>
@@ -212,7 +212,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     <div className="font-semibold text-[#F4F6F4]">
                       #{bm.id} · {bm.name}
                     </div>
-                    <div className="text-[11px] text-[#77837C] mt-0.5">
+                    <div className="text-[13px] text-[#77837C] mt-0.5">
                       {bm.completed_runs}/{bm.total_runs} seeds ·{" "}
                       {bm.comparison_summary_json?.verdict
                         ? verdictLabel(bm.comparison_summary_json.verdict)
@@ -223,14 +223,14 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     <a
                       href={api.benchmarkExportUrl(bm.id, "json")}
                       download
-                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[11px] text-[#A1ABA4] hover:text-[#F4F6F4]"
+                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[13px] text-[#A1ABA4] hover:text-[#F4F6F4]"
                     >
                       JSON
                     </a>
                     <a
                       href={api.benchmarkExportUrl(bm.id, "csv")}
                       download
-                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[11px] text-[#A1ABA4] hover:text-[#F4F6F4]"
+                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[13px] text-[#A1ABA4] hover:text-[#F4F6F4]"
                     >
                       CSV
                     </a>

@@ -209,7 +209,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                     {(evalCmp.candidate.recall * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="text-[11px] text-[#77837C] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#77837C] mt-0.5 tabular-nums">
                   TP: {evalCmp.baseline.true_positives} → {evalCmp.candidate.true_positives}
                 </div>
               </div>
@@ -232,7 +232,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                     {(evalCmp.candidate.false_positive_rate * 100).toFixed(2)}%
                   </span>
                 </div>
-                <div className="text-[11px] text-[#77837C] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#77837C] mt-0.5 tabular-nums">
                   FP: {evalCmp.baseline.false_positives} → {evalCmp.candidate.false_positives}
                 </div>
               </div>
@@ -305,7 +305,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                       {Object.entries(guardChecks).map(([k, ok]) => (
                         <span
                           key={k}
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                          className={`text-[13px] font-mono px-2 py-0.5 rounded-full ${
                             ok === null || ok === undefined
                               ? "bg-white/5 text-[#94A3B8]"
                               : ok
@@ -427,7 +427,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                           </span>
                         </div>
                         {ch.before_metrics && ch.after_metrics && (
-                          <div className="text-[11px] font-mono text-[#77837C]">
+                          <div className="text-[13px] font-mono text-[#77837C]">
                             Recall:{" "}
                             {((ch.before_metrics.recall ?? 0) * 100).toFixed(1)}% →{" "}
                             {((ch.after_metrics.recall ?? 0) * 100).toFixed(1)}%
@@ -513,7 +513,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                     {historyQuery.data.map((h) => (
                       <div
                         key={h.id}
-                        className="text-[11px] font-mono px-3 py-1.5 rounded-xl bg-[#202522] text-[#A1ABA4]"
+                        className="text-[13px] font-mono px-3 py-1.5 rounded-xl bg-[#202522] text-[#A1ABA4]"
                       >
                         <strong className="text-[#F4F6F4]">{h.version}</strong>
                         {h.parent_version ? ` ← ${h.parent_version}` : ""} ·{" "}
