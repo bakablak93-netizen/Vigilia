@@ -1,4 +1,5 @@
 import React from "react";
+import { formatPct } from "../../utils/formatPct";
 import { AlertTriangle, Eye, X } from "lucide-react";
 import { useLab } from "../../context/LabContext";
 import type { SecurityIntelligenceReport, TransactionInspectorItem } from "../../types/api";
@@ -28,7 +29,7 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
   onClose,
   onInspectTransaction,
 }) => {
-  const { t, scenarioLabel, ruleLabel, formatKzt } = useLab();
+  const { t, lang, scenarioLabel, ruleLabel, formatKzt } = useLab();
 
   if (!weakness || !intelligence) return null;
 
@@ -114,9 +115,9 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
               <div className="p-3 rounded-xl bg-[#17221E]">
                 <div className="text-[#7E8E88]">Recall / Precision</div>
                 <div className="text-sm font-bold text-[#43D17A] mt-1">
-                  {actualRisks > 0 ? `${(scenRow.recall * 100).toFixed(1)}%` : "—"} /{" "}
+                  {actualRisks > 0 ? `${formatPct((scenRow.recall * 100), lang, 1)}` : "—"} /{" "}
                   {scenRow.precision_defined && scenRow.precision !== null
-                    ? `${(scenRow.precision * 100).toFixed(1)}%`
+                    ? `${formatPct((scenRow.precision * 100), lang, 1)}`
                     : "—"}
                 </div>
               </div>

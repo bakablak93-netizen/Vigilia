@@ -1,4 +1,5 @@
 import type { Language } from "../i18n/translations";
+import { formatPct } from "./formatPct";
 import type {
   BenchmarkSeedResult,
   ExperimentSummary,
@@ -43,8 +44,7 @@ function fmtNum(n: number, lang: Language): string {
 }
 
 function fmtPct(v: number, lang: Language, d = 1): string {
-  const s = (v * 100).toFixed(d);
-  return `${lang === "en" ? s : s.replace(".", ",")}%`;
+  return formatPct(v * 100, lang, d);
 }
 
 /**
@@ -322,7 +322,7 @@ export function buildDetectionChartExplain(
   const pct = (tp / actual) * 100;
   if (lang === "en") {
     return {
-      shortSummary: `Detected ${tp} of ${actual} risky test operations (${pct.toFixed(1)}%), missed ${fn}.`,
+      shortSummary: `Detected ${tp} of ${actual} risky test operations (${formatPct(pct, lang, 1)}), missed ${fn}.`,
       attentionPoint:
         fn > 0
           ? `${fn} risky test operations were missed (yellow bar).`
@@ -335,7 +335,7 @@ export function buildDetectionChartExplain(
   }
   if (lang === "kk") {
     return {
-      shortSummary: `${actual} қауіпті операцияның ${tp}-і табылды (${pct.toFixed(1)}%), ${fn}-і өткізілді.`,
+      shortSummary: `${actual} қауіпті операцияның ${tp}-і табылды (${formatPct(pct, lang, 1)}), ${fn}-і өткізілді.`,
       attentionPoint:
         fn > 0
           ? `${fn} қауіпті тест операциясы өткізіліп алынды (сары бөлік).`
@@ -347,7 +347,7 @@ export function buildDetectionChartExplain(
     };
   }
   return {
-    shortSummary: `Обнаружено ${tp} из ${actual} рискованных операций (${pct.toFixed(1).replace(".", ",")}%), пропущено ${fn}.`,
+    shortSummary: `Обнаружено ${tp} из ${actual} рискованных операций (${formatPct(pct, lang, 1)}), пропущено ${fn}.`,
     attentionPoint:
       fn > 0
         ? `Жёлтая часть показывает ${fn} пропущенных рискованных тестовых операций.`
@@ -569,10 +569,10 @@ export function buildDefenseComparisonChartExplain(
 
   if (lang === "en") {
     return {
-      shortSummary: `Recall ${recPp >= 0 ? "+" : ""}${recPp.toFixed(1)} pp (${tpDiff >= 0 ? "+" : ""}${tpDiff} risky ops), false blocks ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
+      shortSummary: `Recall ${formatPct(recPp, lang, 1, { signed: true, unit: " pp" })} (${tpDiff >= 0 ? "+" : ""}${tpDiff} risky ops), false blocks ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
       attentionPoint:
         fpDiff > 0 || precPp < -0.5
-          ? `Trade-off: ${fpDiff > 0 ? `+${fpDiff} new false blocks` : ""}${precPp < -0.5 ? ` Precision ${precPp.toFixed(1)} pp` : ""}.`
+          ? `Trade-off: ${fpDiff > 0 ? `+${fpDiff} new false blocks` : ""}${precPp < -0.5 ? ` Precision ${formatPct(precPp, lang, 1, { unit: " pp" })}` : ""}.`
           : tpDiff > 0
             ? "Detection improved without adding false blocks."
             : "No net improvement in detection on this control set.",
@@ -582,10 +582,10 @@ export function buildDefenseComparisonChartExplain(
   }
   if (lang === "kk") {
     return {
-      shortSummary: `Recall ${recPp >= 0 ? "+" : ""}${recPp.toFixed(1)} п. т. (${tpDiff >= 0 ? "+" : ""}${tpDiff} қауіпті оп.), жалған бұғаттау ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
+      shortSummary: `Recall ${formatPct(recPp, lang, 1, { signed: true, unit: " п. т." })} (${tpDiff >= 0 ? "+" : ""}${tpDiff} қауіпті оп.), жалған бұғаттау ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
       attentionPoint:
         fpDiff > 0 || precPp < -0.5
-          ? `Ымыра: ${fpDiff > 0 ? `+${fpDiff} жаңа жалған бұғаттау` : ""}${precPp < -0.5 ? ` Precision ${precPp.toFixed(1)} п. т.` : ""}.`
+          ? `Ымыра: ${fpDiff > 0 ? `+${fpDiff} жаңа жалған бұғаттау` : ""}${precPp < -0.5 ? ` Precision ${formatPct(precPp, lang, 1, { unit: " п. т." })}` : ""}.`
           : tpDiff > 0
             ? "Жалған бұғаттау өспей, анықтау жақсарды."
             : "Бақылау жинағында анықтау өсімі тіркелмеді.",
@@ -594,10 +594,10 @@ export function buildDefenseComparisonChartExplain(
     };
   }
   return {
-    shortSummary: `Обнаружение ${recPp >= 0 ? "+" : ""}${recPp.toFixed(1).replace(".", ",")} п. п. (${tpDiff >= 0 ? "+" : ""}${tpDiff} риск. оп.), ложные блокировки ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
+    shortSummary: `Обнаружение ${formatPct(recPp, lang, 1, { signed: true, unit: " п. п." })} (${tpDiff >= 0 ? "+" : ""}${tpDiff} риск. оп.), ложные блокировки ${fpDiff >= 0 ? "+" : ""}${fpDiff}.`,
     attentionPoint:
       fpDiff > 0 || precPp < -0.5
-        ? `Компромисс: ${fpDiff > 0 ? `+${fpDiff} нов. ложн. блокир.` : ""}${precPp < -0.5 ? ` Precision ${precPp.toFixed(1).replace(".", ",")} п. п.` : ""}.`
+        ? `Компромисс: ${fpDiff > 0 ? `+${fpDiff} нов. ложн. блокир.` : ""}${precPp < -0.5 ? ` Precision ${formatPct(precPp, lang, 1, { unit: " п. п." })}` : ""}.`
         : tpDiff > 0
           ? "Обнаружение выросло без роста ложных блокировок."
           : "Значимого прироста обнаружения на контрольном наборе не получено.",

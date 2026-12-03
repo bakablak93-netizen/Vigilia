@@ -1,4 +1,5 @@
 import React from "react";
+import { formatPct } from "../../utils/formatPct";
 import { FileJson, FileSpreadsheet, History, Printer, X } from "lucide-react";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
@@ -68,9 +69,9 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                 const isActive = exp.id === activeExperimentId;
                 const recallPct =
                   exp.metrics_json.actual_risk_events > 0
-                    ? `${(exp.metrics_json.recall * 100).toFixed(1)}%`
+                    ? `${formatPct((exp.metrics_json.recall * 100), lang, 1)}`
                     : "—";
-                const fprPct = `${(exp.metrics_json.false_positive_rate * 100).toFixed(2)}%`;
+                const fprPct = `${formatPct((exp.metrics_json.false_positive_rate * 100), lang, 2)}`;
 
                 return (
                   <div

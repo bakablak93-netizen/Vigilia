@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import {
   AlertCircle,
   AlertTriangle,
@@ -75,10 +76,6 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
 
   const formatNum = (val: number) =>
     new Intl.NumberFormat(lang === "en" ? "en-US" : "ru-RU").format(val);
-  const formatDec = (val: number, d = 1) => {
-    const fixed = val.toFixed(d);
-    return lang === "en" ? fixed : fixed.replace(".", ",");
-  };
 
   const toggleWeakness = (id: string) => {
     setExpandedWeaknessIds((prev) =>
@@ -162,7 +159,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
             >
               <AnimatedNumber
                 value={detectionPct}
-                formatter={(v) => `${formatDec(v, 1)}%`}
+                formatter={(v) => formatPct(v, lang, 1)}
               />
             </div>
             <div className="text-[13px] text-[#B8C0BC] tabular-nums">
@@ -190,7 +187,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
             >
               <AnimatedNumber
                 value={fprPct}
-                formatter={(v) => `${formatDec(v, 2)}%`}
+                formatter={(v) => formatPct(v, lang, 2)}
               />
             </div>
             <div className="text-[13px] text-[#B8C0BC] tabular-nums">
@@ -213,13 +210,13 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
             <div className="text-2xl sm:text-[26px] font-bold tabular-nums text-[#E8EEEB]">
               <AnimatedNumber
                 value={m.precision * 100}
-                formatter={(v) => `${formatDec(v, 1)}%`}
+                formatter={(v) => formatPct(v, lang, 1)}
               />{" "}
               <span className="text-base font-medium text-[#B8C4BF]">
                 /{" "}
                 <AnimatedNumber
                   value={m.f1_score * 100}
-                  formatter={(v) => `${v.toFixed(1)}%`}
+                  formatter={(v) => `${formatPct(v, lang, 1)}`}
                 />
               </span>
             </div>
@@ -352,12 +349,12 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
 
               const measuredText = scenRow
                 ? w.id.startsWith("fp-")
-                  ? `${scenRow.false_positives} FP (${(
+                  ? `${scenRow.false_positives} FP (${formatPct((
                       scenRow.false_positive_rate * 100
-                    ).toFixed(2)}%)`
-                  : `${scenRow.detected_risks} / ${scenRow.actual_risk_events} (${(
+                    ), lang, 2)})`
+                  : `${scenRow.detected_risks} / ${scenRow.actual_risk_events} (${formatPct((
                       scenRow.recall * 100
-                    ).toFixed(1)}%)`
+                    ), lang, 1)})`
                 : "";
 
               return (

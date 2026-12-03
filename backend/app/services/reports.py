@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import csv
+import math
 import html
 import io
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Dict, Optional
 
 from sqlalchemy.orm import Session
@@ -45,11 +47,34 @@ PARAM_NAMES_RU: Dict[str, str] = {
 }
 
 
-def _pct_or_dash(num: int, den: int, digits: int = 1) -> str:
+def fmt_pct(value: Any, lang: str = "ru", digits: int = 1, signed: bool = False, unit: str = "%") -> str:
+    """The one percentage format of the reports, same rule as the interface (frontend utils/formatPct).
+
+    `value` is already in percent. Fixed decimals, rounded half away from zero like JavaScript toFixed;
+    decimal comma in RU/KZ ("38,9%"), point in EN ("38.9%"). Missing or not a number -> "—".
+    """
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    if math.isnan(v) or math.isinf(v):
+        return "—"
+    q = Decimal(abs(v)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    text = f"{q:.{digits}f}"
+    if q != 0 and v < 0:
+        text = "-" + text
+    elif q != 0 and signed:
+        text = "+" + text
+    if lang != "en":
+        text = text.replace(".", ",")
+    return text + unit
+
+
+def _pct_or_dash(num: int, den: int, digits: int = 1, lang: str = "ru") -> str:
     """Share as a percentage, or "—" when there is nothing to measure (never a fake 0%)."""
     if den <= 0:
         return "—"
-    return f"{num / den * 100:.{digits}f}%".replace(".", ",")
+    return fmt_pct(num / den * 100, lang, digits)
 
 
 def _recommendation_ru(rec: Dict[str, Any]) -> str:
@@ -70,7 +95,7 @@ def _recommendation_ru(rec: Dict[str, Any]) -> str:
     return "<li>" + "<br/>".join(parts) + "</li>"
 
 
-def _summary_ru(m: Dict[str, Any], slice_label: str) -> str:
+def _summary_ru(m: Dict[str, Any], slice_label: str, lang: str = "ru") -> str:
     """Summary paragraph built from the metrics themselves (the stored summary text is English)."""
     total = int(m.get("total_transactions", 0) or 0)
     risky = int(m.get("actual_risk_events", 0) or 0)
@@ -81,15 +106,15 @@ def _summary_ru(m: Dict[str, Any], slice_label: str) -> str:
     if risky > 0:
         if m.get("review_fraud_count") is not None and m.get("allowed_fraud_count") is not None:
             parts.append(
-                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky)}), на ручной проверке "
+                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky, lang=lang)}), на ручной проверке "
                 f"{m.get('review_fraud_count')}, пропущено без проверки {m.get('allowed_fraud_count')}."
             )
         else:
             parts.append(
-                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky)}), не заблокировано "
+                f"Автоматически заблокировано {tp} ({_pct_or_dash(tp, risky, lang=lang)}), не заблокировано "
                 f"{int(m.get('false_negatives', 0) or 0)}."
             )
-    parts.append(f"Ложные блокировки: {fp} из {legit} легальных операций ({_pct_or_dash(fp, legit, 2)}).")
+    parts.append(f"Ложные блокировки: {fp} из {legit} легальных операций ({_pct_or_dash(fp, legit, 2, lang)}).")
     return " ".join(parts)
 
 
@@ -185,10 +210,10 @@ def shift_gain_class(verdict: Optional[str], detection: float, gain_pp: float) -
     return ""
 
 
-def _caveat_line_ru(c: Dict[str, Any]) -> str:
+def _caveat_line_ru(c: Dict[str, Any], lang: str = "ru") -> str:
     parts = []
     if c["low_detection"]:
-        parts.append(f"выявление {c['detection'] * 100:.1f}% — ниже 50%".replace(".", ","))
+        parts.append(f"выявление {fmt_pct(c['detection'] * 100, lang)} — ниже 50%")
     if c["false_blocks_exceed_blocked"]:
         parts.append(
             f"ложные блокировки {_fmt_kzt(c['false_block_amount'])} — больше заблокированного "
@@ -555,10 +580,10 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
         fp = int(sm.get("false_positives", 0) or 0)
         fn = int(sm.get("false_negatives", 0) or 0)
         legit = total - risky
-        precision = _pct_or_dash(tp, tp + fp)
-        f1 = f"{float(sm.get('f1_score', 0)) * 100:.1f}%".replace(".", ",") if risky > 0 and tp + fp > 0 else "—"
+        precision = _pct_or_dash(tp, tp + fp, lang=lang)
+        f1 = fmt_pct(float(sm.get("f1_score", 0)) * 100, lang) if risky > 0 and tp + fp > 0 else "—"
         # FPR on a handful of legitimate operations swings wildly: always show the absolute count.
-        fpr = f"{_pct_or_dash(fp, legit, 1)} ({fp} из {legit})" if legit > 0 else "—"
+        fpr = f"{_pct_or_dash(fp, legit, 1, lang)} ({fp} из {legit})" if legit > 0 else "—"
         scen_rows_html += (
             f"<tr>"
             f"<td><strong>{html.escape(SCENARIO_NAMES_RU.get(sc_type, sc_type))}</strong></td>"
@@ -567,7 +592,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
             f"<td class='num'>{tp if risky > 0 else '—'}</td>"
             f"<td class='num'>{fn if risky > 0 else '—'}</td>"
             f"<td class='num'>{fp}</td>"
-            f"<td class='num'>{_pct_or_dash(tp, risky)}</td>"
+            f"<td class='num'>{_pct_or_dash(tp, risky, lang=lang)}</td>"
             f"<td class='num'>{precision}</td>"
             f"<td class='num'>{f1}</td>"
             f"<td class='num'>{fpr}</td>"
@@ -575,7 +600,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
         )
 
     rec_rows_html = "".join(_recommendation_ru(r) for r in rep["recommendations"])
-    f1_overall = f"{float(m.get('f1_score', 0)) * 100:.1f}%".replace(".", ",")
+    f1_overall = fmt_pct(float(m.get("f1_score", 0)) * 100, lang)
 
     adv_html = ""
     if adv:
@@ -605,19 +630,19 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
             )
             adv_cards_html = f"""
             <div class="grid">
-              <div class="card"><div class="label">Автоблокировка без сдвига</div><div class="val">{float(clean_m.get('recall', 0)) * 100:.1f}%</div></div>
-              <div class="card"><div class="label">Автоблокировка со сдвигом</div><div class="val">{float(shifted_m.get('recall', 0)) * 100:.1f}% <span class="sub">({rec_delta:+.1f}%)</span></div></div>
-              <div class="card"><div class="label">Ложные блокировки со сдвигом</div><div class="val">{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}% <span class="sub">({fpr_delta:+.2f}%)</span></div></div>
-              <div class="card"><div class="label">К базе на сдвиге</div><div class="val {vs_base_cls}">{vs_base:+.1f} п.п.</div></div>
+              <div class="card"><div class="label">Автоблокировка без сдвига</div><div class="val">{fmt_pct(float(clean_m.get('recall', 0)) * 100, lang)}</div></div>
+              <div class="card"><div class="label">Автоблокировка со сдвигом</div><div class="val">{fmt_pct(float(shifted_m.get('recall', 0)) * 100, lang)} <span class="sub">({fmt_pct(rec_delta, lang, 1, signed=True)})</span></div></div>
+              <div class="card"><div class="label">Ложные блокировки со сдвигом</div><div class="val">{fmt_pct(float(shifted_m.get('false_positive_rate', 0)) * 100, lang, 2)} <span class="sub">({fmt_pct(fpr_delta, lang, 2, signed=True)})</span></div></div>
+              <div class="card"><div class="label">К базе на сдвиге</div><div class="val {vs_base_cls}">{fmt_pct(vs_base, lang, 1, signed=True, unit=" п.п.")}</div></div>
             </div>
             """
         # The stored reason is English; state the same facts in Russian.
         if st == "evaluated" and clean_m and shifted_m:
             reason_txt = (
                 f"Суммы и интервалы на контрольном срезе сдвинуты на ±10–15%. Автоблокировка "
-                f"{float(clean_m.get('recall', 0)) * 100:.1f}% → {float(shifted_m.get('recall', 0)) * 100:.1f}%, "
-                f"ложные блокировки {float(clean_m.get('false_positive_rate', 0)) * 100:.2f}% → "
-                f"{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}%. Проверяет, что результат не случаен, "
+                f"{fmt_pct(float(clean_m.get('recall', 0)) * 100, lang)} → {fmt_pct(float(shifted_m.get('recall', 0)) * 100, lang)}, "
+                f"ложные блокировки {fmt_pct(float(clean_m.get('false_positive_rate', 0)) * 100, lang, 2)} → "
+                f"{fmt_pct(float(shifted_m.get('false_positive_rate', 0)) * 100, lang, 2)}. Проверяет, что результат не случаен, "
                 f"но не оценивает его качество."
             )
         else:
@@ -664,7 +689,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
   <h2>Вердикт <span class="badge {v_cls}">{html.escape(str(vb.get('headline_ru') or ''))}</span></h2>"""
         if cav:
             verdict_html += f"""
-  <p class="caveat" style="font-size:13px;color:#9A5B00;font-weight:600;">{html.escape(_caveat_line_ru(cav))} <span style="color:#5C6B73;font-weight:400;">({html.escape(slice_label)})</span></p>"""
+  <p class="caveat" style="font-size:13px;color:#9A5B00;font-weight:600;">{html.escape(_caveat_line_ru(cav, lang))} <span style="color:#5C6B73;font-weight:400;">({html.escape(slice_label)})</span></p>"""
 
     batch_html = ""
     bd = rep.get("batch_dependence") or {}
@@ -695,7 +720,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
                 if money:
                     return _fmt_kzt(val)
                 if pct:
-                    return f"{float(val) * 100:.1f}%"
+                    return fmt_pct(float(val) * 100, lang)
                 return str(val)
             return (
                 f"<tr><td>{label}</td><td class='num'>{_v(ba['baseline'])}</td>"
@@ -769,10 +794,10 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
 
   <h2>Ключевые метрики защиты <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
   <div class="grid">
-    <div class="card"><div class="label">Доля автоблокировки</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('actual_risk_events', 0) or 0))}</div><div class="sub">{m.get('true_positives', 0)} из {m.get('actual_risk_events', 0)} рискованных</div></div>
-    <div class="card"><div class="label">Точность блокировок</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('true_positives', 0) or 0) + int(m.get('false_positives', 0) or 0))}</div><div class="sub">доля рискованных среди заблокированных</div></div>
+    <div class="card"><div class="label">Доля автоблокировки</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('actual_risk_events', 0) or 0), lang=lang)}</div><div class="sub">{m.get('true_positives', 0)} из {m.get('actual_risk_events', 0)} рискованных</div></div>
+    <div class="card"><div class="label">Точность блокировок</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('true_positives', 0) or 0) + int(m.get('false_positives', 0) or 0), lang=lang)}</div><div class="sub">доля рискованных среди заблокированных</div></div>
     <div class="card"><div class="label">F1-мера</div><div class="val">{f1_overall}</div></div>
-    <div class="card"><div class="label">Ложные блокировки среди легальных</div><div class="val">{_pct_or_dash(int(m.get('false_positives', 0) or 0), int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0), 2)}</div><div class="sub">{m.get('false_positives', 0)} из {int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0)} легальных</div></div>
+    <div class="card"><div class="label">Ложные блокировки среди легальных</div><div class="val">{_pct_or_dash(int(m.get('false_positives', 0) or 0), int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0), 2, lang)}</div><div class="sub">{m.get('false_positives', 0)} из {int(m.get('total_transactions', 0) or 0) - int(m.get('actual_risk_events', 0) or 0)} легальных</div></div>
   </div>
 
   <h2>Финансовый эффект по маршрутизации <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
@@ -790,7 +815,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
       <div class="sub">{m.get('false_positives', 0)} легальных операций</div>
     </div>
   </div>
-  <p style="font-size:12px;color:#526068;">Очередь ручной проверки: {rev_count} операций ({rev_rate_pct:.1f}%){rev_risky_str}. Операции на ручной проверке не считаются пропущенными: их смотрит аналитик.</p>
+  <p style="font-size:12px;color:#526068;">Очередь ручной проверки: {rev_count} операций ({fmt_pct(rev_rate_pct, lang)}){rev_risky_str}. Операции на ручной проверке не считаются пропущенными: их смотрит аналитик.</p>
 
   {before_after_html}
 
@@ -820,7 +845,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
   <p style="font-size:11px;color:#526068;">«—» — показатель не измеряется: в сценарии нет рискованных операций (или нет блокировок). У ложных блокировок указано абсолютное число: на нескольких легальных операциях одна ошибка даёт десятки процентов.</p>
 
   <h2>Итог и рекомендации по правилам</h2>
-  <p style="font-size:13px;">{html.escape(_summary_ru(m, slice_label))}</p>
+  <p style="font-size:13px;">{html.escape(_summary_ru(m, slice_label, lang))}</p>
   <ul style="font-size:12px;">{rec_rows_html or '<li>Изменения параметров не предлагаются.</li>'}</ul>
 
   <div class="disclaimer">Отчёт построен на изолированных синтетических данных виртуального банка. Не содержит реальных клиентских данных и не относится к промышленной инфраструктуре банка.</div>

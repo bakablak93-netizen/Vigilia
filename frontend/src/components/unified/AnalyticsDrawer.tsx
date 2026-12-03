@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import { useMutation } from "@tanstack/react-query";
 import {
   Activity,
@@ -249,7 +250,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                       <div className="text-[#7E8E88]">Recall</div>
                       <div className={`font-display text-[22px] font-bold mt-0.5 ${m.actual_risk_events > 0 ? getRecallColorClass(m.recall * 100) : "text-[#7E8E88]"}`}>
                         {m.actual_risk_events > 0
-                          ? `${(m.recall * 100).toFixed(1)}%`
+                          ? `${formatPct((m.recall * 100), lang, 1)}`
                           : "—"}
                       </div>
                     </div>
@@ -257,21 +258,21 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                       <div className="text-[#7E8E88]">Precision</div>
                       <div className="font-display text-[22px] font-bold text-[#E8EEEB] mt-0.5">
                         {m.predicted_risk_events > 0
-                          ? `${(m.precision * 100).toFixed(1)}%`
+                          ? `${formatPct((m.precision * 100), lang, 1)}`
                           : "—"}
                       </div>
                     </div>
                     <div>
                       <div className="text-[#7E8E88]">F1 Score</div>
                       <div className="font-display text-[22px] font-bold text-[#E8EEEB] mt-0.5">
-                        {(m.f1_score * 100).toFixed(1)}%
+                        {formatPct((m.f1_score * 100), lang, 1)}
                       </div>
                     </div>
                     <div>
                       <div className="text-[#7E8E88]">FPR / FNR</div>
                       <div className="text-sm font-bold text-[#E8EEEB] mt-1.5">
-                        {(m.false_positive_rate * 100).toFixed(2)}% /{" "}
-                        {(m.false_negative_rate * 100).toFixed(1)}%
+                        {formatPct((m.false_positive_rate * 100), lang, 2)} /{" "}
+                        {formatPct((m.false_negative_rate * 100), lang, 1)}
                       </div>
                     </div>
                   </div>
@@ -357,7 +358,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                     <div className="text-[#7E8E88]">{t.v33.metaRiskRatio}</div>
                     <div className="tabular-nums text-[#E8EEEB] mt-0.5">
                       {meta?.risk_ratio != null
-                        ? `${(meta.risk_ratio * 100).toFixed(1)}%`
+                        ? `${formatPct((meta.risk_ratio * 100), lang, 1)}`
                         : "—"}
                     </div>
                   </div>
@@ -399,7 +400,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                         <div className="text-[#7E8E88]">{t.v33.metaCompleteness}</div>
                         <div className="font-mono text-[#E8EEEB] mt-0.5">
                           {comp.completeness_ratio != null
-                            ? `${(Number(comp.completeness_ratio) * 100).toFixed(1)}%`
+                            ? `${formatPct((Number(comp.completeness_ratio) * 100), lang, 1)}`
                             : "—"}
                           {engineStatusObj
                             ? ` · ${engineStatusObj.online ? t.ext.connected : t.ext.disconnected}`
@@ -483,7 +484,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                           </td>
                           <td className="px-4 py-2.5 text-right font-bold text-[#E8EEEB]">
                             {s.actual_risk_events > 0
-                              ? `${(s.recall * 100).toFixed(1)}%`
+                              ? `${formatPct((s.recall * 100), lang, 1)}`
                               : "—"}
                           </td>
                         </tr>
@@ -691,13 +692,13 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                                 )}
                               </td>
                               <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
-                                {(cand.validation_metrics.recall * 100).toFixed(1)}%
+                                {formatPct((cand.validation_metrics.recall * 100), lang, 1)}
                               </td>
                               <td className="px-3 py-2 text-right text-[#E8EEEB]">
-                                {(cand.validation_metrics.false_positive_rate * 100).toFixed(2)}%
+                                {formatPct((cand.validation_metrics.false_positive_rate * 100), lang, 2)}
                               </td>
                               <td className="px-3 py-2 text-right font-semibold text-[#E8EEEB]">
-                                {(cand.validation_metrics.f1_score * 100).toFixed(1)}%
+                                {formatPct((cand.validation_metrics.f1_score * 100), lang, 1)}
                               </td>
                             </tr>
                           ))}
@@ -883,25 +884,25 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                           <div>
                             Recall:{" "}
                             <strong className="text-[#43D17A]">
-                              {(side.metrics.recall * 100).toFixed(1)}%
+                              {formatPct((side.metrics.recall * 100), lang, 1)}
                             </strong>
                           </div>
                           <div>
                             Precision:{" "}
                             <strong className="text-[#E8EEEB]">
-                              {(side.metrics.precision * 100).toFixed(1)}%
+                              {formatPct((side.metrics.precision * 100), lang, 1)}
                             </strong>
                           </div>
                           <div>
                             F1:{" "}
                             <strong className="text-[#E8EEEB]">
-                              {(side.metrics.f1_score * 100).toFixed(1)}%
+                              {formatPct((side.metrics.f1_score * 100), lang, 1)}
                             </strong>
                           </div>
                           <div>
                             FPR:{" "}
                             <strong className="text-[#E8EEEB]">
-                              {(side.metrics.false_positive_rate * 100).toFixed(2)}%
+                              {formatPct((side.metrics.false_positive_rate * 100), lang, 2)}
                             </strong>
                           </div>
                           <div>

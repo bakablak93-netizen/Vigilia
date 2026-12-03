@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import {
   AlertTriangle,
   ArrowRight,
@@ -173,7 +174,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                 n: reviewQueueCount,
                 r: money.available ? money.reviewCount : "—",
               })}{" "}
-              ({reviewQueuePct.toFixed(1)}%)
+              ({formatPct(reviewQueuePct, lang, 1)})
             </span>
           </div>
         </div>
@@ -184,7 +185,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             <span className="v-k">{t.slice.autoBlockedBar}</span>
             <span className="font-display font-bold tabular-nums text-[44px] short:text-[40px] leading-none whitespace-nowrap">
               <span className={getRecallColorClass(recallPct)}>
-                {`${recallPct.toFixed(1)}%`}
+                {`${formatPct(recallPct, lang, 1)}`}
               </span>
               <span className="text-[#5E6E68] mx-2 text-[20px]">·</span>
               <span className="text-[#7E8E88] text-[20px]">
@@ -338,7 +339,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                               {fp ?? t.s3.unavailable}
                               {scenRow && (
                                 <span className="text-[17px] text-[#5E6E68]">
-                                  {" "}· {(scenRow.false_positive_rate * 100).toFixed(2)}%
+                                  {" "}· {formatPct((scenRow.false_positive_rate * 100), lang, 2)}
                                 </span>
                               )}
                             </div>
@@ -463,19 +464,19 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">Recall (TP)</div>
                 <div className={`text-2xl font-bold tabular-nums ${getRecallColorClass(recallPct)}`}>
-                  {recallPct.toFixed(1)}%
+                  {formatPct(recallPct, lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">FPR (False Declines)</div>
                 <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
-                  {fprPct.toFixed(2)}%
+                  {formatPct(fprPct, lang, 2)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">Precision / F1</div>
                 <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
-                  {(m.precision * 100).toFixed(1)}% / {(m.f1_score * 100).toFixed(1)}%
+                  {formatPct((m.precision * 100), lang, 1)} / {formatPct((m.f1_score * 100), lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">

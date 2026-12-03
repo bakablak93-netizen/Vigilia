@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import {
   AlertTriangle,
   ArrowRight,
@@ -607,7 +608,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       {isSel && <CheckCircle2 className="h-4 w-4" />}
                       <span>
                         {candidateName(t, evolutionRun ? "internal" : "external", cand.key, cand.name)} ({t.slice.autoBlockShare}{" "}
-                        {(cand.validation_metrics.recall * 100).toFixed(1)}%)
+                        {formatPct((cand.validation_metrics.recall * 100), lang, 1)})
                       </span>
                       {mark === "recommended" && (
                         <span className="px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#22C55E]/[0.14] text-[#4ADE80]">

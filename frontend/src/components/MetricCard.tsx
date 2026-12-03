@@ -1,5 +1,7 @@
 import React from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { useLab } from "../context/LabContext";
+import { formatPct } from "../utils/formatPct";
 
 export interface DeltaBadgeProps {
   deltaValue: number;
@@ -21,19 +23,20 @@ export const DeltaBadge: React.FC<DeltaBadgeProps> = ({
   higherIsBetter = true,
   unitLabel = "pp",
 }) => {
+  const { lang } = useLab();
   const eps = isPercentage ? 0.00005 : 0.001;
   const isZero = Math.abs(deltaValue) < eps;
   const isImprovement = !isZero && (higherIsBetter ? deltaValue > 0 : deltaValue < 0);
 
   const formatted = isPercentage
-    ? `${deltaValue > 0 ? "+" : ""}${(deltaValue * 100).toFixed(decimals)} ${unitLabel}`
+    ? formatPct(deltaValue * 100, lang, decimals, { signed: true, unit: ` ${unitLabel}` })
     : `${deltaValue > 0 ? "+" : ""}${deltaValue.toFixed(decimals)}`;
 
   if (isZero) {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#17221E] text-[#7E8E88] tabular-nums">
         <Minus className="h-3 w-3" />
-        <span>0.0{isPercentage ? ` ${unitLabel}` : ""}</span>
+        <span>{isPercentage ? formatPct(0, lang, decimals, { unit: ` ${unitLabel}` }) : "0.0"}</span>
       </span>
     );
   }

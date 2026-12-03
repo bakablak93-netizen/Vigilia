@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import {
   Bar,
   BarChart,
@@ -74,13 +75,13 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
           <span className="inline-flex items-center gap-1.5 text-[#43D17A]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#00B846]" />
             <span>
-              {t.v33.tpLegend}: <strong>{tp}</strong> ({tpPct.toFixed(1)}%)
+              {t.v33.tpLegend}: <strong>{tp}</strong> ({formatPct(tpPct, lang, 1)})
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-[#E3AD56]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#E3AD56]" />
             <span>
-              {t.v33.fnLegend}: <strong>{fn}</strong> ({fnPct.toFixed(1)}%)
+              {t.v33.fnLegend}: <strong>{fn}</strong> ({formatPct(fnPct, lang, 1)})
             </span>
           </span>
         </div>
@@ -92,14 +93,14 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
             <div
               className="h-full bg-[#00B846] transition-all duration-300"
               style={{ width: `${tpPct}%` }}
-              title={`${t.v33.tpLegend}: ${tp} (${tpPct.toFixed(1)}%)`}
+              title={`${t.v33.tpLegend}: ${tp} (${formatPct(tpPct, lang, 1)})`}
             />
           )}
           {fn > 0 && (
             <div
               className="h-full bg-[#E3AD56] transition-all duration-300"
               style={{ width: `${fnPct}%` }}
-              title={`${t.v33.fnLegend}: ${fn} (${fnPct.toFixed(1)}%)`}
+              title={`${t.v33.fnLegend}: ${fn} (${formatPct(fnPct, lang, 1)})`}
             />
           )}
         </div>
@@ -117,7 +118,7 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
             fp > 0 ? "text-[#F16B6B]" : "text-[#43D17A]"
           }`}
         >
-          {fp} / {totalLegit} {t.v33.legitOpsLabel} ({fprPct.toFixed(2)}%)
+          {fp} / {totalLegit} {t.v33.legitOpsLabel} ({formatPct(fprPct, lang, 2)})
         </span>
       </div>
 
@@ -146,7 +147,7 @@ export const ScenarioDetectionChart: React.FC<ScenarioDetectionChartProps> = ({
       missed: s.false_negatives,
       falseBlocks: s.false_positives,
       recallLabel:
-        s.actual_risk_events > 0 ? `${(s.recall * 100).toFixed(1)}%` : "—",
+        s.actual_risk_events > 0 ? `${formatPct((s.recall * 100), lang, 1)}` : "—",
     }));
 
   if (data.length === 0) {
@@ -424,9 +425,9 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
           {t.v33.chartDefenseCmpTitle}
         </span>
         <span className="text-[13px] font-mono text-[#B8C4BF] tabular-nums">
-          FPR: {fprBefore.toFixed(2)}% <ArrowGlyph />{" "}
+          FPR: {formatPct(fprBefore, lang, 2)} <ArrowGlyph />{" "}
           <strong className={fprIncreased ? "text-[#F16B6B]" : "text-[#43D17A]"}>
-            {fprAfter.toFixed(2)}%
+            {formatPct(fprAfter, lang, 2)}
           </strong>
         </span>
       </div>
@@ -442,7 +443,7 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
             <YAxis domain={[0, 100]} tick={AXIS_TICK} unit="%" />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
-              formatter={(value: number) => `${value.toFixed(1)}%`}
+              formatter={(value: number) => `${formatPct(value, lang, 1)}`}
             />
             <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar
@@ -536,7 +537,7 @@ export const StabilityComparisonChart: React.FC<StabilityComparisonChartProps> =
             <YAxis tick={AXIS_TICK} unit="%" />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
-              formatter={(value: number) => `${value.toFixed(decimals)}%`}
+              formatter={(value: number) => `${formatPct(value, lang, decimals)}`}
             />
             <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar

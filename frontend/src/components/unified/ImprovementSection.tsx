@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatPct } from "../../utils/formatPct";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -203,11 +204,11 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                 <div className="text-xs text-[#7E8E88]">{t.improve.detectionMetric}</div>
                 <div className="mt-1 flex items-baseline gap-2 tabular-nums">
                   <span className="text-sm text-[#B8C4BF]">
-                    {(evalCmp.baseline.recall * 100).toFixed(1)}%
+                    {formatPct((evalCmp.baseline.recall * 100), lang, 1)}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#7E8E88]" />
                   <span className="text-xl font-bold text-[#E8EEEB]">
-                    {(evalCmp.candidate.recall * 100).toFixed(1)}%
+                    {formatPct((evalCmp.candidate.recall * 100), lang, 1)}
                   </span>
                 </div>
                 <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
@@ -226,11 +227,11 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                 <div className="text-xs text-[#7E8E88]">{t.improve.falseBlockMetric}</div>
                 <div className="mt-1 flex items-baseline gap-2 tabular-nums">
                   <span className="text-sm text-[#B8C4BF]">
-                    {(evalCmp.baseline.false_positive_rate * 100).toFixed(2)}%
+                    {formatPct((evalCmp.baseline.false_positive_rate * 100), lang, 2)}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#7E8E88]" />
                   <span className="text-xl font-bold text-[#E8EEEB]">
-                    {(evalCmp.candidate.false_positive_rate * 100).toFixed(2)}%
+                    {formatPct((evalCmp.candidate.false_positive_rate * 100), lang, 2)}
                   </span>
                 </div>
                 <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
@@ -252,8 +253,8 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
               lang === "en"
                 ? activeEvolution.tradeoff_assessment
                 : lang === "kk"
-                  ? `Қауіптерді анықтау ${(evalCmp.baseline.recall * 100).toFixed(1)}% → ${(evalCmp.candidate.recall * 100).toFixed(1)}%, жалған бұғаттау ${(evalCmp.baseline.false_positive_rate * 100).toFixed(2)}% → ${(evalCmp.candidate.false_positive_rate * 100).toFixed(2)}% (${verdictLabel(activeEvolution.verdict)}).`
-                  : `Обнаружение угроз: ${(evalCmp.baseline.recall * 100).toFixed(1)}% → ${(evalCmp.candidate.recall * 100).toFixed(1)}%, ложные блокировки: ${(evalCmp.baseline.false_positive_rate * 100).toFixed(2)}% → ${(evalCmp.candidate.false_positive_rate * 100).toFixed(2)}% (${verdictLabel(activeEvolution.verdict)}).`;
+                  ? `Қауіптерді анықтау ${formatPct((evalCmp.baseline.recall * 100), lang, 1)} → ${formatPct((evalCmp.candidate.recall * 100), lang, 1)}, жалған бұғаттау ${formatPct((evalCmp.baseline.false_positive_rate * 100), lang, 2)} → ${formatPct((evalCmp.candidate.false_positive_rate * 100), lang, 2)} (${verdictLabel(activeEvolution.verdict)}).`
+                  : `Обнаружение угроз: ${formatPct((evalCmp.baseline.recall * 100), lang, 1)} → ${formatPct((evalCmp.candidate.recall * 100), lang, 1)}, ложные блокировки: ${formatPct((evalCmp.baseline.false_positive_rate * 100), lang, 2)} → ${formatPct((evalCmp.candidate.false_positive_rate * 100), lang, 2)} (${verdictLabel(activeEvolution.verdict)}).`;
 
             return activeEvolution.verdict === "rejected_regression" ? (
               <div
@@ -281,8 +282,8 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   <div>
                     <div className="text-xs text-[#7E8E88]">{t.improve.precisionMetric}</div>
                     <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
-                      {(evalCmp.baseline.precision * 100).toFixed(1)}% <ArrowGlyph />{" "}
-                      {(evalCmp.candidate.precision * 100).toFixed(1)}%
+                      {formatPct((evalCmp.baseline.precision * 100), lang, 1)} <ArrowGlyph />{" "}
+                      {formatPct((evalCmp.candidate.precision * 100), lang, 1)}
                     </div>
                   </div>
                   <DeltaBadge deltaValue={evalCmp.delta.precision} higherIsBetter={true} unitLabel={t.focus.ppUnit} />
@@ -292,8 +293,8 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   <div>
                     <div className="text-xs text-[#7E8E88]">{t.improve.f1Metric}</div>
                     <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
-                      {(evalCmp.baseline.f1_score * 100).toFixed(1)}% <ArrowGlyph />{" "}
-                      {(evalCmp.candidate.f1_score * 100).toFixed(1)}%
+                      {formatPct((evalCmp.baseline.f1_score * 100), lang, 1)} <ArrowGlyph />{" "}
+                      {formatPct((evalCmp.candidate.f1_score * 100), lang, 1)}
                     </div>
                   </div>
                   <DeltaBadge deltaValue={evalCmp.delta.f1_score} higherIsBetter={true} unitLabel={t.focus.ppUnit} />
@@ -389,13 +390,13 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                               {candidateName(t, "internal", cand.key, cand.name)}
                             </td>
                             <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
-                              {(cand.validation_metrics.recall * 100).toFixed(1)}%
+                              {formatPct((cand.validation_metrics.recall * 100), lang, 1)}
                             </td>
                             <td className="px-3 py-2 text-right text-[#E8EEEB]">
-                              {(cand.validation_metrics.false_positive_rate * 100).toFixed(2)}%
+                              {formatPct((cand.validation_metrics.false_positive_rate * 100), lang, 2)}
                             </td>
                             <td className="px-3 py-2 text-right font-semibold text-[#E8EEEB]">
-                              {(cand.validation_metrics.f1_score * 100).toFixed(1)}%
+                              {formatPct((cand.validation_metrics.f1_score * 100), lang, 1)}
                             </td>
                           </tr>
                         ))}
@@ -430,8 +431,8 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                         {ch.before_metrics && ch.after_metrics && (
                           <div className="text-[13px] font-mono text-[#7E8E88]">
                             Recall:{" "}
-                            {((ch.before_metrics.recall ?? 0) * 100).toFixed(1)}% <ArrowGlyph />{" "}
-                            {((ch.after_metrics.recall ?? 0) * 100).toFixed(1)}%
+                            {formatPct(((ch.before_metrics.recall ?? 0) * 100), lang, 1)} <ArrowGlyph />{" "}
+                            {formatPct(((ch.after_metrics.recall ?? 0) * 100), lang, 1)}
                           </div>
                         )}
                       </div>
@@ -461,12 +462,12 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                           </td>
                           <td className="px-3 py-2 text-right text-[#B8C4BF]">
                             {sc.baseline_recall !== null
-                              ? `${(sc.baseline_recall * 100).toFixed(1)}%`
+                              ? `${formatPct((sc.baseline_recall * 100), lang, 1)}`
                               : "—"}
                           </td>
                           <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
                             {sc.candidate_recall !== null
-                              ? `${(sc.candidate_recall * 100).toFixed(1)}%`
+                              ? `${formatPct((sc.candidate_recall * 100), lang, 1)}`
                               : "—"}
                           </td>
                           <td className="px-3 py-2 text-right">
