@@ -23,6 +23,7 @@ import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
+import { summaryTexts } from "../../utils/summaryTexts";
 import type {
   EvolutionRun,
   ExperimentSummary,
@@ -269,6 +270,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     (cmpKind
       ? cmpKind === "vendor_retest"
       : externalEvolution?.comparison_json?.final_baseline_experiment_id === externalEvolution?.baseline_experiment_id);
+  const sumTexts = summaryTexts(t, isVendorRetest);
   const beforeTitle = isBlackBoxCmp ? t.slice.bbBeforeTitle : t.v5.beforeTradTitle;
   const afterTitle = isBlackBoxCmp
     ? isVendorRetest
@@ -1006,7 +1008,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             type="button"
             onClick={() => setSummaryOpen(true)}
             className="contents text-left"
-            title={t.s3.fullSetHint}
+            title={sumTexts.fullSetHint}
           >
             <span className="v-k whitespace-nowrap">
               {t.s3.fullSet} · {intFmt(fullScope.transaction_count)}
@@ -1060,7 +1062,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <div className="v4-surface-inset p-4 space-y-1.5">
           <div className="v-k">{t.s3.methodTitle}</div>
           <p className="text-[15px] text-[#E8EEEB]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</p>
-          {scope.split_name === "evaluation" && <p className="text-[15px] text-[#B8C4BF]">{t.slice.heldOutNote}</p>}
+          {scope.split_name === "evaluation" && <p className="text-[15px] text-[#B8C4BF]">{sumTexts.heldOutNote}</p>}
         </div>
         {batchDep && (batchDep.baseline || batchDep.candidate) && (
           <div className="v4-surface-inset p-4 space-y-2">
@@ -1089,7 +1091,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <div className="v4-surface-inset p-4 space-y-2">
             <div className="v-k">{t.s3.fullSet}</div>
             <p className="text-[15px] text-[#B8C4BF]">
-              {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
+              {fillTemplate(sumTexts.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[15px] tabular-nums">
               {(
