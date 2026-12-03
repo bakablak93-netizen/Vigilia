@@ -933,6 +933,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                   ))}
                   <polygon
                     points={radarAxes.map((ax, i) => radarPoint(i, (56 * Math.max(0, Math.min(100, ax.value))) / 100, 160, 100).join(",")).join(" ")}
+                    className="v-radar-in"
                     fill={radarColor}
                     fillOpacity="0.22"
                     stroke={radarColor}

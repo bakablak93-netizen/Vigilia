@@ -45,3 +45,11 @@ test("bar fill is a width transition and is off for prefers-reduced-motion", () 
   assert.match(rule(".v-grow"), /transition:\s*width\s+\d+ms/);
   assert.match(reducedBlock, /\.v-grow/);
 });
+
+test("radar polygon appears from the centre, ends at its real shape, and is off for reduced motion", () => {
+  const r = rule(".v-radar-in");
+  const ms = Number(r.match(/animation:\s*\w+\s+(\d+)ms/)?.[1]);
+  assert.ok(ms > 0 && ms <= 600, `duration ${ms} ms`);
+  assert.match(css, /@keyframes vRadarIn\s*\{[\s\S]*?to\s*\{\s*opacity:\s*1;\s*transform:\s*scale\(1\);/);
+  assert.match(reducedBlock, /\.v-radar-in/);
+});
