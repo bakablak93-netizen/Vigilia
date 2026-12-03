@@ -30,6 +30,7 @@ import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
 import { recText } from "../../utils/recText";
 import { candidateName } from "../../utils/engineNames";
+import { HintTip } from "../v4/HintTip";
 
 interface StepConfigureViewProps {
   experiment: ExperimentSummary;
@@ -271,13 +272,11 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               <AlertTriangle className="h-3.5 w-3.5" />
               {t.v4h.blackBoxScopeBadge}
             </span>
-            <h2 className="text-2xl font-bold text-[#F1F5F9] mt-2">
+            <h2 className="text-2xl font-bold text-[#F1F5F9] mt-2 inline-flex items-center gap-2">
               {t.v34.blackboxTitle}
+              <HintTip text={t.v4h.blackBoxScopeNote} align="left" />
             </h2>
           </div>
-          <p className="text-[15px] text-[#94A3B8] leading-relaxed">
-            {t.v4h.blackBoxScopeNote}
-          </p>
 
           {canTuneThreshold && selBbCand && (
             <div className="v4-surface-inset p-5 space-y-4">
@@ -318,20 +317,27 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 <span>{t.v4h.btnVerifyExternalThreshold}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <p className="text-xs text-[#94A3B8]">{t.slice.bbThresholdHint}</p>
+              <HintTip text={t.slice.bbThresholdHint} className="ml-3 align-middle" />
             </div>
           )}
 
           {/* Actions first (both visible on 1366×768), vendor recommendations below. */}
           {experiment.adapter_type === "external_api" && (
             <div className="v4-surface-inset p-4 flex flex-wrap items-center gap-3">
-              <div className="basis-full text-sm font-semibold text-[#CBD5E1]">{t.bb.vendorTitle}</div>
-              <p className="basis-full text-sm text-[#94A3B8] leading-relaxed">{t.bb.vendorNote}</p>
-              <p className="basis-full text-xs text-[#94A3B8]">
-                {fillTemplate(t.slice.bbRetestHint, {
-                  scope: formatScope(t, lang, scopeOfExperiment(experiment), true),
-                })}
-              </p>
+              <div className="basis-full text-sm font-semibold text-[#CBD5E1] inline-flex items-center gap-2">
+                {t.bb.vendorTitle}
+                <HintTip
+                  align="left"
+                  text={
+                    <span>
+                      {t.bb.vendorNote}{" "}
+                      {fillTemplate(t.slice.bbRetestHint, {
+                        scope: formatScope(t, lang, scopeOfExperiment(experiment), true),
+                      })}
+                    </span>
+                  }
+                />
+              </div>
               <button
                 type="button"
                 disabled={retesting}
@@ -356,8 +362,10 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 const txt = recText(rec, lang);
                 return (
                   <div key={`${rec.target_rule}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
-                    <div className="font-semibold text-[#F1F5F9] text-[15px]">{txt.title}</div>
-                    <p className="text-sm text-[#94A3B8]">{txt.explanation}</p>
+                    <div className="font-semibold text-[#F1F5F9] text-[15px] flex items-start gap-1.5">
+                      <span>{txt.title}</span>
+                      <HintTip text={txt.explanation} align="left" className="mt-0.5 shrink-0" />
+                    </div>
                     {txt.expected_impact && (
                       <p className="text-xs text-[#CBD5E1]">→ {txt.expected_impact}</p>
                     )}
@@ -444,12 +452,10 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#16A34A]/15 text-[#22C55E]">
               {t.v4h.whiteBoxScopeBadge}
             </span>
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#F1F5F9]">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#F1F5F9] inline-flex items-center gap-2.5">
               {t.v4h.whatProposePlain}
+              <HintTip text={t.v4h.verifyGuardText} align="left" />
             </h1>
-            <p className="text-[15px] text-[#94A3B8] max-w-2xl">
-              {t.v4h.verifyGuardText}
-            </p>
           </div>
           <button
             type="button"
@@ -468,16 +474,14 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               className="dp-elevated p-5 flex flex-col gap-2.5"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="text-lg font-bold text-[#F1F5F9] leading-snug">
-                  {card.title}
+                <div className="text-lg font-bold text-[#F1F5F9] leading-snug flex items-start gap-1.5">
+                  <span>{card.title}</span>
+                  <HintTip text={card.description} align="left" className="mt-1 shrink-0" />
                 </div>
                 <span className="font-mono text-base font-bold text-[#22C55E] bg-[#16A34A]/15 px-3 py-1 rounded-xl whitespace-nowrap shrink-0 tabular-nums">
                   {card.summaryDelta}
                 </span>
               </div>
-              <p className="text-[15px] text-[#94A3B8] leading-relaxed">
-                {card.description}
-              </p>
               {card.paramCount > 1 && (
                 <div className="text-sm font-medium text-[#64748B]">
                   +{pluralParams(card.paramCount - 1, lang)}

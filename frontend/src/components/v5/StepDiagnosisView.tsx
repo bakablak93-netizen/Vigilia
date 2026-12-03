@@ -22,6 +22,7 @@ import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 import { useEngines } from "../../hooks/useEngines";
+import { HintTip } from "../v4/HintTip";
 import { engineLabel } from "../../utils/engineNames";
 
 interface StepDiagnosisViewProps {
@@ -104,9 +105,11 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
       <section className="v4-surface p-6 sm:p-8 short:p-5 space-y-6 short:space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${badgeTone}`}>
-              {conclusion.headlineBadge}
-            </span>
+            <HintTip text={conclusion.whatFound} side="bottom" align="left">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${badgeTone}`}>
+                {conclusion.headlineBadge}
+              </span>
+            </HintTip>
             <span className="px-3 py-1 rounded-full text-sm font-medium bg-[#161E1B] text-[#94A3B8]">
               {isBlackBox ? t.v4h.blackBoxScopeBadge : t.v4h.whiteBoxScopeBadge}
             </span>
@@ -159,7 +162,6 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
           {!money.available && (
             <p className="text-xs text-[#94A3B8]">{t.slice.splitUnavailable}</p>
           )}
-          <p className="text-[15px] text-[#CBD5E1] leading-relaxed">{conclusion.whatFound}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#94A3B8] tabular-nums">
             <span>
               {t.slice.falseDeclines}:{" "}
@@ -332,12 +334,35 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="text-base font-bold text-[#F1F5F9] leading-snug">
-                      {w.title}
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-base font-bold text-[#F1F5F9] leading-snug">{w.title}</span>
+                      <HintTip text={w.explanation} align="left" className="mt-0.5 shrink-0" />
                     </div>
-                    <p className="text-sm text-[#94A3B8] leading-relaxed">
-                      {w.explanation}
-                    </p>
+                    {(() => {
+                      const missed = scenRow?.missed_risks ?? w.missedCount;
+                      const total = scenRow?.actual_risk_events ?? 0;
+                      return w.id.startsWith("fp-") || total <= 0 ? null : (
+                        <div>
+                          <div className="font-display text-[28px] font-bold leading-tight tabular-nums text-[#F07178]">
+                            {missed}
+                            <span className="text-[17px] text-[#5E6E68]"> / {total}</span>
+                          </div>
+                          <div className="v-lbl">{t.s3.notAutoBlocked}</div>
+                          {(() => {
+                            const sm = (experiment.scenario_metrics_json || []).find(
+                              (x) => x.scenario_type === w.scenarioType
+                            );
+                            const has = sm?.review_fraud_count !== undefined && sm?.allowed_fraud_count !== undefined;
+                            return (
+                              <div className="v-lbl text-[#B8C4BF]">
+                                {t.s3.review}: {has ? sm?.review_fraud_count : t.s3.unavailable} · {t.s3.allowed}:{" "}
+                                {has ? sm?.allowed_fraud_count : t.s3.unavailable}
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      );
+                    })()}
                   </button>
 
                   <div className={`v4-accordion-grid ${isOpen ? "is-open" : ""}`}>

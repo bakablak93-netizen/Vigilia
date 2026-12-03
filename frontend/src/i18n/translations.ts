@@ -823,6 +823,7 @@ export const translations = {
       vendorBtn: "Перепроверить обновлённую версию вендора",
     },
     s3: {
+      notAutoBlocked: "не заблокировано автоматически",
       navHistory: "История",
       navAnalytics: "Аналитика",
       shiftStable: "Стабильно",
@@ -1764,6 +1765,7 @@ export const translations = {
       vendorBtn: "Вендордың жаңартылған нұсқасын қайта тексеру",
     },
     s3: {
+      notAutoBlocked: "автоматты бұғатталмады",
       navHistory: "Тарих",
       navAnalytics: "Талдау",
       shiftStable: "Тұрақты",
@@ -2705,6 +2707,7 @@ export const translations = {
       vendorBtn: "Re-test the vendor's updated version",
     },
     s3: {
+      notAutoBlocked: "not auto-blocked",
       navHistory: "History",
       navAnalytics: "Analytics",
       shiftStable: "Stable",

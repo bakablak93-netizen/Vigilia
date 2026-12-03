@@ -11,6 +11,7 @@ import { useLab } from "../../context/LabContext";
 import type { AntifraudEngineView, DatasetSummary, DefenseConfig } from "../../types/api";
 import { AdvancedConfigPanel } from "./AdvancedConfigPanel";
 import { useEscapeToClose } from "../../hooks/useEscapeToClose";
+import { HintTip } from "../v4/HintTip";
 
 interface TestParamsModalProps {
   open: boolean;
@@ -159,9 +160,16 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {engines.length > 0 && (
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
-                  {t.ext.engineSourceLabel}
-                </label>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <label className="text-xs font-medium text-[#A1ABA4]">{t.ext.engineSourceLabel}</label>
+                  {selectedEngine && (
+                    <HintTip
+                      align="left"
+                      side="bottom"
+                      text={(t.engines.hints as Record<string, string>)[selectedEngine.code] || selectedEngine.description}
+                    />
+                  )}
+                </div>
                 <select
                   className="lab-input"
                   value={selectedEngineCode}
@@ -179,12 +187,6 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
                     );
                   })}
                 </select>
-                {selectedEngine && (
-                  <p className="mt-1.5 text-xs text-[#A1ABA4]">
-                    {(t.engines.hints as Record<string, string>)[selectedEngine.code] ||
-                      selectedEngine.description}
-                  </p>
-                )}
                 {selectedOffline && (
                   <p className="mt-1 text-xs text-[#F16B6B]">{t.engines.offlineSelected}</p>
                 )}
