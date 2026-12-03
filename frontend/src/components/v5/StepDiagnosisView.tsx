@@ -306,7 +306,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                   ? "bg-[#EF4444]/15 text-[#EF4444]"
                   : w.severity === "high"
                     ? "bg-[#F59E0B]/15 text-[#F59E0B]"
-                    : "bg-[#22C55E]/15 text-[#22C55E]";
+                    : "bg-[#17221E] text-[#B8C4BF]";
 
               return (
                 <div
@@ -341,7 +341,23 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                     {(() => {
                       const missed = scenRow?.missed_risks ?? w.missedCount;
                       const total = scenRow?.actual_risk_events ?? 0;
-                      return w.id.startsWith("fp-") || total <= 0 ? null : (
+                      if (w.id.startsWith("fp-")) {
+                        const fp = scenRow?.false_positives;
+                        return (
+                          <div>
+                            <div className="font-display text-[28px] font-bold leading-tight tabular-nums text-[#F5B041]">
+                              {fp ?? t.s3.unavailable}
+                              {scenRow && (
+                                <span className="text-[17px] text-[#5E6E68]">
+                                  {" "}· {(scenRow.false_positive_rate * 100).toFixed(2)}%
+                                </span>
+                              )}
+                            </div>
+                            <div className="v-lbl">{t.focus.falseBlocksLine}</div>
+                          </div>
+                        );
+                      }
+                      return total <= 0 ? null : (
                         <div>
                           <div className="font-display text-[28px] font-bold leading-tight tabular-nums text-[#F07178]">
                             {missed}
