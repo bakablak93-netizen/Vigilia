@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { X } from "lucide-react";
+import { GlyphText } from "./Glyph";
 
 interface DetailOverlayModalProps {
   open: boolean;
@@ -60,7 +61,7 @@ export const DetailOverlayModal: React.FC<DetailOverlayModalProps> = ({
               {badge}
             </div>
             {subtitle && (
-              <p className="text-sm text-[#7E8E88] leading-relaxed">{subtitle}</p>
+              <p className="text-sm text-[#7E8E88] leading-relaxed"><GlyphText text={subtitle} /></p>
             )}
           </div>
 

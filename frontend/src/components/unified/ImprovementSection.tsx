@@ -17,6 +17,7 @@ import type { EvolutionRun } from "../../types/api";
 import { ConfusionMatrixCard } from "../ConfusionMatrixCard";
 import { DeltaBadge } from "../MetricCard";
 import { candidateName } from "../../utils/engineNames";
+import { ArrowGlyph, GlyphText } from "../v4/Glyph";
 
 interface ImprovementSectionProps {
   experimentId: number;
@@ -210,7 +211,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   </span>
                 </div>
                 <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
-                  TP: {evalCmp.baseline.true_positives} → {evalCmp.candidate.true_positives}
+                  TP: {evalCmp.baseline.true_positives} <ArrowGlyph /> {evalCmp.candidate.true_positives}
                 </div>
               </div>
               <DeltaBadge
@@ -233,7 +234,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   </span>
                 </div>
                 <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
-                  FP: {evalCmp.baseline.false_positives} → {evalCmp.candidate.false_positives}
+                  FP: {evalCmp.baseline.false_positives} <ArrowGlyph /> {evalCmp.candidate.false_positives}
                 </div>
               </div>
               <DeltaBadge
@@ -259,14 +260,14 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                 className="rounded-2xl border border-[#D95B5B]/40 bg-[#D95B5B]/10 p-3 text-xs text-[#D95B5B]"
                 title={activeEvolution.tradeoff_assessment}
               >
-                <strong>{t.improve.guardrailRejectedNote}</strong> {summarySentence}
+                <strong>{t.improve.guardrailRejectedNote}</strong> <GlyphText text={summarySentence} />
               </div>
             ) : (
               <div
                 className="text-xs text-[#17262E] dark:text-[#CBD5DC]"
                 title={activeEvolution.tradeoff_assessment}
               >
-                <strong>{t.improve.verdictLabel}:</strong> {summarySentence}
+                <strong>{t.improve.verdictLabel}:</strong> <GlyphText text={summarySentence} />
               </div>
             );
           })()}
@@ -280,7 +281,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   <div>
                     <div className="text-xs text-[#7E8E88]">{t.improve.precisionMetric}</div>
                     <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
-                      {(evalCmp.baseline.precision * 100).toFixed(1)}% →{" "}
+                      {(evalCmp.baseline.precision * 100).toFixed(1)}% <ArrowGlyph />{" "}
                       {(evalCmp.candidate.precision * 100).toFixed(1)}%
                     </div>
                   </div>
@@ -291,7 +292,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   <div>
                     <div className="text-xs text-[#7E8E88]">{t.improve.f1Metric}</div>
                     <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
-                      {(evalCmp.baseline.f1_score * 100).toFixed(1)}% →{" "}
+                      {(evalCmp.baseline.f1_score * 100).toFixed(1)}% <ArrowGlyph />{" "}
                       {(evalCmp.candidate.f1_score * 100).toFixed(1)}%
                     </div>
                   </div>
@@ -422,14 +423,14 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                             <span className="font-mono text-[#7E8E88]">.{ch.param}</span>
                           </span>
                           <span className="font-mono text-[#B8C4BF]">
-                            {String(ch.old_value)} →{" "}
+                            {String(ch.old_value)} <ArrowGlyph />{" "}
                             <strong className="text-[#43D17A]">{String(ch.new_value)}</strong>
                           </span>
                         </div>
                         {ch.before_metrics && ch.after_metrics && (
                           <div className="text-[13px] font-mono text-[#7E8E88]">
                             Recall:{" "}
-                            {((ch.before_metrics.recall ?? 0) * 100).toFixed(1)}% →{" "}
+                            {((ch.before_metrics.recall ?? 0) * 100).toFixed(1)}% <ArrowGlyph />{" "}
                             {((ch.after_metrics.recall ?? 0) * 100).toFixed(1)}%
                           </div>
                         )}

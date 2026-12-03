@@ -24,6 +24,7 @@ import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../.
 import { useEngines } from "../../hooks/useEngines";
 import { HintTip } from "../v4/HintTip";
 import { engineLabel } from "../../utils/engineNames";
+import { ArrowGlyph, GlyphText } from "../v4/Glyph";
 
 interface StepDiagnosisViewProps {
   experiment: ExperimentSummary;
@@ -267,7 +268,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               onClick={() => onOpenAnalytics("errors")}
               className="text-sm font-semibold text-[#22C55E] hover:text-[#4ADE80]"
             >
-              {t.v34.showAllWeaknesses} ({weaknesses.length}) →
+              {t.v34.showAllWeaknesses} ({weaknesses.length}) <ArrowGlyph />
             </button>
           )}
         </div>
@@ -388,7 +389,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                           <strong className="text-[#E8EEEB]">
                             {t.v4h.weakWhatToCheck}:{" "}
                           </strong>
-                          {story.whatToCheck}
+                          <GlyphText text={story.whatToCheck} />
                         </p>
 
                         {!sampleTx && (

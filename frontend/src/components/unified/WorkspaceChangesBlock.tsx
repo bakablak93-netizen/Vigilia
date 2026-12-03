@@ -29,6 +29,7 @@ import {
   type DefenseMechanismKey,
   getParamSemanticExplanation,
 } from "../../utils/paramSemantics";
+import { ArrowGlyph, GlyphText } from "../v4/Glyph";
 
 interface WorkspaceChangesBlockProps {
   experiment: ExperimentSummary;
@@ -344,7 +345,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
             <span className={analyzing ? "text-[#43D17A] font-semibold" : "text-[#43D17A]"}>
               1. {t.v4h.improveStep1}
             </span>
-            <span className="text-[#B8C0BC]">→</span>
+            <span className="text-[#B8C0BC]"><ArrowGlyph /></span>
             <span
               className={
                 evolutionRun || externalEvolution
@@ -354,7 +355,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
             >
               2. {t.v4h.improveStep2}
             </span>
-            <span className="text-[#B8C0BC]">→</span>
+            <span className="text-[#B8C0BC]"><ArrowGlyph /></span>
             <span
               className={
                 validating
@@ -366,7 +367,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
             >
               3. {t.v4h.improveStep3}
             </span>
-            <span className="text-[#B8C0BC]">→</span>
+            <span className="text-[#B8C0BC]"><ArrowGlyph /></span>
             <span
               className={
                 isCompletedValidation
@@ -553,7 +554,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                   <p className="text-[#B8C4BF] leading-relaxed">{rec.explanation}</p>
                   {rec.expected_impact && (
                     <p className="text-[#43D17A] text-sm pt-0.5">
-                      → {rec.expected_impact}
+                      <ArrowGlyph /> {rec.expected_impact}
                     </p>
                   )}
                 </div>
@@ -772,7 +773,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                 {/* Clean Header Row */}
                 <div className="hidden sm:grid sm:grid-cols-12 gap-4 px-5 py-3 text-[13px] font-medium text-[#B8C0BC] bg-[#171B19]">
                   <div className="col-span-4">{t.v34.colParam}</div>
-                  <div className="col-span-3">{t.v34.colBeforeAfter}</div>
+                  <div className="col-span-3"><GlyphText text={t.v34.colBeforeAfter} /></div>
                   <div className="col-span-4">{t.v34.colWhy}</div>
                   <div className="col-span-1 text-right" />
                 </div>
@@ -797,7 +798,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
                         <div className="sm:col-span-3 text-base font-semibold font-mono tabular-nums whitespace-nowrap flex items-center gap-2">
                           <span className="text-[#B8C4BF]">{row.oldVal}</span>
-                          <span className="text-[#43D17A]">→</span>
+                          <span className="text-[#43D17A]"><ArrowGlyph /></span>
                           <span className="text-[#43D17A] font-bold px-2 py-0.5 rounded-2xl bg-[#43D17A]/12">
                             {row.newVal}
                           </span>

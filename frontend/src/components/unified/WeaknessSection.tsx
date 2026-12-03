@@ -13,6 +13,7 @@ import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import type { SecurityIntelligenceReport, TransactionInspectorItem } from "../../types/api";
 import { TransactionInspectorPanel } from "../TransactionInspectorPanel";
+import { ArrowGlyph } from "../v4/Glyph";
 
 interface WeaknessSectionProps {
   experimentId: number;
@@ -419,7 +420,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                           key={param}
                           className="font-mono text-[13px] px-2 py-0.5 rounded bg-[#F6F8FA] dark:bg-[#0E171D]"
                         >
-                          {param}: {String(diff.old)} →{" "}
+                          {param}: {String(diff.old)} <ArrowGlyph />{" "}
                           <strong className="text-[#087F70]">{String(diff.new)}</strong>
                         </span>
                       ))}

@@ -25,6 +25,7 @@ import {
   buildStabilityChartExplain,
 } from "../../utils/humanExplain";
 import { ChartExplainer } from "../v4/ChartExplainer";
+import { ArrowGlyph } from "../v4/Glyph";
 
 const TOOLTIP_STYLE: React.CSSProperties = {
   backgroundColor: "#0D110F",
@@ -423,7 +424,7 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
           {t.v33.chartDefenseCmpTitle}
         </span>
         <span className="text-[13px] font-mono text-[#B8C4BF] tabular-nums">
-          FPR: {fprBefore.toFixed(2)}% →{" "}
+          FPR: {fprBefore.toFixed(2)}% <ArrowGlyph />{" "}
           <strong className={fprIncreased ? "text-[#F16B6B]" : "text-[#43D17A]"}>
             {fprAfter.toFixed(2)}%
           </strong>

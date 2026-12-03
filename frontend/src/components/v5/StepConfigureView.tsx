@@ -32,6 +32,7 @@ import { recText } from "../../utils/recText";
 import { candidateName } from "../../utils/engineNames";
 import { candidateMark } from "../../utils/candidateMark";
 import { HintTip } from "../v4/HintTip";
+import { ArrowGlyph, GlyphText } from "../v4/Glyph";
 
 interface StepConfigureViewProps {
   experiment: ExperimentSummary;
@@ -370,7 +371,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       <HintTip text={txt.explanation} align="left" className="mt-0.5 shrink-0" />
                     </div>
                     {txt.expected_impact && (
-                      <p className="text-xs text-[#B8C4BF]">→ {txt.expected_impact}</p>
+                      <p className="text-xs text-[#B8C4BF]"><ArrowGlyph /> {txt.expected_impact}</p>
                     )}
                   </div>
                 );
@@ -482,7 +483,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                   <HintTip text={card.description} align="left" className="mt-1 shrink-0" />
                 </div>
                 <span className="font-display text-[19px] font-bold text-[#4ADE80] bg-[#22C55E]/[0.12] px-3.5 py-1.5 rounded-2xl whitespace-nowrap shrink-0 tabular-nums">
-                  {card.summaryDelta}
+                  <GlyphText text={card.summaryDelta} />
                 </span>
               </div>
               {card.paramCount > 1 && (
@@ -599,7 +600,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 <thead>
                   <tr className="text-[#7E8E88] text-sm bg-[#0A100E]/60">
                     <th className="py-3 px-6 font-medium">{t.v34.colParam}</th>
-                    <th className="py-3 px-4 font-medium">{t.v34.colBeforeAfter}</th>
+                    <th className="py-3 px-4 font-medium"><GlyphText text={t.v34.colBeforeAfter} /></th>
                     <th className="py-3 px-6 font-medium">{t.v34.colWhy}</th>
                   </tr>
                 </thead>
@@ -612,7 +613,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       </td>
                       <td className="py-3.5 px-4 font-mono text-base font-bold tabular-nums whitespace-nowrap">
                         <span className="text-[#7E8E88]">{row.oldVal}</span>
-                        <span className="mx-2 text-[#22C55E]">→</span>
+                        <span className="mx-2 text-[#22C55E]"><ArrowGlyph /></span>
                         <span className="text-[#22C55E]">{row.newVal}</span>
                       </td>
                       <td className="py-3.5 px-6 text-[#7E8E88]">{row.hypothesis}</td>

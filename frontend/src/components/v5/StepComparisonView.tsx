@@ -37,6 +37,7 @@ import type {
 import type { AnalyticsTab } from "../unified/AnalyticsDrawer";
 import { DetailOverlayModal } from "../v4/DetailOverlayModal";
 import { HintTip } from "../v4/HintTip";
+import { ArrowGlyph, CheckGlyph } from "../v4/Glyph";
 
 interface StepComparisonViewProps {
   experiment: ExperimentSummary;
@@ -619,7 +620,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             role="status"
             className={`font-label inline-flex items-center gap-2 rounded-full px-[18px] py-2.5 text-[16px] short:text-[14px] font-bold uppercase tracking-[0.1em] whitespace-nowrap ${verdictTone.pill}`}
           >
-            <span aria-hidden="true">{verdictTone.mark}</span>
+            <span aria-hidden="true">{verdictTone.mark === "✓" ? <CheckGlyph /> : verdictTone.mark}</span>
             {(t.s3.verdictShort as Record<string, string>)[verdictKey] || verdictLabel(verdictKey)}
           </span>
         </HintTip>
@@ -628,7 +629,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <div className="v-lbl whitespace-nowrap">{t.s3.autoBlock}</div>
           <div className="font-display font-bold leading-[1.1] whitespace-nowrap tabular-nums text-[52px] short:text-[44px]">
             <span className="text-[34px] short:text-[28px] text-[#5E6E68]">{pctFmt(baseRecallPct)}</span>
-            <span className="text-[34px] short:text-[28px] text-[#5E6E68] mx-3">→</span>
+            <span className="text-[34px] short:text-[28px] text-[#5E6E68] mx-3"><ArrowGlyph /></span>
             <span className={candAutoTone}>{pctFmt(candRecallPct)}</span>
           </div>
         </div>
@@ -943,7 +944,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                         aria-hidden="true"
                         className={c.ok === null ? "text-[#5E6E68]" : c.ok ? (goodVerdict ? "text-[#4ADE80]" : "text-[#B8C4BF]") : "text-[#F07178]"}
                       >
-                        {c.ok === null ? "–" : c.ok ? "✓" : "✕"}
+                        {c.ok === null ? "–" : c.ok ? <CheckGlyph /> : "✕"}
                       </span>{" "}
                       {c.label}
                     </span>
@@ -982,7 +983,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     />
                   </div>
                   <span className="font-display w-[88px] short:w-[80px] shrink-0 text-right text-[14px] short:text-[13px] text-[#E8EEEB] tabular-nums whitespace-nowrap">
-                    {Math.round(b)}→{Math.round(c)}%
+                    {Math.round(b)}<ArrowGlyph />{Math.round(c)}%
                   </span>
                 </div>
               );
@@ -1004,16 +1005,16 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               {t.s3.fullSet} · {intFmt(fullScope.transaction_count)}
             </span>
             <span className="font-display text-[24px] short:text-[21px] font-bold whitespace-nowrap tabular-nums">
-              {pctFmt(fullBase.recall * 100)} <span className="text-[#5E6E68]">→</span>{" "}
+              {pctFmt(fullBase.recall * 100)} <span className="text-[#5E6E68]"><ArrowGlyph /></span>{" "}
               <span className={goodVerdict ? "text-[#22C55E]" : fullCand.recall < fullBase.recall ? "text-[#F07178]" : "text-[#E8EEEB]"}>
                 {pctFmt(fullCand.recall * 100)}
               </span>
             </span>
             <span className="v-mix font-display text-[#B8C4BF] whitespace-nowrap tabular-nums">
-              {t.s3.noReviewShort} {moneyShort(fullBaseMoney.allowedAmount)} → {moneyShort(fullCandMoney.allowedAmount)}
+              {t.s3.noReviewShort} {moneyShort(fullBaseMoney.allowedAmount)} <ArrowGlyph /> {moneyShort(fullCandMoney.allowedAmount)}
             </span>
             <span className={`v-mix font-display whitespace-nowrap tabular-nums ${fullCand.false_positives > 0 ? "text-[#F5B041]" : "text-[#B8C4BF]"}`}>
-              {t.s3.falseLower} {intFmt(fullBase.false_positives)} → {intFmt(fullCand.false_positives)}
+              {t.s3.falseLower} {intFmt(fullBase.false_positives)} <ArrowGlyph /> {intFmt(fullCand.false_positives)}
             </span>
           </button>
         ) : scope.split_name === "all" ? (
@@ -1081,7 +1082,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 <div key={label}>
                   <span className="text-[#7E8E88]">{label}: </span>
                   <span className="font-display text-[14px] text-[#E8EEEB] whitespace-nowrap">
-                    {from} → {to}
+                    {from} <ArrowGlyph /> {to}
                   </span>
                 </div>
               ))}
@@ -1122,7 +1123,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <div className="v4-surface-inset p-4 space-y-1">
             <div className="text-xs text-[#7E8E88]">{t.v4h.bizPreventedAmount}</div>
             <div className="text-base font-bold text-[#22C55E] tabular-nums whitespace-nowrap">
-              {formatKzt(basePreventedAmt)} → {formatKzt(candPreventedAmt)}
+              {formatKzt(basePreventedAmt)} <ArrowGlyph /> {formatKzt(candPreventedAmt)}
             </div>
             <div className={`text-xs font-mono ${preventedDeltaClass}`}>
               {preventedDeltaPrefix}
@@ -1132,26 +1133,26 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <div className="v4-surface-inset p-4 space-y-1">
             <div className="text-xs text-[#7E8E88]">{t.slice.review}</div>
             <div className="text-base font-bold text-[#F59E0B] tabular-nums whitespace-nowrap">
-              {formatKzt(baseMoney.reviewAmount)} → {formatKzt(candMoney.reviewAmount)}
+              {formatKzt(baseMoney.reviewAmount)} <ArrowGlyph /> {formatKzt(candMoney.reviewAmount)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
             <div className="text-xs text-[#7E8E88]">{t.slice.allowed}</div>
             <div className="text-base font-bold text-rose-400 tabular-nums whitespace-nowrap">
-              {formatKzt(baseMoney.allowedAmount)} → {formatKzt(candMoney.allowedAmount)}
+              {formatKzt(baseMoney.allowedAmount)} <ArrowGlyph /> {formatKzt(candMoney.allowedAmount)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
             <div className="text-xs text-[#7E8E88]">{t.v4h.bizFalseDeclineAmount}</div>
             <div className="text-base font-bold text-[#E8EEEB] tabular-nums whitespace-nowrap">
-              {formatKzt(base.false_decline_amount ?? 0)} →{" "}
+              {formatKzt(base.false_decline_amount ?? 0)} <ArrowGlyph />{" "}
               {formatKzt(cand.false_decline_amount ?? 0)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
             <div className="text-xs text-[#7E8E88]">{t.v4h.bizReviewQueue}</div>
             <div className="text-base font-bold text-[#E8EEEB] tabular-nums whitespace-nowrap">
-              {base.review_queue_count ?? 0} → {cand.review_queue_count ?? 0} (
+              {base.review_queue_count ?? 0} <ArrowGlyph /> {cand.review_queue_count ?? 0} (
               {((cand.review_queue_rate ?? 0) * 100).toFixed(1)}%)
             </div>
           </div>
@@ -1384,7 +1385,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 <th className="py-3 px-3 font-medium">{t.v34.colRiskEvents}</th>
                 <th className="py-3 px-3 font-medium">{t.v34.colBefore}</th>
                 <th className="py-3 px-3 font-medium">{t.v34.colAfter}</th>
-                <th className="py-3 px-3 font-medium">FN ({t.v34.colBefore} → {t.v34.colAfter})</th>
+                <th className="py-3 px-3 font-medium">FN ({t.v34.colBefore} <ArrowGlyph /> {t.v34.colAfter})</th>
                 <th className="py-3 px-3 font-medium">FP</th>
               </tr>
             </thead>
@@ -1404,10 +1405,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     {sc.candidate_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${(sc.candidate_recall * 100).toFixed(1)}%` : "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#B8C4BF]">
-                    {sc.baseline_fn ?? "—"} → {sc.candidate_fn ?? "—"}
+                    {sc.baseline_fn ?? "—"} <ArrowGlyph /> {sc.candidate_fn ?? "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#7E8E88]">
-                    {sc.baseline_fp ?? "—"} → {sc.candidate_fp ?? "—"}
+                    {sc.baseline_fp ?? "—"} <ArrowGlyph /> {sc.candidate_fp ?? "—"}
                   </td>
                 </tr>
               ))}

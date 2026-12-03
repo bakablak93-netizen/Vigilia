@@ -20,6 +20,7 @@ import { DefenseComparisonChart } from "../charts/SecurityCharts";
 import { buildComparisonPlainStory } from "../../utils/humanExplain";
 import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import type { AnalyticsTab } from "./AnalyticsDrawer";
+import { ArrowGlyph, CheckGlyph, GlyphText } from "../v4/Glyph";
 
 interface WorkspaceComparisonBlockProps {
   evolutionRun: EvolutionRun | null;
@@ -247,7 +248,7 @@ export const WorkspaceComparisonBlock: React.FC<
             </span>
           </div>
           <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
-            {baselineVersion} → {candidateVersion}
+            {baselineVersion} <ArrowGlyph /> {candidateVersion}
           </h2>
           <p className="text-sm text-[#B8C4BF]">{t.v34.evalScopeNote}</p>
         </div>
@@ -304,7 +305,7 @@ export const WorkspaceComparisonBlock: React.FC<
                 formatter={(v) => `${formatPp(v)}%`}
               />
             </span>{" "}
-            →{" "}
+            <ArrowGlyph />{" "}
             <span className={getRecallColorClass(cand.recall * 100)}>
               <AnimatedNumber
                 value={cand.recall * 100}
@@ -336,7 +337,7 @@ export const WorkspaceComparisonBlock: React.FC<
               value={base.false_positive_rate * 100}
               formatter={(v) => `${formatPp(v, 2)}%`}
             />{" "}
-            →{" "}
+            <ArrowGlyph />{" "}
             <span
               className={
                 fprWorse
@@ -361,7 +362,7 @@ export const WorkspaceComparisonBlock: React.FC<
                   : "text-[#B8C0BC]"
             }`}
           >
-            FP: {base.false_positives} → {cand.false_positives} (
+            FP: {base.false_positives} <ArrowGlyph /> {cand.false_positives} (
             {fpDelta >= 0 ? `+${fpDelta}` : fpDelta})
           </div>
         </div>
@@ -373,7 +374,7 @@ export const WorkspaceComparisonBlock: React.FC<
               value={base.precision * 100}
               formatter={(v) => `${formatPp(v)}%`}
             />{" "}
-            →{" "}
+            <ArrowGlyph />{" "}
             <span
               className={
                 precisionWorse
@@ -420,7 +421,7 @@ export const WorkspaceComparisonBlock: React.FC<
             {tpDelta >= 0 ? `+${tpDelta}` : tpDelta}
           </div>
           <div className="text-[13px] text-[#B8C0BC] font-mono tabular-nums">
-            FN: {base.false_negatives} → {cand.false_negatives} · +{newFpCount} FP (
+            FN: {base.false_negatives} <ArrowGlyph /> {cand.false_negatives} · +{newFpCount} FP (
             {diffData ? diffData.summary.fixed_misses_count : Math.max(0, fnDelta)})
           </div>
         </div>
@@ -436,7 +437,7 @@ export const WorkspaceComparisonBlock: React.FC<
             <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizPreventedAmount}</div>
               <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
-                <AnimatedNumber value={base.prevented_fraud_amount ?? 0} formatter={formatKzt} /> →{" "}
+                <AnimatedNumber value={base.prevented_fraud_amount ?? 0} formatter={formatKzt} /> <ArrowGlyph />{" "}
                 <span className={preventedDelta > 0 ? "text-[#43D17A]" : preventedDelta < 0 ? "text-rose-400" : ""}>
                   <AnimatedNumber value={cand.prevented_fraud_amount ?? 0} formatter={formatKzt} />
                 </span>
@@ -450,7 +451,7 @@ export const WorkspaceComparisonBlock: React.FC<
             <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizMissedAmount}</div>
               <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
-                <AnimatedNumber value={base.missed_fraud_amount ?? 0} formatter={formatKzt} /> →{" "}
+                <AnimatedNumber value={base.missed_fraud_amount ?? 0} formatter={formatKzt} /> <ArrowGlyph />{" "}
                 <span className={missedMoneyDelta < 0 ? "text-[#43D17A]" : missedMoneyDelta > 0 ? "text-rose-400" : ""}>
                   <AnimatedNumber value={cand.missed_fraud_amount ?? 0} formatter={formatKzt} />
                 </span>
@@ -464,7 +465,7 @@ export const WorkspaceComparisonBlock: React.FC<
             <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizFalseDeclineAmount}</div>
               <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
-                <AnimatedNumber value={base.false_decline_amount ?? 0} formatter={formatKzt} /> →{" "}
+                <AnimatedNumber value={base.false_decline_amount ?? 0} formatter={formatKzt} /> <ArrowGlyph />{" "}
                 <span className={falseDeclineDelta > 0 ? "text-rose-400" : falseDeclineDelta < 0 ? "text-[#43D17A]" : ""}>
                   <AnimatedNumber value={cand.false_decline_amount ?? 0} formatter={formatKzt} />
                 </span>
@@ -478,7 +479,7 @@ export const WorkspaceComparisonBlock: React.FC<
             <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizReviewQueue}</div>
               <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
-                <AnimatedNumber value={base.review_queue_count ?? 0} decimals={0} /> →{" "}
+                <AnimatedNumber value={base.review_queue_count ?? 0} decimals={0} /> <ArrowGlyph />{" "}
                 <AnimatedNumber value={cand.review_queue_count ?? 0} decimals={0} />
               </div>
               <div className="text-[13px] font-mono text-[#B8C0BC] tabular-nums">
@@ -503,7 +504,7 @@ export const WorkspaceComparisonBlock: React.FC<
             {improvements.length > 0 ? (
               <ul className="space-y-1 text-sm text-[#E8EEEB]">
                 {improvements.map((line) => (
-                  <li key={line}>• {line}</li>
+                  <li key={line}>• <GlyphText text={line} /></li>
                 ))}
               </ul>
             ) : (
@@ -522,7 +523,7 @@ export const WorkspaceComparisonBlock: React.FC<
             {regressions.length > 0 ? (
               <ul className="space-y-1 text-sm text-[#F16B6B]">
                 {regressions.map((line) => (
-                  <li key={line}>• {line}</li>
+                  <li key={line}>• <GlyphText text={line} /></li>
                 ))}
               </ul>
             ) : (
@@ -768,11 +769,11 @@ export const WorkspaceComparisonBlock: React.FC<
                       </span>
                     </div>
                     <div className="text-[13px] text-[#B8C4BF] flex flex-wrap items-center gap-2 font-mono">
-                      <span>0 → 1</span>
+                      <span>0 <ArrowGlyph /> 1</span>
                       {item.old_risk_score !== null &&
                         item.new_risk_score !== null && (
                           <span>
-                            · Score {item.old_risk_score.toFixed(1)} →{" "}
+                            · Score {item.old_risk_score.toFixed(1)} <ArrowGlyph />{" "}
                             <strong className="text-[#43D17A]">
                               {item.new_risk_score.toFixed(1)}
                             </strong>
@@ -849,12 +850,12 @@ export const WorkspaceComparisonBlock: React.FC<
                     </div>
                     <div className="text-[13px] text-[#B8C4BF] flex flex-wrap items-center gap-2 font-mono">
                       <span>
-                        {item.old_decision} → {item.new_decision}
+                        {item.old_decision} <ArrowGlyph /> {item.new_decision}
                       </span>
                       {item.old_risk_score !== null &&
                         item.new_risk_score !== null && (
                           <span>
-                            · Score {item.old_risk_score.toFixed(1)} →{" "}
+                            · Score {item.old_risk_score.toFixed(1)} <ArrowGlyph />{" "}
                             <strong className="text-[#F16B6B]">
                               {item.new_risk_score.toFixed(1)}
                             </strong>
@@ -964,7 +965,7 @@ export const WorkspaceComparisonBlock: React.FC<
                         sc.baseline_fn !== undefined &&
                         sc.candidate_fn !== null &&
                         sc.candidate_fn !== undefined
-                          ? `${sc.baseline_fn} → ${sc.candidate_fn}`
+                          ? <>{sc.baseline_fn} <ArrowGlyph /> {sc.candidate_fn}</>
                           : "—"}
                       </td>
                       <td className={`py-3 px-3 text-base font-semibold font-mono tabular-nums ${fpTone}`}>
@@ -972,7 +973,7 @@ export const WorkspaceComparisonBlock: React.FC<
                         sc.baseline_fp !== undefined &&
                         sc.candidate_fp !== null &&
                         sc.candidate_fp !== undefined
-                          ? `${sc.baseline_fp} → ${sc.candidate_fp}`
+                          ? <>{sc.baseline_fp} <ArrowGlyph /> {sc.candidate_fp}</>
                           : "—"}
                       </td>
                       <td className="py-3 px-4">
@@ -1003,7 +1004,7 @@ export const WorkspaceComparisonBlock: React.FC<
                       {formatPp(cand.recall * 100)}%
                     </td>
                     <td className="py-3 px-3 text-base font-mono tabular-nums text-[#43D17A]">
-                      {scenarioAudit.overall.baseline_fn} →{" "}
+                      {scenarioAudit.overall.baseline_fn} <ArrowGlyph />{" "}
                       {scenarioAudit.overall.candidate_fn}
                     </td>
                     <td
@@ -1014,11 +1015,11 @@ export const WorkspaceComparisonBlock: React.FC<
                           : "text-[#B8C4BF]"
                       }`}
                     >
-                      {scenarioAudit.overall.baseline_fp} →{" "}
+                      {scenarioAudit.overall.baseline_fp} <ArrowGlyph />{" "}
                       {scenarioAudit.overall.candidate_fp}
                     </td>
                     <td className="py-3 px-4 text-[13px] font-mono text-[#43D17A]">
-                      {scenarioAudit.totals_match_overall ? "✓ MATCH" : "CHECK"}
+                      {scenarioAudit.totals_match_overall ? <><CheckGlyph /> MATCH</> : "CHECK"}
                     </td>
                   </tr>
                 </tfoot>

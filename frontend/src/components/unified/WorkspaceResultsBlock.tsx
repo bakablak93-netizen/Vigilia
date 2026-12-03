@@ -23,6 +23,7 @@ import { buildWeaknessPlainStory } from "../../utils/humanExplain";
 import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import type { AnalyticsTab } from "./AnalyticsDrawer";
 import type { SelectedWeaknessDetail } from "./WeaknessDetailModal";
+import { GlyphText } from "../v4/Glyph";
 
 export interface RankedWeaknessItem extends SelectedWeaknessDetail {
   missedCount: number;
@@ -475,7 +476,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                   {t.v4h.weakWhatToCheck}
                                 </div>
                                 <p className="text-[#E8EEEB] leading-relaxed">
-                                  {story.whatToCheck}
+                                  <GlyphText text={story.whatToCheck} />
                                 </p>
                               </div>
                             </div>

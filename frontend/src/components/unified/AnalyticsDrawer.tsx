@@ -42,6 +42,7 @@ import { StabilitySection } from "./StabilitySection";
 import { TransactionInspectorView } from "./TransactionInspectorView";
 import { useEscapeToClose } from "../../hooks/useEscapeToClose";
 import { candidateName, engineLabel } from "../../utils/engineNames";
+import { ArrowGlyph } from "../v4/Glyph";
 
 export type AnalyticsTab =
   | "overview"
@@ -655,7 +656,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                 <div className="rounded-[22px] bg-[#121A17] p-5 space-y-4">
                   <div>
                     <h3 className="text-sm font-bold text-[#E8EEEB]">
-                      {activeExternalEvolution.baseline_label} →{" "}
+                      {activeExternalEvolution.baseline_label} <ArrowGlyph />{" "}
                       {activeExternalEvolution.candidate_label || "—"}
                     </h3>
                     <p className="text-xs text-[#B8C4BF] mt-1">
@@ -722,7 +723,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                                 {String(
                                   activeExternalEvolution.baseline_config_snapshot_json?.[k] ?? "—"
                                 )}{" "}
-                                → <strong className="text-[#43D17A]">{String(v)}</strong>
+                                <ArrowGlyph /> <strong className="text-[#43D17A]">{String(v)}</strong>
                               </span>
                             </div>
                           )
