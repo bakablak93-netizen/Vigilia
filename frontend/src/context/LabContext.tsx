@@ -77,6 +77,11 @@ export const LabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const t = translations[lang] as (typeof translations)["ru"];
 
+  // Browser tab title in the interface language.
+  useEffect(() => {
+    document.title = `VIGILIA — ${t.v4.heroTagline}`;
+  }, [t]);
+
   const scenarioLabel = (key: string): string => {
     const map = t.scenarios as Record<string, string>;
     return map[key] || key;

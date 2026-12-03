@@ -204,8 +204,9 @@ export const api = {
 
   getReport: (experimentId: number) =>
     request<Record<string, unknown>>(`/api/reports/${experimentId}`),
-  exportUrl: (experimentId: number, format: "json" | "csv" | "html") =>
-    `${API_BASE}/api/reports/${experimentId}/export?format=${format}`,
+  /** lang (ru/kk/en) sets the HTML report's title and heading to the interface language. */
+  exportUrl: (experimentId: number, format: "json" | "csv" | "html", lang?: "ru" | "kk" | "en") =>
+    `${API_BASE}/api/reports/${experimentId}/export?format=${format}${lang ? `&lang=${lang}` : ""}`,
 
   launchDemo: () =>
     request<DemoLaunchResponse>("/api/demo/launch", {

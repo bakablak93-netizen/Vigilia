@@ -178,7 +178,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           <span>{t.history.exportCsv}</span>
                         </a>
                         <a
-                          href={api.exportUrl(exp.id, "html")}
+                          href={api.exportUrl(exp.id, "html", lang)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#121A17] hover:bg-[#0D1412] text-[13px] font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"

@@ -1030,7 +1030,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             {t.s3.toStart}
           </button>
           <a
-            href={api.exportUrl(evalCandExpId, "html")}
+            href={api.exportUrl(evalCandExpId, "html", lang)}
             target="_blank"
             rel="noreferrer"
             className="btn-primary px-[26px] py-3.5 short:py-2.5 text-[15px] tracking-[0.04em]"

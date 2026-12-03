@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 
 from sqlalchemy.orm import Session
 
-from ..config import APP_TITLE
+from ..config import APP_TITLE, APP_VERSION
 from .rec_texts import SCENARIO_NAMES, localized, rule_name
 from ..models import (
     BenchmarkRun,
@@ -438,7 +438,16 @@ def build_experiment_csv(db: Session, experiment: Experiment) -> str:
     return buf.getvalue()
 
 
-def build_printable_html_report(db: Session, experiment: Experiment) -> str:
+# Title and heading of the printable report in the interface language (?lang=ru|kk|en).
+REPORT_HEADINGS: Dict[str, Dict[str, str]] = {
+    "ru": {"report": "Отчёт", "tagline": "Анализ и проверка банковских антифрод-систем"},
+    "kk": {"report": "Есеп", "tagline": "Банктік антифрод-жүйелерді талдау және тексеру"},
+    "en": {"report": "Report", "tagline": "Analysis and verification of banking antifraud systems"},
+}
+
+
+def build_printable_html_report(db: Session, experiment: Experiment, lang: str = "ru") -> str:
+    heading = REPORT_HEADINGS.get(lang, REPORT_HEADINGS["ru"])
     rep = build_experiment_report(db, experiment)
     m = rep["metrics"]
     biz = rep.get("business_metrics") or {}
@@ -595,7 +604,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <title>Отчёт VIGILIA #{experiment.id} — {html.escape(experiment.name)}</title>
+  <title>{heading["report"]} VIGILIA #{experiment.id} — {html.escape(experiment.name)}</title>
   <!-- Same local fonts as the app (served by the backend at /vendor), no internet needed. -->
   <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
   <style>
@@ -628,7 +637,7 @@ def build_printable_html_report(db: Session, experiment: Experiment) -> str:
 <body>
   <div class="header">
     <div>
-      <h1>{html.escape(APP_TITLE)}</h1>
+      <h1>VIGILIA {html.escape(APP_VERSION)} — {html.escape(heading["tagline"])}</h1>
       <div class="meta">Отчёт по проверке #{experiment.id}: {html.escape(experiment.name)}</div>
       <div class="meta"><strong>Срез: {html.escape(slice_label)}</strong> — все цифры отчёта посчитаны на нём.</div>
     </div>

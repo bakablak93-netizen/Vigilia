@@ -28,6 +28,7 @@ def get_report(experiment_id: int, db: Session = Depends(get_db)):
 def export_report(
     experiment_id: int,
     format: str = Query(default="json", pattern="^(json|csv|html)$"),
+    lang: str = Query(default="ru", pattern="^(ru|kk|en)$"),
     db: Session = Depends(get_db),
 ):
     exp = db.query(Experiment).filter(Experiment.id == experiment_id).first()
@@ -45,7 +46,7 @@ def export_report(
         )
 
     if format == "html":
-        html_doc = build_printable_html_report(db, exp)
+        html_doc = build_printable_html_report(db, exp, lang=lang)
         return Response(
             content=html_doc,
             media_type="text/html; charset=utf-8",

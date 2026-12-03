@@ -351,7 +351,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 {retesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
                 <span>{t.bb.vendorBtn}</span>
               </button>
-              <a href={api.exportUrl(experiment.id, "html")} target="_blank" rel="noreferrer" className="btn-subtle">
+              <a href={api.exportUrl(experiment.id, "html", lang)} target="_blank" rel="noreferrer" className="btn-subtle">
                 {t.v5.downloadHtmlReport}
               </a>
             </div>

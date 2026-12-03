@@ -91,7 +91,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
   activeBenchmark,
   onBenchmarkCompleted,
 }) => {
-  const { t, scenarioLabel, ruleLabel } = useLab();
+  const { t, lang, scenarioLabel, ruleLabel } = useLab();
   const [tab, setTab] = useState<AnalyticsTab>(initialTab);
   const [inspectorJumpCode, setInspectorJumpCode] = useState<string | null>(null);
 
@@ -429,7 +429,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                   <span>{t.history.exportCsv}</span>
                 </a>
                 <a
-                  href={api.exportUrl(experiment.id, "html")}
+                  href={api.exportUrl(experiment.id, "html", lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="lab-btn-secondary"
