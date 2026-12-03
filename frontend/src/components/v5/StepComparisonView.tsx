@@ -258,10 +258,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const baseMoney = routingMoney(base);
   const candMoney = routingMoney(cand);
   const isBlackBoxCmp = experiment.diagnostic_mode === "black_box" && !evolutionRun && Boolean(externalEvolution);
-  // A retest compares directly against the step-1 run; a threshold check builds its own held-out baseline.
+  // Both a retest and a threshold check now compare on the control slice; the backend says which one it is.
+  // Runs recorded before comparison_kind existed: a retest compared directly against the step-1 run.
+  const cmpKind = externalEvolution?.comparison_json?.comparison_kind;
   const isVendorRetest =
     isBlackBoxCmp &&
-    externalEvolution?.comparison_json?.final_baseline_experiment_id === externalEvolution?.baseline_experiment_id;
+    (cmpKind
+      ? cmpKind === "vendor_retest"
+      : externalEvolution?.comparison_json?.final_baseline_experiment_id === externalEvolution?.baseline_experiment_id);
   const beforeTitle = isBlackBoxCmp ? t.slice.bbBeforeTitle : t.v5.beforeTradTitle;
   const afterTitle = isBlackBoxCmp
     ? isVendorRetest

@@ -904,6 +904,8 @@ export interface ExternalEvolutionRun {
     selected_candidate_key?: string;
     selected_candidate_name?: string;
     recommended_candidate_key?: string | null;
+    /** Black-box only: "vendor_retest" (updated vendor version) or "threshold_policy" (cutoff check). */
+    comparison_kind?: "vendor_retest" | "threshold_policy";
     final_baseline_experiment_id?: number;
     final_candidate_experiment_id?: number;
     validation_split?: EvolutionComparisonSlice;

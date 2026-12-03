@@ -147,7 +147,8 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
         json={"seed": 42, "transaction_count": 1000, "customer_count": 100, "risk_ratio": 0.05},
     ).json()
 
-    # Retest of the vendor's updated version: same slice as step 1.
+    # Retest of the vendor's updated version: "before" and "after" on the same control slice,
+    # each sent to the vendor as its own batch; the step-1 scope (whole set) is attached for reference.
     exp, evo = _blackbox_step1(client, ds["id"])
     rt = client.post(
         "/api/external/evolution/retest",
@@ -155,11 +156,26 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     )
     assert rt.status_code == 200, rt.text
     rc = rt.json()["comparison_json"]
-    assert rc["comparison_scope"]["split_name"] == exp["split_name"] == "all"
-    assert rc["comparison_scope"]["transaction_count"] == 1000
-    assert rc["evaluation_split"]["baseline"]["missed_fraud_amount"] == exp["metrics_json"]["missed_fraud_amount"]
-    assert rc["full_dataset"] is None
+    assert exp["split_name"] == "all"
+    assert rc["comparison_scope"] == {"split_name": "evaluation", "transaction_count": 396, "actual_risk_events": 18}
+    base_slice = client.get(f"/api/experiments/{rc['final_baseline_experiment_id']}?page=1&page_size=1").json()["experiment"]
+    cand_slice = client.get(f"/api/experiments/{rc['final_candidate_experiment_id']}?page=1&page_size=1").json()["experiment"]
+    for e in (base_slice, cand_slice):
+        assert e["split_name"] == "evaluation"
+        assert e["metrics_json"]["total_transactions"] == 396
+        assert e["metrics_json"]["actual_risk_events"] == 18
+    assert rc["evaluation_split"]["baseline"]["total_transactions"] == 396
+    assert rc["evaluation_split"]["candidate"]["total_transactions"] == 396
+    assert rc["evaluation_split"]["baseline"]["missed_fraud_amount"] == base_slice["metrics_json"]["missed_fraud_amount"]
+    assert rc["full_dataset_scope"]["split_name"] == "all"
+    assert rc["full_dataset"]["baseline"]["missed_fraud_amount"] == exp["metrics_json"]["missed_fraud_amount"]
+    assert rc["adversarial_shift"]["status"] == "evaluated"
     _assert_routing_split(rc["evaluation_split"]["candidate"])
+    _assert_routing_split(rc["full_dataset"]["candidate"])
+    assert rt.json()["comparison_json"]["comparison_kind"] == "vendor_retest"
+    # History lists the retest once, on the step-1 scope; the slice runs are internal.
+    retests = [e for e in client.get("/api/experiments").json() if "Retest" in e["name"]]
+    assert [(e["name"].split("]")[0] + "]", e["split_name"]) for e in retests] == [("[Retest]", "all")]
 
     # External threshold (T1): tuned on validation, so headline is held-out; the step-1 slice is attached.
     exp2, evo2 = _blackbox_step1(client, ds["id"])
@@ -221,3 +237,54 @@ def test_reset_returns_lab_to_clean_state(client: TestClient, live_external_b):
     evo2 = client.post("/api/evolution/analyze", json={"experiment_id": exp2.json()["id"]}).json()
     val2 = client.post("/api/evolution/validate", json={"evolution_run_id": evo2["id"], "candidate_key": "D"}).json()
     assert val2["comparison_json"]["candidate_version"] == "Defense v1.1"
+
+
+def test_uploaded_retest_compares_on_the_control_slice(client: TestClient):
+    """Step 1 and retest from CSV over the whole set: both sides are cut to the same control slice."""
+    ds = client.post(
+        "/api/datasets/generate",
+        json={"seed": 42, "transaction_count": 1000, "customer_count": 100, "risk_ratio": 0.05},
+    ).json()
+    txs = []
+    for page in range(1, 10):
+        items = client.get(f"/api/datasets/{ds['id']}?page={page}&page_size=200").json()["transactions"]
+        txs += items
+        if len(items) < 200:
+            break
+
+    def csv(cut: float) -> str:
+        lines = ["transaction_id,predicted_label,risk_score"]
+        for t in txs:
+            pred = 1 if t["amount_kzt"] >= cut else 0
+            lines.append(f"{t['transaction_code']},{pred},{80 if pred else 20}")
+        return "\n".join(lines)
+
+    def imported(content: str, split: str) -> dict:
+        r = client.post(
+            "/api/external/import",
+            json={"dataset_id": ds["id"], "version_label": "v", "file_format": "csv", "content": content, "split_name": split},
+        )
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    base_all = imported(csv(900_000), "all")
+    evo = client.post("/api/external/evolution", json={"experiment_id": base_all["id"]}).json()
+    rt = client.post(
+        "/api/external/evolution/retest",
+        json={"evolution_run_id": evo["id"], "file_format": "csv", "content": csv(600_000), "version_label": "v2"},
+    )
+    assert rt.status_code == 200, rt.text
+    rc = rt.json()["comparison_json"]
+    assert rc["comparison_scope"]["split_name"] == "evaluation"
+    assert rc["comparison_scope"]["transaction_count"] == 396
+
+    # Cut from stored step-1 decisions == the same CSV imported on the slice directly.
+    base_direct = imported(csv(900_000), "evaluation")["metrics_json"]
+    cand_direct = imported(csv(600_000), "evaluation")["metrics_json"]
+    keys = ["total_transactions", "true_positives", "false_positives", "review_fraud_count", "allowed_fraud_count",
+            "prevented_fraud_amount", "review_fraud_amount", "allowed_fraud_amount", "false_decline_amount"]
+    for k in keys:
+        assert rc["evaluation_split"]["baseline"][k] == base_direct[k], k
+        assert rc["evaluation_split"]["candidate"][k] == cand_direct[k], k
+    assert rc["full_dataset_scope"]["split_name"] == "all"
+    assert rc["full_dataset"]["baseline"]["total_transactions"] == 1000

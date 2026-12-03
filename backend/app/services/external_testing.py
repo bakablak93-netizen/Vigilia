@@ -1554,6 +1554,7 @@ def validate_external_evolution(
             "validation_unfixed_weaknesses": chosen.get("validation_unfixed_weaknesses", []),
             "evaluation_remaining_weaknesses": _collect_unfixed_weaknesses(eval_cand_exp.scenario_metrics_json),
             "black_box_policy": bb_policy,
+            "comparison_kind": "threshold_policy",
             "adversarial_shift": adversarial_shift,
             "guardrails": DEFAULT_GUARDRAILS,
             "guardrail_report": gr_report,
@@ -1725,6 +1726,75 @@ def run_external_evolution(
     return run
 
 
+def _slice_stored_experiment(
+    db: Session,
+    source_exp: Experiment,
+    engine: AntifraudEngine,
+    split_name: str,
+    name: str,
+) -> Experiment:
+    """
+    Re-score a slice from an experiment's stored per-operation decisions (no new call to the vendor).
+
+    Only exact for decisions that do not depend on the batch, i.e. uploaded CSV/JSON predictions.
+    """
+    dataset, tx_rows, gt_map = _load_dataset_slice(db, source_exp.dataset_id, split_name, source_exp.scenarios_json)
+    stored = {
+        r.transaction_id: r
+        for r in db.query(ExperimentResult).filter(ExperimentResult.experiment_id == source_exp.id).all()
+    }
+    preds: List[Dict[str, Any]] = []
+    for tx in tx_rows:
+        r = stored.get(tx.id)
+        if r is None:
+            continue
+        trace = r.decision_trace_json or {}
+        preds.append(
+            {
+                "transaction_id": r.transaction_id,
+                "transaction_code": r.transaction_code,
+                "customer_code": r.customer_code,
+                "recipient_code": r.recipient_code,
+                "amount_kzt": r.amount_kzt,
+                "timestamp": r.timestamp,
+                "split_name": r.split_name,
+                "risk_score": r.risk_score,
+                "score_provided": trace.get("risk_score") is not None,
+                "risk_level": r.risk_level,
+                "predicted_label": r.predicted_label,
+                "routing_action": trace.get("decision") or ("block" if r.predicted_label == 1 else "allow"),
+                "triggered_rules": r.triggered_rules_json or [],
+                "decision_trace": trace,
+                "explanation": r.explanation,
+            }
+        )
+    eval_out = evaluate_predictions(predictions=preds, ground_truth_by_tx_id=gt_map, processing_time_ms=0.0)
+    completeness = {
+        **(source_exp.completeness_json or {}),
+        "total_sent": len(tx_rows),
+        "evaluated_count": len(preds),
+        "missing_count": len(tx_rows) - len(preds),
+        "completeness_ratio": round(len(preds) / len(tx_rows), 4) if tx_rows else 0.0,
+    }
+    diag = analyze_external_errors(
+        eval_out=eval_out, diagnostic_mode="black_box", external_config={}, completeness=completeness
+    )
+    return _persist_external_experiment(
+        db=db,
+        dataset=dataset,
+        engine=engine,
+        name=name,
+        split_name=split_name,
+        scenarios=list(source_exp.scenarios_json or dataset.scenarios_json),
+        eval_out=eval_out,
+        processing_time_ms=0.0,
+        engine_version_label=source_exp.engine_version_label or "",
+        completeness=completeness,
+        external_config={},
+        diag=diag,
+    )
+
+
 def retest_external_blackbox(
     db: Session,
     evo_run: ExternalEvolutionRun,
@@ -1736,64 +1806,96 @@ def retest_external_blackbox(
     transport: Optional[httpx.BaseTransport] = None,
 ) -> ExternalEvolutionRun:
     """
-    Re-evaluate an updated Black-Box external engine (via CSV/JSON upload or updated local service profile)
-    on the exact same dataset & split as the baseline experiment.
+    Re-evaluate an updated Black-Box external engine (via CSV/JSON upload or updated local service profile).
+
+    "Before" and "after" are compared on the control slice (split "evaluation"), the same slice the
+    threshold check (T1) uses, and the verdict comes from the same evaluate_evolution_verdict. On a live
+    API the slice is sent to the vendor as its own batch, for both the current and the updated version,
+    exactly as the T1 check does. The step-1 scope (usually the whole set) is attached as full_dataset
+    for reference only.
     """
     base_exp = db.query(Experiment).filter(Experiment.id == evo_run.baseline_experiment_id).first()
     if not base_exp:
         raise ValueError("Baseline experiment not found")
 
-    if file_format and content is not None:
-        cand_exp = run_imported_experiment(
+    uploaded = bool(file_format and content is not None)
+    live_api = engine.adapter_type == "external_api" and bool(engine.base_url)
+    if not uploaded and not live_api:
+        raise ValueError("Provide CSV/JSON predictions or a reachable external API engine for retest")
+    upd_profile = profile or "updated"
+    slice_name = "evaluation"
+
+    def _run_candidate(split_name: str, name: str) -> Experiment:
+        if uploaded:
+            return run_imported_experiment(
+                db=db,
+                engine=engine,
+                dataset_id=base_exp.dataset_id,
+                name=name,
+                file_format=file_format,
+                content=content,
+                version_label=version_label,
+                split_name=split_name,
+                scenarios=base_exp.scenarios_json,
+            )
+        return run_external_api_experiment(
             db=db,
             engine=engine,
             dataset_id=base_exp.dataset_id,
-            name=f"[Retest] {engine.name} ({version_label})",
-            file_format=file_format,
-            content=content,
-            version_label=version_label,
-            split_name=base_exp.split_name,
+            name=name,
+            split_name=split_name,
             scenarios=base_exp.scenarios_json,
+            profile=upd_profile,
+            transport=transport,
         )
-    elif engine.adapter_type == "external_api" and engine.base_url:
-        cand_exp = run_external_api_experiment(
+
+    # "Before" on the control slice.
+    if base_exp.split_name == slice_name:
+        base_slice_exp = base_exp
+    elif live_api:
+        base_slice_exp = run_external_api_experiment(
             db=db,
             engine=engine,
             dataset_id=base_exp.dataset_id,
-            name=f"[Retest] {engine.name} ({profile or 'updated'})",
-            split_name=base_exp.split_name,
+            name=f"[Evo-Retest-Base] {engine.name}",
+            split_name=slice_name,
             scenarios=base_exp.scenarios_json,
-            profile=profile or "updated",
+            profile=engine.active_profile,
             transport=transport,
         )
     else:
-        raise ValueError("Provide CSV/JSON predictions or a reachable external API engine for retest")
+        # Step 1 was an upload: its decisions are fixed per operation, so the slice is cut from them exactly.
+        base_slice_exp = _slice_stored_experiment(
+            db, base_exp, engine, slice_name, name=f"[Evo-Retest-Base] {engine.name}"
+        )
+
+    # "After" on the same slice, then on the step-1 scope for reference. The run on the step-1 scope is the
+    # one History shows ("[Retest] ..."); slice runs are internal ("[Evo-..."), like the threshold check's.
+    label = version_label if uploaded else upd_profile
+    cand_full_exp = None
+    if base_exp.split_name != slice_name:
+        cand_exp = _run_candidate(slice_name, f"[Evo-Retest] {engine.name} ({label})")
+        cand_full_exp = _run_candidate(base_exp.split_name, f"[Retest] {engine.name} ({label})")
+    else:
+        cand_exp = _run_candidate(slice_name, f"[Retest] {engine.name} ({label})")
 
     adversarial_shift: Dict[str, Any] = {
         "status": "unavailable",
         "passed": None,
         "reason": "Static CSV/JSON retest cannot re-score perturbed transactions offline.",
     }
-    if not (file_format and content is not None) and engine.adapter_type == "external_api" and engine.base_url:
-        dataset, eval_txs, eval_gt = _load_dataset_slice(
-            db, base_exp.dataset_id, "evaluation", base_exp.scenarios_json
-        )
+    if not uploaded and live_api:
+        dataset, eval_txs, _ = _load_dataset_slice(db, base_exp.dataset_id, slice_name, base_exp.scenarios_json)
         if eval_txs:
             shift_seed = adversarial_shift_seed(dataset)
             shifted_ns, shifted_gt = _orm_rows_to_shifted_namespaces(eval_txs, seed=shift_seed)
             sh_conn = ExternalHttpConnector(engine.base_url, transport=transport)
-            cand_clean_eval_m = cand_exp.metrics_json
-            if base_exp.split_name != "evaluation":
-                clean_eval_api = sh_conn.analyze_transactions(tx_rows=eval_txs, profile=profile or "updated")
-                cand_clean_eval_m = evaluate_predictions(
-                    clean_eval_api["predictions"], eval_gt, clean_eval_api["processing_time_ms"]
-                )["metrics"]
             base_sh_api = sh_conn.analyze_transactions(tx_rows=shifted_ns, profile=engine.active_profile)
-            cand_sh_api = sh_conn.analyze_transactions(tx_rows=shifted_ns, profile=profile or "updated")
+            cand_sh_api = sh_conn.analyze_transactions(tx_rows=shifted_ns, profile=upd_profile)
             base_sh_m = evaluate_predictions(base_sh_api["predictions"], shifted_gt, base_sh_api["processing_time_ms"])["metrics"]
             cand_sh_m = evaluate_predictions(cand_sh_api["predictions"], shifted_gt, cand_sh_api["processing_time_ms"])["metrics"]
             adversarial_shift = summarize_adversarial_shift(
-                cand_clean_metrics=cand_clean_eval_m,
+                cand_clean_metrics=cand_exp.metrics_json,
                 cand_shifted_metrics=cand_sh_m,
                 base_shifted_metrics=base_sh_m,
                 guardrails=DEFAULT_GUARDRAILS,
@@ -1801,7 +1903,7 @@ def retest_external_blackbox(
                 seed=shift_seed,
             )
 
-    cmp_slice = _compare_metric_dicts(base_exp.metrics_json, cand_exp.metrics_json)
+    cmp_slice = _compare_metric_dicts(base_slice_exp.metrics_json, cand_exp.metrics_json)
     verdict, assessment, gr_report = evaluate_evolution_verdict(
         val_cmp=cmp_slice,
         eval_cmp=cmp_slice,
@@ -1810,26 +1912,30 @@ def retest_external_blackbox(
     )
     scen_bundle = compute_matched_scenario_comparison(
         db=db,
-        baseline_experiment_id=base_exp.id,
+        baseline_experiment_id=base_slice_exp.id,
         candidate_experiment_id=cand_exp.id,
     )
     scen_cmp = scen_bundle["items"]
     scen_audit = scen_bundle["audit"]
     eval_remaining_weaknesses = _collect_unfixed_weaknesses(cand_exp.scenario_metrics_json)
 
-    evo_run.candidate_experiment_id = cand_exp.id
+    evo_run.candidate_experiment_id = (cand_full_exp or cand_exp).id
     evo_run.candidate_label = cand_exp.engine_version_label or version_label
     evo_run.comparison_json = {
         **(evo_run.comparison_json or {}),
         "baseline_version": evo_run.baseline_label,
         "candidate_version": evo_run.candidate_label,
-        "final_baseline_experiment_id": base_exp.id,
+        # The UI tells a vendor retest from a threshold check by this, not by which experiment is "before".
+        "comparison_kind": "vendor_retest",
+        "final_baseline_experiment_id": base_slice_exp.id,
         "final_candidate_experiment_id": cand_exp.id,
+        "validation_split": cmp_slice,
         "evaluation_split": cmp_slice,
-        "comparison_scope": comparison_scope(base_exp),
-        # The retest already compares on the step-1 slice; drop any held-out/full pair from an earlier validate.
-        "full_dataset": None,
-        "full_dataset_scope": None,
+        "comparison_scope": comparison_scope(base_slice_exp),
+        "full_dataset": (
+            _compare_metric_dicts(base_exp.metrics_json, cand_full_exp.metrics_json) if cand_full_exp else None
+        ),
+        "full_dataset_scope": comparison_scope(base_exp) if cand_full_exp else None,
         "scenario_comparison": scen_cmp,
         "scenario_audit": scen_audit,
         "evaluation_remaining_weaknesses": eval_remaining_weaknesses,
