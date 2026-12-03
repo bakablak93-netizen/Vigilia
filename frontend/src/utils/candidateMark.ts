@@ -14,6 +14,11 @@ export type CandidateMark = "recommended" | "rejected" | null;
 
 export const REGRESSION_VERDICT = "rejected_regression";
 
+/** Any backend verdict that rejects a candidate (today only rejected_regression). */
+export function isRejectedVerdict(verdict: string | null | undefined): boolean {
+  return typeof verdict === "string" && verdict.startsWith("rejected");
+}
+
 export interface CandidateMarkRun {
   candidates: ReadonlyArray<{ key: string; validation_verdict?: string | null }>;
   recommendedKey?: string | null;
@@ -30,8 +35,22 @@ export function recommendedCandidateKey(run: CandidateMarkRun): string | null {
 export function candidateMark(key: string, run: CandidateMarkRun): CandidateMark {
   const cand = run.candidates.find((c) => c.key === key);
   const rejected =
-    cand?.validation_verdict === REGRESSION_VERDICT ||
-    (key === run.selectedKey && run.verdict === REGRESSION_VERDICT);
+    isRejectedVerdict(cand?.validation_verdict) ||
+    (key === run.selectedKey && isRejectedVerdict(run.verdict));
   if (rejected) return "rejected";
   return key === recommendedCandidateKey(run) ? "recommended" : null;
+}
+
+/**
+ * Colour of the step 2 "Apply and verify" button for the candidate the user has picked.
+ *
+ * "go" is the green call to action. "caution" (amber, no glow, with a warning under the button) is
+ * used when the picked candidate is rejected: applying it is still allowed, but the colour must not
+ * invite it.
+ */
+export type ApplyButtonTone = "go" | "caution";
+
+export function applyButtonTone(key: string | null | undefined, run: CandidateMarkRun): ApplyButtonTone {
+  if (!key) return "go";
+  return candidateMark(key, run) === "rejected" ? "caution" : "go";
 }

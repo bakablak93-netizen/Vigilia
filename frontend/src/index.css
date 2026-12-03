@@ -161,6 +161,19 @@
   opacity: 1;
 }
 
+/* Caution: the action is allowed but not recommended (e.g. applying a rejected candidate).
+   Amber outline on the neutral surface, no green and no glow, so the colour does not invite it. */
+.btn-primary.btn-caution:not(:disabled) {
+  background-color: #17221E;
+  color: #E3AD56;
+  box-shadow: inset 0 0 0 1px rgba(227, 173, 86, 0.55);
+}
+
+.btn-primary.btn-caution:hover:not(:disabled) {
+  background-color: #1E2C27;
+  box-shadow: inset 0 0 0 1px rgba(227, 173, 86, 0.8);
+}
+
 .btn-primary:active:not(:disabled),
 .lab-btn-accent:active:not(:disabled) {
   transform: scale(0.97);

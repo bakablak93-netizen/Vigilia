@@ -30,7 +30,7 @@ import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
 import { recText } from "../../utils/recText";
 import { candidateName } from "../../utils/engineNames";
-import { candidateMark } from "../../utils/candidateMark";
+import { applyButtonTone, candidateMark } from "../../utils/candidateMark";
 import { HintTip } from "../v4/HintTip";
 import { ArrowGlyph, GlyphText } from "../v4/Glyph";
 
@@ -265,6 +265,12 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
     const selBbCand = bbCands.find((c) => c.key === activeCandKey) || bbCands[0] || null;
     const blockCutoff = selBbCand?.override?.block_threshold ?? bbPolicy?.recommended_block_threshold;
     const reviewCutoff = selBbCand?.override?.review_threshold ?? bbPolicy?.recommended_review_threshold;
+    const bbApplyTone = applyButtonTone(selBbCand?.key, {
+      candidates: bbCands,
+      recommendedKey: externalEvolution.comparison_json?.recommended_candidate_key,
+      selectedKey: externalEvolution.comparison_json?.selected_candidate_key,
+      verdict: externalEvolution.verdict,
+    });
 
     return (
       <div className="space-y-6 v5-step-enter">
@@ -311,9 +317,10 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 <button
                   type="button"
                   onClick={onValidate}
-                  className="btn-primary inline-flex items-center gap-2.5"
+                  aria-describedby={bbApplyTone === "caution" ? "bb-apply-rejected-note" : undefined}
+                  className={`btn-primary inline-flex items-center gap-2.5${bbApplyTone === "caution" ? " btn-caution" : ""}`}
                 >
-                  <ShieldCheck className="h-5 w-5" />
+                  {bbApplyTone === "caution" ? <AlertTriangle className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
                   <span>{t.v4h.btnVerifyExternalThreshold}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -322,6 +329,11 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                   Block ≥ {String(blockCutoff ?? "—")} · Review ≥ {String(reviewCutoff ?? "—")}
                 </span>
               </div>
+              {bbApplyTone === "caution" && (
+                <p id="bb-apply-rejected-note" role="status" className="text-sm text-[#E3AD56]">
+                  {t.v34.applyRejectedWarning}
+                </p>
+              )}
             </div>
           )}
 
@@ -447,6 +459,15 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
     Boolean(evolutionRun) &&
     internalCandidates.length > 0 &&
     internalCandidates.every((c) => (c.changed_params_count ?? 0) === 0);
+  // A rejected candidate can still be applied, but the button must not be the green call to action.
+  const applyTone = applyButtonTone(activeCandKey, {
+    candidates,
+    recommendedKey: (evolutionRun ?? externalEvolution)?.comparison_json?.recommended_candidate_key,
+    selectedKey: evolutionRun
+      ? evolutionRun.selected_candidate_key
+      : externalEvolution?.comparison_json?.selected_candidate_key,
+    verdict: (evolutionRun ?? externalEvolution)?.verdict,
+  });
 
   return (
     <div className="space-y-6 v5-step-enter">
@@ -502,13 +523,26 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               type="button"
               onClick={onValidate}
               disabled={nothingToVerify}
-              aria-describedby={nothingToVerify ? "nothing-to-verify-note" : undefined}
-              className="btn-primary inline-flex items-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-describedby={
+                nothingToVerify
+                  ? "nothing-to-verify-note"
+                  : applyTone === "caution"
+                    ? "apply-rejected-note"
+                    : undefined
+              }
+              className={`btn-primary inline-flex items-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed${
+                applyTone === "caution" ? " btn-caution" : ""
+              }`}
             >
-              <ShieldCheck className="h-5 w-5" />
+              {applyTone === "caution" ? <AlertTriangle className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
               <span>{t.v5.btnApplyAndVerify}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
+            {!nothingToVerify && applyTone === "caution" && (
+              <p id="apply-rejected-note" role="status" className="text-sm text-[#E3AD56] max-w-md">
+                {t.v34.applyRejectedWarning}
+              </p>
+            )}
             {nothingToVerify && (
               <p id="nothing-to-verify-note" role="status" className="text-sm text-[#E3AD56] max-w-md">
                 {t.v5.nothingToVerifyNote}
