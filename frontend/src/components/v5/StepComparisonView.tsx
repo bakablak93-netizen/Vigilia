@@ -21,6 +21,7 @@ import {
 } from "recharts";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
+import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import type {
   EvolutionRun,
@@ -277,10 +278,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const preventedDeltaPrefix = preventedDeltaSign > 0 ? "+" : preventedDeltaSign < 0 ? "−" : "";
   const preventedDeltaSuffix =
     preventedDeltaSign > 0 ? t.v5.savedHeroSuffix : preventedDeltaSign < 0 ? t.v5.lostSuffix : t.v5.unchangedSuffix;
-  // "After" card is styled as a win only for a real, non-worse new version:
-  // neutral when nothing changed, red when the candidate regressed.
+  // "After" card colour: green only for "improved" with detection >= 50%; amber for "improved" below 50%
+  // or "mixed"; red for a regression; neutral when nothing changed. Rule and tests: utils/afterCardTone.
   const activeVerdict = evolutionRun?.verdict ?? externalEvolution?.verdict ?? null;
-  const regressed = activeVerdict === "rejected_regression" || cand.recall < base.recall - 1e-9;
+  const afterTone = afterCardTone(activeVerdict, cand.recall, base.recall);
   const baseRecallPct = base.recall * 100;
   const candRecallPct = cand.recall * 100;
   const candFprPct = cand.false_positive_rate * 100;
@@ -398,7 +399,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
   // ---------------------------------------------------------------- shared display rules
   // Green only for a confirmed improvement that auto-blocks at least half of the risky operations.
-  const goodVerdict = activeVerdict === "improved" && cand.recall >= 0.5;
+  // Same rule as the "After" card (utils/afterCardTone): improved and detection >= 50%.
+  const goodVerdict = afterTone === "green";
   const verdictKey = activeVerdict ?? "pending_validation";
   const verdictTone =
     goodVerdict
@@ -534,14 +536,16 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     const isAfter = side === "after";
     const mny = isAfter ? candMoney : baseMoney;
     const pct = isAfter ? candRecallPct : baseRecallPct;
-    // "Before" reads red only next to a confirmed improvement; otherwise both sides stay neutral
-    // or the "after" side turns red when it regressed.
+    // "After": utils/afterCardTone (green / amber / red / neutral). "Before" reads red only next to
+    // a confirmed improvement, otherwise neutral.
     const tone = isAfter
-      ? goodVerdict
+      ? afterTone === "green"
         ? { box: "bg-[#22C55E]/[0.08] shadow-[0_0_24px_rgba(34,197,94,0.10)]", title: "text-[#4ADE80]", num: "text-[#22C55E] [text-shadow:0_0_12px_rgba(34,197,94,0.5)]", bar: "bg-[#22C55E] shadow-[0_0_10px_rgba(34,197,94,0.6)]" }
-        : regressed
+        : afterTone === "red"
           ? { box: "bg-[#C2414B]/[0.07]", title: "text-[#F07178]", num: "text-[#F07178]", bar: "bg-[#E5484D]" }
-          : { box: "bg-[#121A17]", title: "text-[#B8C4BF]", num: "text-[#E8EEEB]", bar: "bg-[#8A9A94]" }
+          : afterTone === "amber"
+            ? { box: "bg-[#F59E0B]/[0.07]", title: "text-[#F5B041]", num: "text-[#F5B041]", bar: "bg-[#F59E0B]" }
+            : { box: "bg-[#121A17]", title: "text-[#B8C4BF]", num: "text-[#E8EEEB]", bar: "bg-[#8A9A94]" }
       : goodVerdict
         ? { box: "bg-[#C2414B]/[0.07]", title: "text-[#F07178]", num: "text-[#F07178]", bar: "bg-[#E5484D]" }
         : { box: "bg-[#121A17]", title: "text-[#B8C4BF]", num: "text-[#E8EEEB]", bar: "bg-[#8A9A94]" };
