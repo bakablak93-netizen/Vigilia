@@ -267,8 +267,8 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
 
     return (
       <div className="space-y-6 v5-step-enter">
-        <section className="v4-surface p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col items-start gap-3">
+        <section className="v4-surface p-6 sm:p-8 short:p-6 space-y-5 short:space-y-4">
+          <div className="flex flex-col items-start gap-3 short:gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[#F59E0B]/15 text-[#F59E0B]">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t.v4h.blackBoxScopeBadge}
@@ -280,17 +280,9 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           </div>
 
           {canTuneThreshold && selBbCand && (
-            <div className="v4-surface-inset p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-base font-bold text-[#E8EEEB]">
-                  {candidateName(t, "blackbox", selBbCand.key, selBbCand.name)}
-                </span>
-                <span className="font-mono text-sm font-semibold text-[#22C55E]">
-                  Block ≥ {String(blockCutoff ?? "—")} · Review ≥ {String(reviewCutoff ?? "—")}
-                </span>
-              </div>
-
-              {bbCands.length > 1 && (
+            <div className="v4-surface-inset p-5 short:p-4 space-y-4 short:space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                {bbCands.length > 1 ? (
                 <div className="flex flex-wrap gap-2">
                   {bbCands.map((cand) => (
                     <button
@@ -307,24 +299,34 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                     </button>
                   ))}
                 </div>
-              )}
+                ) : (
+                  <span className="text-base font-bold text-[#E8EEEB]">
+                    {candidateName(t, "blackbox", selBbCand.key, selBbCand.name)}
+                  </span>
+                )}
+              </div>
 
-              <button
-                type="button"
-                onClick={onValidate}
-                className="btn-primary inline-flex items-center gap-2.5"
-              >
-                <ShieldCheck className="h-5 w-5" />
-                <span>{t.v4h.btnVerifyExternalThreshold}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <HintTip text={t.slice.bbThresholdHint} className="ml-3 align-middle" />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <button
+                  type="button"
+                  onClick={onValidate}
+                  className="btn-primary inline-flex items-center gap-2.5"
+                >
+                  <ShieldCheck className="h-5 w-5" />
+                  <span>{t.v4h.btnVerifyExternalThreshold}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <HintTip text={t.slice.bbThresholdHint} />
+                <span className="ml-auto font-mono text-sm font-semibold text-[#22C55E] whitespace-nowrap">
+                  Block ≥ {String(blockCutoff ?? "—")} · Review ≥ {String(reviewCutoff ?? "—")}
+                </span>
+              </div>
             </div>
           )}
 
           {/* Actions first (both visible on 1366×768), vendor recommendations below. */}
           {experiment.adapter_type === "external_api" && (
-            <div className="v4-surface-inset p-4 flex flex-wrap items-center gap-3">
+            <div className="v4-surface-inset p-4 short:py-3 flex flex-wrap items-center gap-3 short:gap-2.5">
               <div className="basis-full text-sm font-semibold text-[#B8C4BF] inline-flex items-center gap-2">
                 {t.bb.vendorTitle}
                 <HintTip
@@ -358,11 +360,11 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
             <div className="text-sm font-semibold text-[#B8C4BF]">{t.bb.recsTitle}</div>
           )}
           {externalEvolution.recommendations_json.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 short:gap-3">
               {externalEvolution.recommendations_json.slice(0, 4).map((rec, idx) => {
                 const txt = recText(rec, lang);
                 return (
-                  <div key={`${rec.target_rule}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
+                  <div key={`${rec.target_rule}-${idx}`} className="v4-surface-inset p-4 short:px-4 short:py-3 space-y-1.5 short:space-y-1">
                     <div className="font-semibold text-[#E8EEEB] text-[15px] flex items-start gap-1.5">
                       <span>{txt.title}</span>
                       <HintTip text={txt.explanation} align="left" className="mt-0.5 shrink-0" />
