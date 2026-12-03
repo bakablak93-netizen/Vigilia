@@ -171,6 +171,19 @@ def verdict_caveats(verdict: Optional[str], candidate: Optional[Dict[str, Any]])
     }
 
 
+def shift_gain_class(verdict: Optional[str], detection: float, gain_pp: float) -> str:
+    """CSS class of "vs baseline under the shift" in the HTML report (rule 3 of CLAUDE.md).
+
+    Green only when the verdict is "improved", the new version detects at least half of the risky operations
+    and the gain is positive; a loss is red; everything else is neutral.
+    """
+    if gain_pp < -0.05:
+        return "val-danger"
+    if verdict == "improved" and detection >= GREEN_MIN_DETECTION and gain_pp > 0.05:
+        return "val-good"
+    return ""
+
+
 def _caveat_line_ru(c: Dict[str, Any]) -> str:
     parts = []
     if c["low_detection"]:
@@ -585,12 +598,15 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
             rec_delta = float(adv.get("recall_delta_vs_clean") or 0.0) * 100
             fpr_delta = float(adv.get("fpr_delta_vs_clean") or 0.0) * 100
             vs_base = float(adv.get("recall_gain_vs_baseline_shifted") or 0.0) * 100
+            vs_base_cls = shift_gain_class(
+                (rep.get("verdict") or {}).get("verdict"), float(clean_m.get("recall", 0) or 0), vs_base
+            )
             adv_cards_html = f"""
             <div class="grid">
               <div class="card"><div class="label">Автоблокировка без сдвига</div><div class="val">{float(clean_m.get('recall', 0)) * 100:.1f}%</div></div>
               <div class="card"><div class="label">Автоблокировка со сдвигом</div><div class="val">{float(shifted_m.get('recall', 0)) * 100:.1f}% <span class="sub">({rec_delta:+.1f}%)</span></div></div>
               <div class="card"><div class="label">Ложные блокировки со сдвигом</div><div class="val">{float(shifted_m.get('false_positive_rate', 0)) * 100:.2f}% <span class="sub">({fpr_delta:+.2f}%)</span></div></div>
-              <div class="card"><div class="label">К базе на сдвиге</div><div class="val val-good">{vs_base:+.1f} п.п.</div></div>
+              <div class="card"><div class="label">К базе на сдвиге</div><div class="val {vs_base_cls}">{vs_base:+.1f} п.п.</div></div>
             </div>
             """
         # The stored reason is English; state the same facts in Russian.

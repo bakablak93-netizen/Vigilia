@@ -238,6 +238,9 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
             assert "ложные блокировки " in html_rt and "больше заблокированного" in html_rt
         assert "Улучшение подтверждено" not in html_rt
     assert "Зависимость от состава пакета" in html_rt
+    # Shift block: +pp vs baseline is not green when detection is under 50% (rule 3).
+    assert "К базе на сдвиге</div><div class=\"val val-good\"" not in html_rt
+    assert "К базе на сдвиге</div><div class=\"val \"" in html_rt
     for side in ("baseline", "candidate"):
         bd = rc["batch_dependence"][side]
         assert (
