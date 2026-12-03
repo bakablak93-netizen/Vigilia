@@ -175,6 +175,18 @@ export interface ComparisonScope {
   actual_risk_events: number;
 }
 
+/** Black-box: control slice sent alone vs the same operations inside the step-1 batch. */
+export interface BatchDependenceSide {
+  compared: number;
+  decision_changed: number;
+  score_changed: number;
+}
+
+export interface BatchDependence {
+  baseline: BatchDependenceSide | null;
+  candidate: BatchDependenceSide | null;
+}
+
 export interface ConfusionMatrix {
   tp: number;
   fp: number;
@@ -906,6 +918,7 @@ export interface ExternalEvolutionRun {
     recommended_candidate_key?: string | null;
     /** Black-box only: "vendor_retest" (updated vendor version) or "threshold_policy" (cutoff check). */
     comparison_kind?: "vendor_retest" | "threshold_policy";
+    batch_dependence?: BatchDependence | null;
     final_baseline_experiment_id?: number;
     final_candidate_experiment_id?: number;
     validation_split?: EvolutionComparisonSlice;

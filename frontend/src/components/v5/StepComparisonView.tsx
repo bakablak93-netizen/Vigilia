@@ -33,6 +33,7 @@ import type {
   ScenarioComparisonItem,
   SecurityIntelligenceReport,
   TransactionInspectorItem,
+  BatchDependenceSide,
 } from "../../types/api";
 import type { AnalyticsTab } from "../unified/AnalyticsDrawer";
 import { DetailOverlayModal } from "../v4/DetailOverlayModal";
@@ -261,6 +262,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   // Both a retest and a threshold check now compare on the control slice; the backend says which one it is.
   // Runs recorded before comparison_kind existed: a retest compared directly against the step-1 run.
   const cmpKind = externalEvolution?.comparison_json?.comparison_kind;
+  // Black-box finding: how many operations get a different answer when the slice is sent alone.
+  const batchDep = isBlackBoxCmp ? externalEvolution?.comparison_json?.batch_dependence ?? null : null;
   const isVendorRetest =
     isBlackBoxCmp &&
     (cmpKind
@@ -1059,6 +1062,29 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <p className="text-[15px] text-[#E8EEEB]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</p>
           {scope.split_name === "evaluation" && <p className="text-[15px] text-[#B8C4BF]">{t.slice.heldOutNote}</p>}
         </div>
+        {batchDep && (batchDep.baseline || batchDep.candidate) && (
+          <div className="v4-surface-inset p-4 space-y-2">
+            <div className="v-k">{t.slice.batchDepTitle}</div>
+            <p className="text-[15px] text-[#B8C4BF]">{t.slice.batchDepIntro}</p>
+            {(
+              [
+                [t.slice.batchDepBefore, batchDep.baseline],
+                [t.slice.batchDepAfter, batchDep.candidate],
+              ] as Array<[string, BatchDependenceSide | null]>
+            )
+              .filter(([, side]) => side)
+              .map(([label, side]) => (
+                <p key={label} className="text-[15px] text-[#E8EEEB]">
+                  <span className="text-[#7E8E88]">{label}: </span>
+                  {fillTemplate(t.slice.batchDepLine, {
+                    n: side!.decision_changed,
+                    total: side!.compared,
+                    s: side!.score_changed,
+                  })}
+                </p>
+              ))}
+          </div>
+        )}
         {fullBase && fullCand && fullScope && (
           <div className="v4-surface-inset p-4 space-y-2">
             <div className="v-k">{t.s3.fullSet}</div>

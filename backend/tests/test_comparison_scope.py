@@ -173,6 +173,27 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     _assert_routing_split(rc["evaluation_split"]["candidate"])
     _assert_routing_split(rc["full_dataset"]["candidate"])
     assert rt.json()["comparison_json"]["comparison_kind"] == "vendor_retest"
+    # Batch dependence: recount from the stored rows (slice alone vs the same operations in the step-1 batch).
+    def _rows(eid):
+        out, page = {}, 1
+        while True:
+            r = client.get(f"/api/experiments/{eid}?page={page}&page_size=100").json()
+            for x in r["results"]:
+                out[x["transaction_id"]] = (x["predicted_label"], (x["decision_trace_json"] or {}).get("decision"), x["risk_score"])
+            if page * 100 >= r["total_results"]:
+                return out
+            page += 1
+
+    full_cand_id = rt.json()["candidate_experiment_id"]
+    for side, alone_id, inside_id in (
+        ("baseline", rc["final_baseline_experiment_id"], exp["id"]),
+        ("candidate", rc["final_candidate_experiment_id"], full_cand_id),
+    ):
+        alone, inside = _rows(alone_id), _rows(inside_id)
+        bd = rc["batch_dependence"][side]
+        assert bd["compared"] == 396
+        assert bd["decision_changed"] == sum(1 for t in alone if alone[t][:2] != inside[t][:2])
+        assert bd["score_changed"] == sum(1 for t in alone if alone[t][2] != inside[t][2])
     # History lists the retest once, on the step-1 scope; the slice runs are internal.
     retests = [e for e in client.get("/api/experiments").json() if "Retest" in e["name"]]
     assert [(e["name"].split("]")[0] + "]", e["split_name"]) for e in retests] == [("[Retest]", "all")]
@@ -188,6 +209,8 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     assert tc["comparison_scope"]["transaction_count"] == tc["evaluation_split"]["baseline"]["total_transactions"]
     assert tc["full_dataset_scope"]["split_name"] == "all"
     assert tc["full_dataset"]["baseline"]["missed_fraud_amount"] == exp2["metrics_json"]["missed_fraud_amount"]
+    assert tc["batch_dependence"]["baseline"]["compared"] == tc["comparison_scope"]["transaction_count"]
+    assert tc["batch_dependence"]["candidate"]["compared"] == tc["comparison_scope"]["transaction_count"]
     _assert_routing_split(tc["full_dataset"]["candidate"])
     # Threshold check auto-blocks well under half of the risky operations: the report must not call it robust.
     if t1.json()["comparison_json"]["evaluation_split"]["candidate"]["recall"] < 0.5:
@@ -288,3 +311,4 @@ def test_uploaded_retest_compares_on_the_control_slice(client: TestClient):
         assert rc["evaluation_split"]["candidate"][k] == cand_direct[k], k
     assert rc["full_dataset_scope"]["split_name"] == "all"
     assert rc["full_dataset"]["baseline"]["total_transactions"] == 1000
+    assert rc["batch_dependence"] is None  # uploaded decisions do not depend on the batch

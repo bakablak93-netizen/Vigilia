@@ -1555,6 +1555,14 @@ def validate_external_evolution(
             "evaluation_remaining_weaknesses": _collect_unfixed_weaknesses(eval_cand_exp.scenario_metrics_json),
             "black_box_policy": bb_policy,
             "comparison_kind": "threshold_policy",
+            "batch_dependence": (
+                {
+                    "baseline": batch_dependence(db, eval_base_exp, baseline_experiment),
+                    "candidate": batch_dependence(db, eval_cand_exp, cand_full_exp),
+                }
+                if baseline_experiment.split_name != "evaluation"
+                else None
+            ),
             "adversarial_shift": adversarial_shift,
             "guardrails": DEFAULT_GUARDRAILS,
             "guardrail_report": gr_report,
@@ -1724,6 +1732,33 @@ def run_external_evolution(
     if run.mode == "configurable_white_box":
         return validate_external_evolution(db=db, evo_run=run, transport=transport)
     return run
+
+
+def batch_dependence(db: Session, slice_exp: Experiment, full_exp: Experiment) -> Dict[str, int]:
+    """
+    How much a vendor's answer depends on the batch: the control slice sent on its own (slice_exp) against
+    the same operations inside the step-1 batch (full_exp). Counts come from the stored per-operation rows.
+
+    decision_changed: the routing changed (block / review / allow, or the label).
+    score_changed:    the risk score changed, with or without a decision change.
+    """
+    def _rows(exp_id: int) -> Dict[int, tuple]:
+        return {
+            r.transaction_id: (
+                int(r.predicted_label),
+                (r.decision_trace_json or {}).get("decision"),
+                float(r.risk_score),
+            )
+            for r in db.query(ExperimentResult).filter(ExperimentResult.experiment_id == exp_id).all()
+        }
+
+    alone, inside = _rows(slice_exp.id), _rows(full_exp.id)
+    common = [tx for tx in alone if tx in inside]
+    return {
+        "compared": len(common),
+        "decision_changed": sum(1 for tx in common if alone[tx][:2] != inside[tx][:2]),
+        "score_changed": sum(1 for tx in common if abs(alone[tx][2] - inside[tx][2]) > 1e-9),
+    }
 
 
 def _slice_stored_experiment(
@@ -1936,6 +1971,14 @@ def retest_external_blackbox(
             _compare_metric_dicts(base_exp.metrics_json, cand_full_exp.metrics_json) if cand_full_exp else None
         ),
         "full_dataset_scope": comparison_scope(base_exp) if cand_full_exp else None,
+        "batch_dependence": (
+            {
+                "baseline": batch_dependence(db, base_slice_exp, base_exp),
+                "candidate": batch_dependence(db, cand_exp, cand_full_exp) if not uploaded else None,
+            }
+            if live_api and cand_full_exp and base_slice_exp.id != base_exp.id
+            else None
+        ),
         "scenario_comparison": scen_cmp,
         "scenario_audit": scen_audit,
         "evaluation_remaining_weaknesses": eval_remaining_weaknesses,
