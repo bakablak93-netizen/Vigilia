@@ -48,7 +48,7 @@ VIGILIA is an isolated synthetic testing laboratory for banking anti-fraud rule 
 
 ## Показ через Docker
 
-Основной способ показа на Windows-ноутбуке: один контейнер, в котором и приложение, и `pitch.html`, и
+Основной способ показа на Windows-ноутбуке: один контейнер, в котором и приложение, и `pitch_kz.html`, и
 External Antifraud B для black-box сценария. Нужен только Docker Desktop; Python и Node.js на ноутбуке не нужны.
 
 1. Запустите Docker Desktop и дождитесь статуса «Engine running».
@@ -58,7 +58,7 @@ External Antifraud B для black-box сценария. Нужен только 
      `docker/source-hash.ps1`); первая сборка требует интернет и занимает несколько минут;
      если пересобрать не удалось (например, нет сети), запускает уже собранный образ с предупреждением;
    - запускает новый контейнер `vigilia` на `http://localhost:5173` — каждый запуск начинается с чистой базы;
-   - ждёт готовности и открывает презентацию `http://localhost:5173/pitch.html`.
+   - ждёт готовности и открывает презентацию `http://localhost:5173/pitch_kz.html`.
 3. Кнопка Live Demo на последнем слайде открывает приложение `http://localhost:5173/` в новой вкладке.
 4. Остановить: `STOP_DOCKER.bat` (образ остаётся, следующий запуск быстрый).
 
@@ -70,7 +70,7 @@ External Antifraud B для black-box сценария. Нужен только 
 Порт 5173 должен быть свободен: не запускайте одновременно `START_WINDOWS.bat`.
 Это тот же образ, что и для Render (раздел «Деплой на Render»): порт приходит из `PORT`, `START_DOCKER.bat` задаёт `PORT=5173`.
 Кнопка Live Demo ведёт на `http://localhost:5173/`, когда презентация открыта с localhost, и на развёрнутое приложение — в остальных случаях.
-Лёгкий режим презентации для слабых ноутбуков: `http://localhost:5173/pitch.html?lite` или клавиша L.
+Лёгкий режим презентации для слабых ноутбуков: `http://localhost:5173/pitch_kz.html?lite` (150 тыс. частиц вместо 300 тыс.) или клавиша L.
 
 ## Running on Windows
 

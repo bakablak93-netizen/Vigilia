@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
 cd /d "%~dp0"
 
-:: Main way to show the demo: one Docker container with the app, pitch.html and External Antifraud B.
+:: Main way to show the demo: one Docker container with the app, pitch_kz.html and External Antifraud B.
 :: Rules as in START_WINDOWS.bat: !ERRORLEVEL! inside blocks, no parentheses in echo inside blocks, CRLF.
 
 set "VIGILIA_VERSION="
@@ -18,7 +18,7 @@ if /I "%~1"=="--no-pause" set "NO_PAUSE=1"
 
 set "IMAGE=vigilia:local"
 set "CONTAINER=vigilia"
-set "PITCH_URL=http://localhost:5173/pitch.html"
+set "PITCH_URL=http://localhost:5173/pitch_kz.html"
 
 echo ============================================================
 echo   VIGILIA %VIGILIA_VERSION% — запуск через Docker
