@@ -325,7 +325,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <HintTip text={t.slice.bbThresholdHint} />
-                <span className="ml-auto font-mono text-sm font-semibold text-[#22C55E] whitespace-nowrap">
+                <span className="ml-auto font-mono text-sm font-semibold text-[#E8EEEB] whitespace-nowrap">
                   Block ≥ {String(blockCutoff ?? "—")} · Review ≥ {String(reviewCutoff ?? "—")}
                 </span>
               </div>
@@ -503,7 +503,8 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                   <span>{card.title}</span>
                   <HintTip text={card.description} align="left" className="mt-1 shrink-0" />
                 </div>
-                <span className="font-display text-[19px] font-bold text-[#4ADE80] bg-[#22C55E]/[0.12] px-3.5 py-1.5 rounded-2xl whitespace-nowrap shrink-0 tabular-nums">
+                {/* Neutral: a parameter change is not a result, and the candidate may be rejected. */}
+                <span className="font-display text-[19px] font-bold text-[#E8EEEB] bg-[#17221E] px-3.5 py-1.5 rounded-2xl whitespace-nowrap shrink-0 tabular-nums">
                   <GlyphText text={card.summaryDelta} />
                 </span>
               </div>
@@ -647,8 +648,8 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       </td>
                       <td className="py-3.5 px-4 font-mono text-base font-bold tabular-nums whitespace-nowrap">
                         <span className="text-[#7E8E88]">{row.oldVal}</span>
-                        <span className="mx-2 text-[#22C55E]"><ArrowGlyph /></span>
-                        <span className="text-[#22C55E]">{row.newVal}</span>
+                        <span className="mx-2 text-[#5E6E68]"><ArrowGlyph /></span>
+                        <span className="text-[#E8EEEB]">{row.newVal}</span>
                       </td>
                       <td className="py-3.5 px-6 text-[#7E8E88]">{row.hypothesis}</td>
                     </tr>
