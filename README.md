@@ -71,6 +71,7 @@ External Antifraud B для black-box сценария. Нужен только 
 Это тот же образ, что и для Render (раздел «Деплой на Render»): порт приходит из `PORT`, `START_DOCKER.bat` задаёт `PORT=5173`.
 Кнопка Live Demo ведёт на `http://localhost:5173/`, когда презентация открыта с localhost, и на развёрнутое приложение — в остальных случаях.
 Лёгкий режим презентации для слабых ноутбуков: `http://localhost:5173/pitch_kz.html?lite` (150 тыс. частиц вместо 300 тыс.) или клавиша L.
+Таблица контрольного среза для защиты (white-box и black-box, seed 42, 396 операций, деньги без округления): `python scripts/repro_slice_table.py --base http://localhost:5173` — инструкция в начале скрипта.
 
 ## Running on Windows
 
