@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import get_settings
+from .config import APP_DESCRIPTION, get_settings
 from .database import SessionLocal, init_db
 from .models import DefenseConfiguration
 from .routers import (
@@ -68,10 +68,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description=(
-            "Isolated synthetic testing laboratory for banking anti-fraud rule evaluation, "
-            "Multi-Seed Benchmarking, Security Intelligence, and Defense Evolution."
-        ),
+        description=APP_DESCRIPTION,
         lifespan=lifespan,
     )
 

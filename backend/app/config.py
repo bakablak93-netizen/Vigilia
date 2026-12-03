@@ -10,7 +10,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # FastAPI (/docs, /api/health), HTML/JSON reports, START_WINDOWS.bat and the service manager
 # (they parse this line without importing the app). Keep it a plain string literal.
 APP_VERSION = "4.0"
-APP_TITLE = f"VIGILIA {APP_VERSION} — Intelligent Bank Defense Laboratory"
+APP_TITLE = f"VIGILIA {APP_VERSION}"
+APP_DESCRIPTION = (
+    "VIGILIA: analysis and verification of banking antifraud systems. "
+    "Runs attack scenarios on synthetic data against the bank's own rules (white-box) or a vendor system "
+    "through its API (black-box), proposes changes and checks them before and after on the same control slice."
+)
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_DB_PATH = (BACKEND_DIR / "vigilia.db").as_posix()
