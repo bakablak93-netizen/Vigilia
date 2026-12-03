@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatPct } from "../../utils/formatPct";
+import { formatPct, share } from "../../utils/formatPct";
 import {
   AlertCircle,
   AlertTriangle,
@@ -349,12 +349,8 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
 
               const measuredText = scenRow
                 ? w.id.startsWith("fp-")
-                  ? `${scenRow.false_positives} FP (${formatPct((
-                      scenRow.false_positive_rate * 100
-                    ), lang, 2)})`
-                  : `${scenRow.detected_risks} / ${scenRow.actual_risk_events} (${formatPct((
-                      scenRow.recall * 100
-                    ), lang, 1)})`
+                  ? `${scenRow.false_positives} FP (${formatPct(share(scenRow.false_positive_rate), lang, 2)})`
+                  : `${scenRow.detected_risks} / ${scenRow.actual_risk_events} (${formatPct(share(scenRow.recall), lang, 1)})`
                 : "";
 
               return (

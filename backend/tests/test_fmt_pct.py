@@ -28,8 +28,11 @@ def test_same_cases_as_the_frontend_test():
     assert fmt_pct(-5.25, "ru", 1, signed=True) == "-5,3%"
     assert fmt_pct(-0.01, "ru") == "0,0%"
     assert fmt_pct(0, "ru", 1, signed=True) == "0,0%"
-    assert fmt_pct(float("nan"), "ru") == "—"
-    assert fmt_pct(None, "ru") == "—"
+    for value in (None, float("nan"), float("inf"), "", "abc"):
+        assert fmt_pct(value, "ru") == "н/д"
+        assert fmt_pct(value, "kk") == "дерек жоқ"
+        assert fmt_pct(value, "en") == "n/a"
+    assert fmt_pct(0, "ru") == "0,0%"  # a real zero stays a zero
 
 
 def test_html_report_follows_the_language(client):

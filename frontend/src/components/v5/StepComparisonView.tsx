@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { formatPct } from "../../utils/formatPct";
+import { formatPct, share } from "../../utils/formatPct";
 import {
   FileText,
   Loader2,
@@ -1224,7 +1224,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             <div className="text-xs text-[#7E8E88]">{t.v4h.bizReviewQueue}</div>
             <div className="text-base font-bold text-[#E8EEEB] tabular-nums whitespace-nowrap">
               {base.review_queue_count ?? 0} <ArrowGlyph /> {cand.review_queue_count ?? 0} (
-              {formatPct(((cand.review_queue_rate ?? 0) * 100), lang, 1)})
+              {formatPct(share(cand.review_queue_rate), lang, 1)})
             </div>
           </div>
         </div>
@@ -1269,23 +1269,23 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             <tbody className="divide-y divide-white/[0.04] font-mono tabular-nums">
               <tr>
                 <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">Recall</td>
-                <td className="py-2.5 px-4 text-rose-400">{formatPct((base.recall * 100), lang, 1)}</td>
-                <td className="py-2.5 px-4 text-[#22C55E] font-bold">{formatPct((cand.recall * 100), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-rose-400">{formatPct(share(base.recall), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-[#22C55E] font-bold">{formatPct(share(cand.recall), lang, 1)}</td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">Precision</td>
-                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct((base.precision * 100), lang, 1)}</td>
-                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct((cand.precision * 100), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct(share(base.precision), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct(share(cand.precision), lang, 1)}</td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">F1 Score</td>
-                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct((base.f1_score * 100), lang, 1)}</td>
-                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct((cand.f1_score * 100), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct(share(base.f1_score), lang, 1)}</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct(share(cand.f1_score), lang, 1)}</td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">FPR</td>
-                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct((base.false_positive_rate * 100), lang, 2)}</td>
-                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct((cand.false_positive_rate * 100), lang, 2)}</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{formatPct(share(base.false_positive_rate), lang, 2)}</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{formatPct(share(cand.false_positive_rate), lang, 2)}</td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">TP / FP / FN / TN</td>
@@ -1353,19 +1353,19 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftCleanRecall}</div>
                 <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
-                  {formatPct((shiftClean.recall * 100), lang, 1)}
+                  {formatPct(share(shiftClean.recall), lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftShiftedRecall}</div>
                 <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
-                  {formatPct((shiftShifted.recall * 100), lang, 1)}
+                  {formatPct(share(shiftShifted.recall), lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
                 <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftShiftedFpr}</div>
                 <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
-                  {formatPct((shiftShifted.false_positive_rate * 100), lang, 2)}
+                  {formatPct(share(shiftShifted.false_positive_rate), lang, 2)}
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
@@ -1470,10 +1470,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     {sc.actual_risk_events ?? "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-rose-400">
-                    {sc.baseline_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${formatPct((sc.baseline_recall * 100), lang, 1)}` : "—"}
+                    {sc.baseline_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${formatPct(share(sc.baseline_recall), lang, 1)}` : "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#22C55E] font-bold">
-                    {sc.candidate_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${formatPct((sc.candidate_recall * 100), lang, 1)}` : "—"}
+                    {sc.candidate_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${formatPct(share(sc.candidate_recall), lang, 1)}` : "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[#B8C4BF]">
                     {sc.baseline_fn ?? "—"} <ArrowGlyph /> {sc.candidate_fn ?? "—"}

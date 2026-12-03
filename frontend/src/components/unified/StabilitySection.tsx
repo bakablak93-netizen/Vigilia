@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatPct } from "../../utils/formatPct";
+import { formatPct, share } from "../../utils/formatPct";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
@@ -121,7 +121,7 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
               <div className="text-[#7E8E88]">{t.stability.meanRecall}</div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold tabular-nums text-[#43D17A]">
-                  {formatPct((targetMacro.recall.mean * 100), lang, 1)}
+                  {formatPct(share(targetMacro.recall.mean), lang, 1)}
                 </span>
                 {cmp?.macro_deltas?.recall !== undefined && (
                   <DeltaBadge
@@ -136,7 +136,7 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
               <div className="text-[#7E8E88]">{t.stability.meanFpr}</div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold tabular-nums text-[#E8EEEB]">
-                  {formatPct((targetMacro.false_positive_rate.mean * 100), lang, 2)}
+                  {formatPct(share(targetMacro.false_positive_rate.mean), lang, 2)}
                 </span>
                 {cmp?.macro_deltas?.false_positive_rate !== undefined && (
                   <DeltaBadge
@@ -151,14 +151,14 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
             <div className="p-3.5 rounded-xl bg-[#17221E]">
               <div className="text-[#7E8E88]">{t.v33.stabilityMinMax}</div>
               <div className="text-sm font-bold tabular-nums text-[#E8EEEB] mt-1.5">
-                {formatPct((targetMacro.recall.min * 100), lang, 1)} –{" "}
-                {formatPct((targetMacro.recall.max * 100), lang, 1)}
+                {formatPct(share(targetMacro.recall.min), lang, 1)} –{" "}
+                {formatPct(share(targetMacro.recall.max), lang, 1)}
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-[#17221E]">
               <div className="text-[#7E8E88]">{t.stability.varianceLabel}</div>
               <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
-                ±{formatPct((targetMacro.recall.std * 100), lang, 1)}
+                ±{formatPct(share(targetMacro.recall.std), lang, 1)}
               </div>
             </div>
           </div>
@@ -242,18 +242,18 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                         {row.seed}
                       </td>
                       <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
-                        {formatPct((row.baseline.recall * 100), lang, 1)}
+                        {formatPct(share(row.baseline.recall), lang, 1)}
                       </td>
                       <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
-                        {formatPct((row.baseline.false_positive_rate * 100), lang, 2)}
+                        {formatPct(share(row.baseline.false_positive_rate), lang, 2)}
                       </td>
                       {row.candidate && row.delta && (
                         <>
                           <td className="px-3 py-2.5 text-right font-bold text-[#43D17A]">
-                            {formatPct((row.candidate.recall * 100), lang, 1)}
+                            {formatPct(share(row.candidate.recall), lang, 1)}
                           </td>
                           <td className="px-3 py-2.5 text-right text-[#E8EEEB]">
-                            {formatPct((row.candidate.false_positive_rate * 100), lang, 2)}
+                            {formatPct(share(row.candidate.false_positive_rate), lang, 2)}
                           </td>
                           <td className="px-4 py-2.5 text-right">
                             <DeltaBadge

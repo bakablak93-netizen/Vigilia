@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatPct } from "../../utils/formatPct";
+import { formatPct, share } from "../../utils/formatPct";
 import {
   AlertTriangle,
   ArrowRight,
@@ -63,13 +63,15 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
   const m = experiment.metrics_json;
   const recallPct =
     m.actual_risk_events > 0 ? (m.true_positives / m.actual_risk_events) * 100 : 0;
-  const fprPct = m.false_positive_rate * 100;
+  // Shown values: no risky operations (or no stored rate) means unavailable, not "0,0%".
+  const recallShown = m.actual_risk_events > 0 ? recallPct : null;
+  const fprShown = share(m.false_positive_rate);
   const money = routingMoney(m);
   const reviewPct = m.actual_risk_events > 0 ? (money.reviewCount / m.actual_risk_events) * 100 : 0;
   const allowedPct = m.actual_risk_events > 0 ? (money.allowedCount / m.actual_risk_events) * 100 : 0;
   const falseDeclineAmount = m.false_decline_amount ?? 0;
   const reviewQueueCount = m.review_queue_count ?? 0;
-  const reviewQueuePct = (m.review_queue_rate ?? 0) * 100;
+  const reviewQueuePct = share(m.review_queue_rate);
   const isBlackBox = experiment.diagnostic_mode === "black_box";
 
   const conclusion = buildVigiliaConclusion(experiment, scenarioLabel, lang);
@@ -185,7 +187,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             <span className="v-k">{t.slice.autoBlockedBar}</span>
             <span className="font-display font-bold tabular-nums text-[44px] short:text-[40px] leading-none whitespace-nowrap">
               <span className={getRecallColorClass(recallPct)}>
-                {`${formatPct(recallPct, lang, 1)}`}
+                {formatPct(recallShown, lang, 1)}
               </span>
               <span className="text-[#5E6E68] mx-2 text-[20px]">·</span>
               <span className="text-[#7E8E88] text-[20px]">
@@ -339,7 +341,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                               {fp ?? t.s3.unavailable}
                               {scenRow && (
                                 <span className="text-[17px] text-[#5E6E68]">
-                                  {" "}· {formatPct((scenRow.false_positive_rate * 100), lang, 2)}
+                                  {" "}· {formatPct(share(scenRow.false_positive_rate), lang, 2)}
                                 </span>
                               )}
                             </div>
@@ -464,19 +466,19 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">Recall (TP)</div>
                 <div className={`text-2xl font-bold tabular-nums ${getRecallColorClass(recallPct)}`}>
-                  {formatPct(recallPct, lang, 1)}
+                  {formatPct(recallShown, lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">FPR (False Declines)</div>
                 <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
-                  {formatPct(fprPct, lang, 2)}
+                  {formatPct(fprShown, lang, 2)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
                 <div className="text-sm text-[#7E8E88]">Precision / F1</div>
                 <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
-                  {formatPct((m.precision * 100), lang, 1)} / {formatPct((m.f1_score * 100), lang, 1)}
+                  {formatPct(share(m.precision), lang, 1)} / {formatPct(share(m.f1_score), lang, 1)}
                 </div>
               </div>
               <div className="v4-surface-inset p-4">

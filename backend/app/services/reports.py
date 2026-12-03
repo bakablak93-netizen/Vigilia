@@ -47,18 +47,25 @@ PARAM_NAMES_RU: Dict[str, str] = {
 }
 
 
+PCT_UNAVAILABLE = {"ru": "н/д", "kk": "дерек жоқ", "en": "n/a"}
+
+
 def fmt_pct(value: Any, lang: str = "ru", digits: int = 1, signed: bool = False, unit: str = "%") -> str:
     """The one percentage format of the reports, same rule as the interface (frontend utils/formatPct).
 
     `value` is already in percent. Fixed decimals, rounded half away from zero like JavaScript toFixed;
-    decimal comma in RU/KZ ("38,9%"), point in EN ("38.9%"). Missing or not a number -> "—".
+    decimal comma in RU/KZ ("38,9%"), point in EN ("38.9%"). Missing or not a number is unavailable
+    ("н/д" / "дерек жоқ" / "n/a"), never "0,0%".
     """
+    na = PCT_UNAVAILABLE.get(lang, "н/д")
+    if value is None or value == "":
+        return na
     try:
         v = float(value)
     except (TypeError, ValueError):
-        return "—"
+        return na
     if math.isnan(v) or math.isinf(v):
-        return "—"
+        return na
     q = Decimal(abs(v)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
     text = f"{q:.{digits}f}"
     if q != 0 and v < 0:

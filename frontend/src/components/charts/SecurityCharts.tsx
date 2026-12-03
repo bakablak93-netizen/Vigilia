@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatPct } from "../../utils/formatPct";
+import { formatPct, share } from "../../utils/formatPct";
 import {
   Bar,
   BarChart,
@@ -62,7 +62,10 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
   const totalLegit = fp + tn;
   const tpPct = actualRisks > 0 ? (tp / actualRisks) * 100 : 0;
   const fnPct = actualRisks > 0 ? (fn / actualRisks) * 100 : 0;
-  const fprPct = totalLegit > 0 ? (fp / totalLegit) * 100 : 0;
+  const fprPct = totalLegit > 0 ? (fp / totalLegit) * 100 : null; // no legitimate operations: unavailable
+  // Text: nothing to measure is unavailable, not "0,0%"; the bar widths still use the 0 above.
+  const tpShown = actualRisks > 0 ? tpPct : null;
+  const fnShown = actualRisks > 0 ? fnPct : null;
   const explain = buildDetectionChartExplain(tp, fn, fp, tn, lang);
 
   return (
@@ -75,13 +78,13 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
           <span className="inline-flex items-center gap-1.5 text-[#43D17A]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#00B846]" />
             <span>
-              {t.v33.tpLegend}: <strong>{tp}</strong> ({formatPct(tpPct, lang, 1)})
+              {t.v33.tpLegend}: <strong>{tp}</strong> ({formatPct(tpShown, lang, 1)})
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-[#E3AD56]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#E3AD56]" />
             <span>
-              {t.v33.fnLegend}: <strong>{fn}</strong> ({formatPct(fnPct, lang, 1)})
+              {t.v33.fnLegend}: <strong>{fn}</strong> ({formatPct(fnShown, lang, 1)})
             </span>
           </span>
         </div>
@@ -93,14 +96,14 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
             <div
               className="h-full bg-[#00B846] transition-all duration-300"
               style={{ width: `${tpPct}%` }}
-              title={`${t.v33.tpLegend}: ${tp} (${formatPct(tpPct, lang, 1)})`}
+              title={`${t.v33.tpLegend}: ${tp} (${formatPct(tpShown, lang, 1)})`}
             />
           )}
           {fn > 0 && (
             <div
               className="h-full bg-[#E3AD56] transition-all duration-300"
               style={{ width: `${fnPct}%` }}
-              title={`${t.v33.fnLegend}: ${fn} (${formatPct(fnPct, lang, 1)})`}
+              title={`${t.v33.fnLegend}: ${fn} (${formatPct(fnShown, lang, 1)})`}
             />
           )}
         </div>
@@ -147,7 +150,7 @@ export const ScenarioDetectionChart: React.FC<ScenarioDetectionChartProps> = ({
       missed: s.false_negatives,
       falseBlocks: s.false_positives,
       recallLabel:
-        s.actual_risk_events > 0 ? `${formatPct((s.recall * 100), lang, 1)}` : "—",
+        s.actual_risk_events > 0 ? `${formatPct(share(s.recall), lang, 1)}` : "—",
     }));
 
   if (data.length === 0) {

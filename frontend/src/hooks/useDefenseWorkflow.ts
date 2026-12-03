@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatPct } from "../utils/formatPct";
+import { formatPct, share } from "../utils/formatPct";
 import type { Language } from "../i18n/translations";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -125,7 +125,7 @@ function buildTopWeaknesses(
   if (!intelligence) return [];
   const items: RankedWeaknessItem[] = [];
   const pct = (v: number) => {
-    return formatPct(v * 100, lang, 1);
+    return formatPct(share(v), lang, 1);
   };
 
   for (const row of intelligence.weakness_explorer) {
@@ -187,10 +187,10 @@ function buildTopWeaknesses(
       const title = problemTitles.false_positives || scenarioLabel(row.scenario_type);
       const explanation =
         lang === "en"
-          ? `Falsely blocked ${row.false_positives} legitimate operations in «${scenarioLabel(row.scenario_type)}» (${formatPct((row.false_positive_rate * 100), lang, 2)}).`
+          ? `Falsely blocked ${row.false_positives} legitimate operations in «${scenarioLabel(row.scenario_type)}» (${formatPct(share(row.false_positive_rate), lang, 2)}).`
           : lang === "kk"
-            ? `«${scenarioLabel(row.scenario_type)}» сценарийінде ${row.false_positives} заңды операция қате бұғатталды (${formatPct((row.false_positive_rate * 100), lang, 2)}).`
-            : `В сценарии «${scenarioLabel(row.scenario_type)}» ошибочно остановлено ${row.false_positives} законных операций (${formatPct((row.false_positive_rate * 100), lang, 2)}).`;
+            ? `«${scenarioLabel(row.scenario_type)}» сценарийінде ${row.false_positives} заңды операция қате бұғатталды (${formatPct(share(row.false_positive_rate), lang, 2)}).`
+            : `В сценарии «${scenarioLabel(row.scenario_type)}» ошибочно остановлено ${row.false_positives} законных операций (${formatPct(share(row.false_positive_rate), lang, 2)}).`;
 
       items.push({
         id: `fp-${row.scenario_type}`,

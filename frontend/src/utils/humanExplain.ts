@@ -1,5 +1,5 @@
 import type { Language } from "../i18n/translations";
-import { formatPct } from "./formatPct";
+import { formatPct, share } from "./formatPct";
 import type {
   BenchmarkSeedResult,
   ExperimentSummary,
@@ -44,7 +44,7 @@ function fmtNum(n: number, lang: Language): string {
 }
 
 function fmtPct(v: number, lang: Language, d = 1): string {
-  return formatPct(v * 100, lang, d);
+  return formatPct(share(v), lang, d);
 }
 
 /**
