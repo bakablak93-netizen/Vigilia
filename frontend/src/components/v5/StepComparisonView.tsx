@@ -1381,9 +1381,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                           : "text-[#E8EEEB]"
                   }`}
                 >
-                  {shiftGain === null
-                    ? "—"
-                    : `${shiftGain > 0 ? "+" : shiftGain < 0 ? "−" : ""}${formatPct(Math.abs(shiftGain * 100), lang, 1, { unit: ` ${t.focus.ppUnit}` })}`}
+                  {formatPct(share(shiftGain), lang, 1, { signed: true, unit: ` ${t.focus.ppUnit}` })}
                 </div>
               </div>
             </div>

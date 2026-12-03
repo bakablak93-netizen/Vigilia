@@ -79,3 +79,15 @@ test("no percentage is computed as 'x * 100' or '(x ?? 0) * 100' inside formatPc
     assert.doesNotMatch(src, /formatPct\(\w+ \* 100/, f);
   }
 });
+
+test("step 3 'vs baseline under the shift': a missing gain reads unavailable via formatPct", () => {
+  const src = readFileSync(new URL("../src/components/v5/StepComparisonView.tsx", import.meta.url), "utf8");
+  assert.match(src, /formatPct\(share\(shiftGain\), lang, 1, \{ signed: true, unit: ` \$\{t\.focus\.ppUnit\}` \}\)/);
+  assert.doesNotMatch(src, /shiftGain === null\s*\?\s*"—"/);
+  const na = { ru: "н/д", kk: "дерек жоқ", en: "n/a" } as const;
+  for (const lang of ["ru", "kk", "en"] as const) {
+    assert.equal(formatPct(share(null), lang, 1, { signed: true, unit: " п. п." }), na[lang]);
+  }
+  assert.equal(formatPct(share(0.333), "ru", 1, { signed: true, unit: " п. п." }), "+33,3 п. п.");
+  assert.equal(formatPct(share(-0.056), "en", 1, { signed: true, unit: " pp" }), "-5.6 pp");
+});

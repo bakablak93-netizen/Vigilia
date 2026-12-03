@@ -204,12 +204,14 @@ def verdict_caveats(verdict: Optional[str], candidate: Optional[Dict[str, Any]])
     }
 
 
-def shift_gain_class(verdict: Optional[str], detection: float, gain_pp: float) -> str:
+def shift_gain_class(verdict: Optional[str], detection: float, gain_pp: Optional[float]) -> str:
     """CSS class of "vs baseline under the shift" in the HTML report (rule 3 of CLAUDE.md).
 
     Green only when the verdict is "improved", the new version detects at least half of the risky operations
     and the gain is positive; a loss is red; everything else is neutral.
     """
+    if gain_pp is None:
+        return ""
     if gain_pp < -0.05:
         return "val-danger"
     if verdict == "improved" and detection >= GREEN_MIN_DETECTION and gain_pp > 0.05:
@@ -631,7 +633,9 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
         if st == "evaluated" and clean_m and shifted_m:
             rec_delta = float(adv.get("recall_delta_vs_clean") or 0.0) * 100
             fpr_delta = float(adv.get("fpr_delta_vs_clean") or 0.0) * 100
-            vs_base = float(adv.get("recall_gain_vs_baseline_shifted") or 0.0) * 100
+            gain = adv.get("recall_gain_vs_baseline_shifted")
+            # Missing gain stays missing ("н/д"), never "+0,0 п.п.".
+            vs_base = None if gain is None or gain == "" else float(gain) * 100
             vs_base_cls = shift_gain_class(
                 (rep.get("verdict") or {}).get("verdict"), float(clean_m.get("recall", 0) or 0), vs_base
             )
