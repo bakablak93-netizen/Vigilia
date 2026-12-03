@@ -115,6 +115,19 @@ def test_internal_evolution_labels_slices_and_full_candidate_matches(client: Tes
     assert "Было / стало на одном срезе" not in step1_html
     report = client.get(f"/api/reports/{val['final_candidate_experiment_id']}").json()
     assert report["before_after"]["candidate"]["recall"] == ev["candidate"]["recall"]
+    # White-box verdict in the report: the backend's verdict; a caveat only for a weak "improved".
+    assert report["verdict"]["verdict"] == val["verdict"]
+    weak = val["verdict"] == "improved" and (
+        ev["candidate"]["recall"] < 0.5
+        or ev["candidate"]["false_decline_amount"] > ev["candidate"]["prevented_fraud_amount"] + 0.5
+    )
+    assert (report["verdict"]["caveats"] is not None) == weak
+    if val["verdict"] == "improved" and not weak:
+        assert report["verdict"]["headline_ru"] == "Улучшение подтверждено"
+        assert "Улучшение подтверждено" in final_html
+    assert report["batch_dependence"] is None
+    assert "Зависимость от состава пакета" not in final_html
+    assert client.get(f"/api/reports/{exp['id']}").json()["verdict"] is None
 
 
 @pytest.fixture
@@ -197,6 +210,43 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     # The report opened from step 3 states the backend's verdict, not the run status.
     ctx = client.get(f"/api/reports/{rc['final_candidate_experiment_id']}").json()["evolution_context"]
     assert ctx["verdict"] == rt.json()["verdict"] != "completed"
+    # Reports opened from step 3 carry the verdict caveat and the batch dependence, with the screen's numbers.
+    rep = client.get(f"/api/reports/{rc['final_candidate_experiment_id']}/export?format=json").json()
+    cand = rc["evaluation_split"]["candidate"]
+    assert rep["verdict"]["verdict"] == rt.json()["verdict"]
+    # Seed 42: the retest is "improved" with 7 of 18 risky auto-blocked, so the caveat must be there.
+    assert rep["verdict"]["verdict"] == "improved" and rep["verdict"]["caveats"] is not None
+    assert rep["batch_dependence"] == rc["batch_dependence"]
+    low = cand["recall"] < 0.5
+    exceeds = cand["false_decline_amount"] > cand["prevented_fraud_amount"] + 0.5
+    if rep["verdict"]["verdict"] == "improved" and (low or exceeds):
+        cav = rep["verdict"]["caveats"]
+        assert (cav["low_detection"], cav["false_blocks_exceed_blocked"]) == (low, exceeds)
+        assert (cav["detection"], cav["false_block_amount"], cav["blocked_amount"]) == (
+            cand["recall"], cand["false_decline_amount"], cand["prevented_fraud_amount"]
+        )
+        assert rep["verdict"]["headline_ru"].startswith("Формально улучшено")
+    else:
+        assert rep["verdict"]["caveats"] is None
+    html_rt = client.get(f"/api/reports/{rc['final_candidate_experiment_id']}/export?format=html").text
+    assert "<h2>Вердикт" in html_rt and rep["verdict"]["headline_ru"] in html_rt
+    if rep["verdict"]["caveats"]:
+        c = rep["verdict"]["caveats"]
+        if c["low_detection"]:
+            assert f"выявление {c['detection'] * 100:.1f}% — ниже 50%".replace(".", ",") in html_rt
+        if c["false_blocks_exceed_blocked"]:
+            assert "ложные блокировки " in html_rt and "больше заблокированного" in html_rt
+        assert "Улучшение подтверждено" not in html_rt
+    assert "Зависимость от состава пакета" in html_rt
+    for side in ("baseline", "candidate"):
+        bd = rc["batch_dependence"][side]
+        assert (
+            f"решение меняется у {bd['decision_changed']} из {bd['compared']} операций, балл риска — у {bd['score_changed']}."
+            in html_rt
+        )
+    # The step-1 report is not the "after" side of anything: no verdict, no batch dependence.
+    rep1 = client.get(f"/api/reports/{exp['id']}/export?format=json").json()
+    assert rep1["verdict"] is None and rep1["batch_dependence"] is None
 
     # History lists the retest once, on the step-1 scope; the slice runs are internal.
     retests = [e for e in client.get("/api/experiments").json() if "Retest" in e["name"]]

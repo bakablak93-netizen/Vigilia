@@ -132,6 +132,57 @@ def describe_slice(split_name: Optional[str], metrics: Dict[str, Any]) -> Dict[s
     }
 
 
+# Backend verdict -> the label the UI shows (RU; the HTML report body is Russian).
+VERDICT_LABELS_RU: Dict[str, str] = {
+    "improved": "Улучшение подтверждено",
+    "mixed": "Смешанный результат (есть компромисс)",
+    "no_significant_improvement": "Значимого улучшения нет",
+    "rejected_regression": "Отклонено: ухудшение или рост ложных блокировок",
+    "no_improvement_found": "Улучшений не найдено",
+    "insufficient_evidence": "Недостаточно данных для надёжного вывода",
+    "pending_validation": "Ожидает контрольной проверки",
+}
+VERDICT_WEAK_TITLE_RU = "Формально улучшено, но результат слабый: см. ниже"
+GREEN_MIN_DETECTION = 0.5
+
+
+def verdict_caveats(verdict: Optional[str], candidate: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Facts that must stand next to an "improved" verdict that is weaker than the word.
+
+    Same rule as the step-3 screen (frontend utils/verdictCaveats): the verdict is "improved" and the new
+    version auto-blocks under 50% of the risky operations, or falsely blocks more money than it blocks.
+    `candidate` is the "after" metrics on the compared slice.
+    """
+    if verdict != "improved" or not candidate:
+        return None
+    detection = float(candidate.get("recall") or 0.0)
+    false_amt = float(candidate.get("false_decline_amount") or 0.0)
+    blocked_amt = float(candidate.get("prevented_fraud_amount") or 0.0)
+    low = detection < GREEN_MIN_DETECTION
+    exceeds = false_amt > blocked_amt + 0.5
+    if not (low or exceeds):
+        return None
+    return {
+        "low_detection": low,
+        "false_blocks_exceed_blocked": exceeds,
+        "detection": detection,
+        "false_block_amount": false_amt,
+        "blocked_amount": blocked_amt,
+    }
+
+
+def _caveat_line_ru(c: Dict[str, Any]) -> str:
+    parts = []
+    if c["low_detection"]:
+        parts.append(f"выявление {c['detection'] * 100:.1f}% — ниже 50%".replace(".", ","))
+    if c["false_blocks_exceed_blocked"]:
+        parts.append(
+            f"ложные блокировки {_fmt_kzt(c['false_block_amount'])} — больше заблокированного "
+            f"{_fmt_kzt(c['blocked_amount'])}"
+        )
+    return " · ".join(parts)
+
+
 def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, Any]:
     dataset = db.query(Dataset).filter(Dataset.id == experiment.dataset_id).first()
     defense = (
@@ -254,9 +305,25 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
             "candidate": eval_pair["candidate"],
         }
 
+    # The verdict belongs to this run only when it is the "after" side of the comparison (the report opened
+    # from step 3); the caveat uses the same "after" metrics on the compared slice as the screen.
+    verdict_block: Optional[Dict[str, Any]] = None
+    if evolution_context and final_cand_id == experiment.id:
+        verdict = evolution_context.get("verdict")
+        caveats = verdict_caveats(verdict, eval_pair.get("candidate"))
+        verdict_block = {
+            "verdict": verdict,
+            "headline_ru": VERDICT_WEAK_TITLE_RU if caveats else VERDICT_LABELS_RU.get(str(verdict), str(verdict)),
+            "caveats": caveats,
+        }
+    # Black-box finding: how many decisions change when the slice is sent to the vendor on its own.
+    batch_dependence = comp_json.get("batch_dependence") if final_cand_id == experiment.id else None
+
     return {
         "slice": describe_slice(experiment.split_name, metrics),
         "before_after": before_after,
+        "verdict": verdict_block,
+        "batch_dependence": batch_dependence,
         "report_metadata": {
             "platform": APP_TITLE,
             "experiment_id": experiment.id,
@@ -568,6 +635,37 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
       <div class="sub">разбивка по маршрутизации недоступна для этого прогона</div></div>"""
         rev_risky_str = ""
 
+    verdict_html = ""
+    vb = rep.get("verdict")
+    if vb:
+        cav = vb.get("caveats")
+        v = vb.get("verdict")
+        # Green only for an improvement without caveats (detection >= 50%, false blocks not above blocked).
+        v_cls = "badge-good" if v == "improved" and not cav else "badge-bad" if v == "rejected_regression" else "badge-muted"
+        verdict_html = f"""
+  <h2>Вердикт <span class="badge {v_cls}">{html.escape(str(vb.get('headline_ru') or ''))}</span></h2>"""
+        if cav:
+            verdict_html += f"""
+  <p class="caveat" style="font-size:13px;color:#9A5B00;font-weight:600;">{html.escape(_caveat_line_ru(cav))} <span style="color:#5C6B73;font-weight:400;">({html.escape(slice_label)})</span></p>"""
+
+    batch_html = ""
+    bd = rep.get("batch_dependence") or {}
+    bd_lines = [
+        (label, bd.get(side))
+        for label, side in (("Было", "baseline"), ("Стало", "candidate"))
+        if bd.get(side)
+    ]
+    if bd_lines:
+        items = "".join(
+            f"<li><span style='color:#5C6B73;'>{label}:</span> решение меняется у {s['decision_changed']} из "
+            f"{s['compared']} операций, балл риска — у {s['score_changed']}.</li>"
+            for label, s in bd_lines
+        )
+        batch_html = f"""
+  <h2>Зависимость от состава пакета</h2>
+  <p style="font-size:13px;">Вендор принимает разные решения в зависимости от состава пакета. Сравнивались ответы на контрольный срез, отправленный отдельно, и на те же операции внутри набора шага 1.</p>
+  <ul style="font-size:13px;">{items}</ul>"""
+
     before_after_html = ""
     ba = rep.get("before_after")
     if ba:
@@ -649,6 +747,8 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
   </div>
   <button class="no-print" onclick="window.print()" style="padding:8px 16px;background:#008F36;color:#fff;border:none;border-radius:999px;font-weight:600;cursor:pointer;">Печать / сохранить в PDF</button>
 
+  {verdict_html}
+
   <h2>Ключевые метрики защиты <span class="badge badge-muted">{html.escape(slice_label)}</span></h2>
   <div class="grid">
     <div class="card"><div class="label">Доля автоблокировки</div><div class="val">{_pct_or_dash(int(m.get('true_positives', 0) or 0), int(m.get('actual_risk_events', 0) or 0))}</div><div class="sub">{m.get('true_positives', 0)} из {m.get('actual_risk_events', 0)} рискованных</div></div>
@@ -675,6 +775,8 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
   <p style="font-size:12px;color:#526068;">Очередь ручной проверки: {rev_count} операций ({rev_rate_pct:.1f}%){rev_risky_str}. Операции на ручной проверке не считаются пропущенными: их смотрит аналитик.</p>
 
   {before_after_html}
+
+  {batch_html}
 
   {adv_html}
 
