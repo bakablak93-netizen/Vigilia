@@ -1,4 +1,4 @@
-# VIGILIA — Intelligent Bank Defense Laboratory
+# VIGILIA
 
 **Test the defense before the threat.**  
 *We don't just detect fraud. We test the systems designed to stop it.*

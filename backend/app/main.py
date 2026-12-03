@@ -1,4 +1,4 @@
-"""VIGILIA — Intelligent Bank Defense Laboratory FastAPI application entrypoint."""
+"""VIGILIA FastAPI application entrypoint."""
 
 from copy import deepcopy
 from contextlib import asynccontextmanager

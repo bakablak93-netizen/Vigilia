@@ -1,1 +1,1 @@
-"""VIGILIA — Intelligent Bank Defense Laboratory backend package."""
+"""VIGILIA backend package."""
