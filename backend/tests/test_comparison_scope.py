@@ -194,6 +194,10 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
         assert bd["compared"] == 396
         assert bd["decision_changed"] == sum(1 for t in alone if alone[t][:2] != inside[t][:2])
         assert bd["score_changed"] == sum(1 for t in alone if alone[t][2] != inside[t][2])
+    # The report opened from step 3 states the backend's verdict, not the run status.
+    ctx = client.get(f"/api/reports/{rc['final_candidate_experiment_id']}").json()["evolution_context"]
+    assert ctx["verdict"] == rt.json()["verdict"] != "completed"
+
     # History lists the retest once, on the step-1 scope; the slice runs are internal.
     retests = [e for e in client.get("/api/experiments").json() if "Retest" in e["name"]]
     assert [(e["name"].split("]")[0] + "]", e["split_name"]) for e in retests] == [("[Retest]", "all")]

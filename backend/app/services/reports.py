@@ -227,7 +227,8 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
             "kind": "external_evolution",
             "evolution_run_id": ext_evo.id,
             "mode": ext_evo.mode,
-            "verdict": comp_json.get("verdict") or ext_evo.status,
+            # The verdict lives on the run itself; comparison_json has none, and status is only "completed".
+            "verdict": ext_evo.verdict or comp_json.get("verdict"),
             "selected_candidate_key": comp_json.get("selected_candidate_key"),
             "tradeoff_assessment": comp_json.get("tradeoff_assessment"),
             "comparison": ext_evo.comparison_json,
