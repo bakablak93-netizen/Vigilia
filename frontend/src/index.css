@@ -302,6 +302,36 @@
   animation: liveDotFlow 1s linear forwards;
 }
 
+/* Attack replay: the branches are drawn from the operation to the rules, then to the score. */
+.v-replay .v-replay-path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: vReplayDraw 0.55s ease-out forwards;
+}
+
+.v-replay .v-replay-late {
+  animation-delay: 0.45s;
+}
+
+.v-replay .v-replay-score {
+  animation: vReplayPop 0.35s ease-out 0.9s both;
+}
+
+@keyframes vReplayDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vReplayPop {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -312,8 +342,11 @@
   .v5-step-enter,
   .v4-stagger > *,
   .v4-shimmer-bar,
-  .v5-flow-line-active {
+  .v5-flow-line-active,
+  .v-replay .v-replay-path,
+  .v-replay .v-replay-score {
     animation: none !important;
+    stroke-dashoffset: 0;
   }
   .v4-accordion-grid,
   .btn-primary:hover:not(:disabled),

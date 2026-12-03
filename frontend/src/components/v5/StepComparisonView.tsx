@@ -1,15 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
-  CheckCircle2,
   FileText,
   Loader2,
   Maximize2,
   Play,
-  RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
-  Zap,
 } from "lucide-react";
 import {
   Bar,
@@ -27,7 +21,7 @@ import {
 } from "recharts";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
-import { fillTemplate, formatScope, routingMoney } from "../../utils/sliceScope";
+import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import type {
   EvolutionRun,
   ExperimentSummary,
@@ -40,8 +34,8 @@ import type {
   TransactionInspectorItem,
 } from "../../types/api";
 import type { AnalyticsTab } from "../unified/AnalyticsDrawer";
-import { AnimatedNumber } from "../v4/AnimatedNumber";
 import { DetailOverlayModal } from "../v4/DetailOverlayModal";
+import { HintTip } from "../v4/HintTip";
 
 interface StepComparisonViewProps {
   experiment: ExperimentSummary;
@@ -73,8 +67,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 }) => {
   const { t, lang, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
-  const rejectedRegression =
-    (evolutionRun?.verdict ?? externalEvolution?.verdict) === "rejected_regression";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
   const [barsMounted, setBarsMounted] = useState(false);
@@ -289,12 +281,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   // neutral when nothing changed, red when the candidate regressed.
   const activeVerdict = evolutionRun?.verdict ?? externalEvolution?.verdict ?? null;
   const regressed = activeVerdict === "rejected_regression" || cand.recall < base.recall - 1e-9;
-  // Neutral when nothing changed or the verdict is mixed; red when the candidate regressed.
-  const afterTone = noImprovement || activeVerdict === "mixed"
-    ? { box: "bg-white/[0.04]", text: "text-[#CBD5E1]", bar: "bg-[#94A3B8]", track: "bg-white/10" }
-    : regressed
-      ? { box: "bg-[#EF4444]/10", text: "text-rose-400", bar: "bg-rose-400", track: "bg-rose-400/15" }
-      : { box: "bg-[#16A34A]/10", text: "text-[#22C55E]", bar: "bg-[#22C55E]", track: "bg-[#22C55E]/15" };
   const baseRecallPct = base.recall * 100;
   const candRecallPct = cand.recall * 100;
   const candFprPct = cand.false_positive_rate * 100;
@@ -410,53 +396,197 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   );
 
 
+  // ---------------------------------------------------------------- shared display rules
+  // Green only for a confirmed improvement that auto-blocks at least half of the risky operations.
+  const goodVerdict = activeVerdict === "improved" && cand.recall >= 0.5;
+  const verdictKey = activeVerdict ?? "pending_validation";
+  const verdictTone =
+    goodVerdict
+      ? { pill: "bg-[#22C55E]/[0.14] text-[#4ADE80]", mark: "✓" }
+      : activeVerdict === "rejected_regression"
+        ? { pill: "bg-[#F07178]/[0.14] text-[#F07178]", mark: "✕" }
+        : activeVerdict === "mixed" ||
+            activeVerdict === "no_improvement_found" ||
+            activeVerdict === "no_significant_improvement"
+          ? { pill: "bg-[#F5B041]/[0.14] text-[#F5B041]", mark: "!" }
+          : { pill: "bg-[#17221E] text-[#B8C4BF]", mark: "·" };
+  const verdictNote =
+    activeVerdict === "rejected_regression"
+      ? t.v5.regressionNote
+      : noImprovement
+        ? t.v5.noImprovementNote
+        : activeVerdict === "mixed"
+          ? t.slice.verdictMixed
+          : null;
+  const numLocale = lang === "en" ? "en-US" : "ru-RU";
+  const pctFmt = (v: number, digits = 1) =>
+    `${new Intl.NumberFormat(numLocale, { maximumFractionDigits: digits }).format(v)}%`;
+  const intFmt = (v: number) => new Intl.NumberFormat(numLocale).format(v);
+  const moneyShort = (v: number) =>
+    Math.abs(v) >= 1_000_000
+      ? `${new Intl.NumberFormat(numLocale, { maximumFractionDigits: 1 }).format(v / 1_000_000)} ${t.s3.mln}`
+      : formatKzt(v);
+  const sliceLine1 = sliceName(t, scope.split_name);
+  const candAutoTone = goodVerdict
+    ? "text-[#22C55E] [text-shadow:0_0_16px_rgba(34,197,94,0.5)]"
+    : candRecallPct < baseRecallPct - 1e-9
+      ? "text-[#F07178]"
+      : "text-[#E8EEEB]";
+  const extraTone =
+    preventedDeltaSign < 0 ? "text-[#F07178]" : goodVerdict && preventedDeltaSign > 0 ? "text-[#22C55E]" : "text-[#E8EEEB]";
+  const extraLabel =
+    preventedDeltaSign < 0 ? t.s3.lessBlocked : preventedDeltaSign > 0 ? t.s3.extraBlocked : t.s3.sameBlocked;
+
+  // ---------------------------------------------------------------- attack replay: real decision traces
+  const traceBaseExpId: number | null =
+    diffData?.baseline_experiment_id ??
+    evolutionRun?.final_baseline_experiment_id ??
+    externalEvolution?.comparison_json?.final_baseline_experiment_id ??
+    null;
+  const traceCandExpId: number | null = diffData?.candidate_experiment_id ?? attackTraceExpId;
+  const [traces, setTraces] = useState<{
+    code: string | null;
+    base: TransactionInspectorItem | null;
+    cand: TransactionInspectorItem | null;
+  }>({ code: null, base: null, cand: null });
+  useEffect(() => {
+    const code = activeSample?.transaction_code ?? null;
+    if (!code) {
+      setTraces({ code: null, base: null, cand: null });
+      return;
+    }
+    let cancelled = false;
+    const load = (id: number | null) =>
+      id === null ? Promise.resolve(null) : api.inspectTransaction(id, code).catch(() => null);
+    Promise.all([load(traceBaseExpId), load(traceCandExpId)]).then(([b, c]) => {
+      if (!cancelled) setTraces({ code, base: b, cand: c });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSample?.transaction_code, traceBaseExpId, traceCandExpId]);
+  const tracesReady = traces.code !== null && traces.code === activeSample?.transaction_code;
+  const baseTrace = tracesReady ? traces.base?.decision_trace ?? null : null;
+  const candTrace = tracesReady ? traces.cand?.decision_trace ?? null : null;
+  const firedRules: Array<{ name: string; contribution: number | null }> = useMemo(() => {
+    const fromTrace = (candTrace?.rules || [])
+      .filter((r) => r.triggered)
+      .map((r) => ({
+        name: r.rule_name,
+        contribution:
+          r.score_contribution === null || r.score_contribution === undefined ? null : Number(r.score_contribution),
+      }))
+      .sort((a, b) => (b.contribution ?? -1) - (a.contribution ?? -1));
+    if (fromTrace.length) return fromTrace;
+    return (activeSample?.triggered_rules || []).map((name) => ({ name, contribution: null }));
+  }, [candTrace, activeSample]);
+  const shownRules = firedRules.slice(0, 3);
+  const hiddenRules = firedRules.length - shownRules.length;
+  const noContribution = firedRules.length > 0 && firedRules.every((r) => r.contribution === null);
+  const decisionText = (d: string | null | undefined) =>
+    d === "block" ? t.s3.decisionBlock : d === "review" ? t.s3.decisionReview : d === "allow" ? t.s3.decisionAllow : t.s3.unavailable;
+  const decisionColor = (d: string | null | undefined) =>
+    d === "block" ? "text-[#4ADE80]" : d === "review" ? "text-[#F5B041]" : d === "allow" ? "text-[#F07178]" : "text-[#7E8E88]";
+  const scoreText = (v: number | null | undefined) =>
+    v === null || v === undefined ? t.s3.unavailable : new Intl.NumberFormat(numLocale, { maximumFractionDigits: 1 }).format(v);
+  const candScore = candTrace?.risk_score ?? activeSample?.new_risk_score ?? null;
+  const baseScore = baseTrace?.risk_score ?? activeSample?.old_risk_score ?? null;
+
+  // ---------------------------------------------------------------- shift radar (own SVG, 5 axes, 0–100)
+  const radarAxes = radarData
+    ? [
+        { label: t.s3.axisRecall, value: radarData[0].value },
+        { label: `${t.s3.axisRecall}*`, value: radarData[1].value },
+        { label: t.s3.axisPrecision, value: radarData[2].value },
+        { label: `${t.s3.axisPrecision}*`, value: radarData[3].value },
+        { label: `${t.s3.axisNoFalse}*`, value: radarData[4].value },
+      ]
+    : null;
+  const shiftGood = shiftState === "passed" && !shiftLowDetection && goodVerdict;
+  const radarColor = shiftGood ? "#22C55E" : shiftState === "failed" ? "#F5B041" : "#8A9A94";
+  const radarPoint = (i: number, r: number, cx: number, cy: number) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const;
+  };
+  const checkItems: Array<{ label: string; hint: string; ok: boolean | null }> = (() => {
+    const c = guardrailChecks || {};
+    const v = (k: string): boolean | null => (k in c ? (c[k] as boolean | null) : null);
+    const both = (a: boolean | null, b: boolean | null) => (a === null && b === null ? null : a !== false && b !== false);
+    return [
+      { label: t.s3.checkData, hint: t.s3.checkDataHint, ok: v("sufficient_data") },
+      { label: t.s3.checkPrecision, hint: t.s3.checkPrecisionHint, ok: v("precision_ok") },
+      { label: t.s3.checkFalse, hint: t.s3.checkFalseHint, ok: both(v("fpr_ok"), v("fp_increase_ok")) },
+      { label: t.s3.checkNotAll, hint: t.s3.checkNotAllHint, ok: v("non_degenerate") },
+    ];
+  })();
+
+  const scenarioRows = attackScenarios.filter((sc) => (sc.actual_risk_events ?? 0) > 0).slice(0, 6);
+  const scenarioShort = (key: string) =>
+    (t.s3.scenarioShort as Record<string, string>)[key] || scenarioLabel(key);
+  const fullBase = fullCmp ? (fullCmp.baseline as MetricsSummary) : null;
+  const fullCand = fullCmp ? (fullCmp.candidate as MetricsSummary) : null;
+  const fullBaseMoney = routingMoney(fullBase);
+  const fullCandMoney = routingMoney(fullCand);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
+
   const renderSide = (side: "before" | "after") => {
     const isAfter = side === "after";
     const mny = isAfter ? candMoney : baseMoney;
     const pct = isAfter ? candRecallPct : baseRecallPct;
+    // "Before" reads red only next to a confirmed improvement; otherwise both sides stay neutral
+    // or the "after" side turns red when it regressed.
     const tone = isAfter
-      ? afterTone
-      : { box: "v4-surface-inset", text: "text-rose-400", bar: "bg-[#EF4444]", track: "bg-[#EF4444]/15" };
-    const rows: Array<{ label: string; amount: number; count: number; cls: string }> = [
-      { label: t.slice.blocked, amount: mny.blockedAmount, count: mny.blockedCount, cls: "text-[#22C55E]" },
-      { label: t.slice.review, amount: mny.reviewAmount, count: mny.reviewCount, cls: "text-[#F59E0B]" },
-      { label: t.slice.allowed, amount: mny.allowedAmount, count: mny.allowedCount, cls: "text-rose-400" },
-      {
-        label: t.slice.falseDeclines,
-        amount: mny.falseDeclineAmount,
-        count: mny.falseDeclineCount,
-        cls: "text-[#CBD5E1]",
-      },
+      ? goodVerdict
+        ? { box: "bg-[#22C55E]/[0.08] shadow-[0_0_24px_rgba(34,197,94,0.10)]", title: "text-[#4ADE80]", num: "text-[#22C55E] [text-shadow:0_0_12px_rgba(34,197,94,0.5)]", bar: "bg-[#22C55E] shadow-[0_0_10px_rgba(34,197,94,0.6)]" }
+        : regressed
+          ? { box: "bg-[#C2414B]/[0.07]", title: "text-[#F07178]", num: "text-[#F07178]", bar: "bg-[#E5484D]" }
+          : { box: "bg-[#121A17]", title: "text-[#B8C4BF]", num: "text-[#E8EEEB]", bar: "bg-[#8A9A94]" }
+      : goodVerdict
+        ? { box: "bg-[#C2414B]/[0.07]", title: "text-[#F07178]", num: "text-[#F07178]", bar: "bg-[#E5484D]" }
+        : { box: "bg-[#121A17]", title: "text-[#B8C4BF]", num: "text-[#E8EEEB]", bar: "bg-[#8A9A94]" };
+    const cells: Array<{ label: string; amount: number | null; count: number | null; cls: string }> = [
+      { label: t.s3.blocked, amount: mny.blockedAmount, count: mny.blockedCount, cls: isAfter && goodVerdict ? "text-[#4ADE80]" : "text-[#E8EEEB]" },
+      { label: t.s3.review, amount: mny.available ? mny.reviewAmount : null, count: mny.available ? mny.reviewCount : null, cls: "text-[#E8EEEB]" },
+      { label: t.s3.allowed, amount: mny.allowedAmount, count: mny.allowedCount, cls: mny.allowedAmount > 0.5 ? "text-[#F07178]" : "text-[#E8EEEB]" },
+      { label: t.s3.falseShort, amount: mny.falseDeclineAmount, count: mny.falseDeclineCount, cls: mny.falseDeclineAmount > 0.5 ? "text-[#F5B041]" : "text-[#E8EEEB]" },
     ];
+    const fullTitle = isAfter ? afterTitle : beforeTitle;
     return (
-      <div className={`rounded-2xl ${isAfter ? tone.box : "v4-surface-inset"} p-4 space-y-2.5`}>
-        <div className="flex items-start justify-between gap-2">
-          <span className={`text-xs font-bold uppercase tracking-wider ${isAfter ? tone.text : "text-[#EF4444]"}`}>
-            {isAfter ? afterTitle : beforeTitle}
-          </span>
-          <span className={`text-xs font-mono shrink-0 ${isAfter ? tone.text : "text-[#94A3B8]"}`}>
-            {isAfter ? candidateVersion : baselineVersion}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
-          <span>{t.slice.autoBlockShare}</span>
-          <span className={`text-base font-bold font-mono tabular-nums ${tone.text}`}>
-            <AnimatedNumber value={pct} decimals={1} suffix="%" />
+      <div className={`rounded-[22px] ${tone.box} p-6 short:p-4 flex flex-col gap-4 short:gap-2.5`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <HintTip text={fullTitle} align="left">
+            <span className={`v-k ${tone.title}`}>
+              {isAfter ? t.s3.nowLabel : t.s3.wasLabel}
+              <span className="normal-case tracking-normal"> · {isAfter ? candidateVersion : baselineVersion}</span>
+            </span>
+          </HintTip>
+          <span className={`font-display font-bold leading-none tabular-nums text-[44px] short:text-[40px] ${tone.num}`}>
+            {pctFmt(pct)}
           </span>
         </div>
-        <div className={`h-1.5 w-full rounded-full ${tone.track} overflow-hidden`}>
+        <div className="v-track">
           <div
-            className={`h-full rounded-full ${tone.bar} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
+            className={`h-full rounded-[6px] ${tone.bar} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
             style={{ width: barsMounted ? `${Math.min(100, pct)}%` : "0%" }}
           />
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-          {rows.map((r) => (
-            <div key={r.label} className="min-w-0">
-              <div className="text-[13px] text-[#94A3B8] truncate">{r.label}</div>
-              <div className={`text-sm font-bold tabular-nums whitespace-nowrap ${r.cls}`}>
-                {formatKzt(r.amount)} <span className="text-[13px] font-medium text-[#94A3B8]">({r.count})</span>
+        <div className="grid grid-cols-2 gap-x-3.5 gap-y-4 short:gap-y-2">
+          {cells.map((c) => (
+            <div key={c.label} className="min-w-0">
+              <div className="v-lbl truncate">
+                {c.label}
+                {c.count !== null && <span className="text-[#5E6E68]"> · {intFmt(c.count)}</span>}
               </div>
+              {c.amount === null ? (
+                <HintTip text={t.s3.unavailableHint} align="left">
+                  <span className="font-display text-[19px] font-semibold text-[#7E8E88]">{t.s3.unavailable}</span>
+                </HintTip>
+              ) : (
+                <div className={`font-display text-[19px] font-semibold tabular-nums whitespace-nowrap ${c.cls}`}>
+                  {formatKzt(c.amount)}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -464,494 +594,518 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     );
   };
 
-  // Short screens: the same before/after numbers as one table, so the step fits 1366×768.
-  const renderCompactTable = () => {
-    const rows: Array<{ label: string; before: string; after: string; cls: string; bc?: number; ac?: number }> = [
-      { label: t.slice.autoBlockShare, before: `${baseRecallPct.toFixed(1)}%`, after: `${candRecallPct.toFixed(1)}%`, cls: "text-[#F1F5F9]" },
-      { label: t.slice.blocked, before: formatKzt(baseMoney.blockedAmount), after: formatKzt(candMoney.blockedAmount), cls: "text-[#22C55E]", bc: baseMoney.blockedCount, ac: candMoney.blockedCount },
-      { label: t.slice.review, before: formatKzt(baseMoney.reviewAmount), after: formatKzt(candMoney.reviewAmount), cls: "text-[#F59E0B]", bc: baseMoney.reviewCount, ac: candMoney.reviewCount },
-      { label: t.slice.allowed, before: formatKzt(baseMoney.allowedAmount), after: formatKzt(candMoney.allowedAmount), cls: "text-rose-400", bc: baseMoney.allowedCount, ac: candMoney.allowedCount },
-      { label: t.slice.falseDeclines, before: formatKzt(baseMoney.falseDeclineAmount), after: formatKzt(candMoney.falseDeclineAmount), cls: "text-[#CBD5E1]", bc: baseMoney.falseDeclineCount, ac: candMoney.falseDeclineCount },
-    ];
-    return (
-      <div className="space-y-1.5">
-        <div className="text-[13px] leading-snug space-y-0.5">
-          <div className="text-[#EF4444] font-semibold">
-            {beforeTitle} · <span className="font-mono">{baselineVersion}</span>
-          </div>
-          <div className={`${afterTone.text} font-semibold`}>
-            {afterTitle} · <span className="font-mono">{candidateVersion}</span>
-          </div>
-        </div>
-        <table className="w-full text-[13px] tabular-nums">
-          <thead>
-            <tr className="text-[13px] uppercase tracking-wider text-[#94A3B8]">
-              <th className="text-left font-medium py-0.5"></th>
-              <th className="text-right font-semibold py-0.5 text-[#EF4444]">{t.v5.beforeTitle}</th>
-              <th className={`text-right font-semibold py-0.5 ${afterTone.text}`}>{t.v5.afterTitle}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.label} className="border-t border-white/[0.05]">
-                <td className="py-1 pr-2 text-[13px] text-[#94A3B8] leading-tight">{r.label}</td>
-                <td className={`py-1 text-right font-semibold whitespace-nowrap ${r.cls}`}>
-                  {r.before}
-                  {r.bc !== undefined && <span className="ml-1 text-[13px] font-medium text-[#94A3B8]">({r.bc})</span>}
-                </td>
-                <td className={`py-1 pl-2 text-right font-semibold whitespace-nowrap ${r.cls}`}>
-                  {r.after}
-                  {r.ac !== undefined && <span className="ml-1 text-[13px] font-medium text-[#94A3B8]">({r.ac})</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  };
-
   return (
-    <div className="space-y-6 short:space-y-3 v5-step-enter">
-      {rejectedRegression && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-[#EF4444]/40 bg-[#EF4444]/10 p-4 short:p-2.5 flex items-start gap-3"
+    <div className="max-w-[1440px] mx-auto flex flex-col gap-[22px] short:gap-3 v5-step-enter">
+      {/* ---------------------------------------------------------------- summary row */}
+      <section
+        aria-label={t.s3.summaryTitle}
+        className="v4-surface flex flex-wrap items-center justify-between gap-x-6 short:gap-x-7 gap-y-4 px-7 py-8 short:px-6 short:py-4 [&>*]:shrink-0"
+      >
+        <HintTip
+          text={
+            <span>
+              <strong className="block mb-1">{verdictLabel(verdictKey)}</strong>
+              {verdictNote}
+            </span>
+          }
+          side="bottom"
+          align="left"
         >
-          <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
-          <div className="space-y-1 min-w-0">
-            <div className="text-sm font-bold text-rose-400">
-              {verdictLabel("rejected_regression")}
-            </div>
-            <p className="text-xs text-[#CBD5E1]">{t.v5.regressionNote}</p>
-          </div>
-        </div>
-      )}
-
-      {noImprovement && (
-        <div
-          role="status"
-          className="rounded-2xl border border-[#E3AD56]/40 bg-[#E3AD56]/10 p-4 short:p-2.5 flex items-start gap-3"
-        >
-          <AlertTriangle className="h-5 w-5 text-[#E3AD56] shrink-0 mt-0.5" />
-          <div className="space-y-1 min-w-0">
-            <div className="text-sm font-bold text-[#E3AD56]">
-              {verdictLabel("no_improvement_found")}
-            </div>
-            <p className="text-xs text-[#CBD5E1]">{t.v5.noImprovementNote}</p>
-          </div>
-        </div>
-      )}
-      {activeVerdict === "mixed" && (
-        <div
-          role="status"
-          className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 short:py-2 flex items-start gap-3"
-        >
-          <AlertTriangle className="h-5 w-5 text-[#F59E0B] shrink-0 mt-0.5" />
-          <p className="text-sm font-semibold text-[#F59E0B]">{t.slice.verdictMixed}</p>
-        </div>
-      )}
-      <div className="text-sm text-[#CBD5E1]">
-        <strong className="text-[#F1F5F9]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</strong>
-        {scope.split_name === "evaluation" && (
-          <span className="text-[#94A3B8]"> {t.slice.heldOutNote}</span>
-        )}
-      </div>
-      {/* 3-Column Executive Dashboard Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 short:gap-4 items-stretch">
-        {/* COLUMN 1: Сравнение эффективности (Clickable) */}
-        <section
-          role="button"
-          tabIndex={0}
-          onClick={() => setActiveModal("efficiency")}
-          onKeyDown={(e) => e.key === "Enter" && setActiveModal("efficiency")}
-          className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
-        >
-          <div className="space-y-5 short:space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#F1F5F9] tracking-tight">
-                {t.v5.efficiencyColTitle}
-              </h2>
-              <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
-            </div>
-
-            <div className="space-y-5 short:hidden">
-              {renderSide("before")}
-              {renderSide("after")}
-            </div>
-            {/* Short screens (1366×768): the same numbers as a before/after table. */}
-            <div className="hidden short:block">{renderCompactTable()}</div>
-          </div>
-
-          {/* Bottom Summary: +X ₸ спасено & FPR */}
-          <div className="v4-surface-inset p-4 short:px-3 short:py-2 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs text-[#94A3B8]">
-                {preventedDeltaSign < 0 ? t.v5.preventedLessLabel : t.v4h.bizSavedMore}
-              </div>
-              <div className={`text-xl font-bold ${preventedDeltaClass} tabular-nums whitespace-nowrap`}>
-                {preventedDeltaPrefix}
-                <AnimatedNumber value={Math.abs(preventedDeltaAmt)} formatter={formatKzt} />{" "}
-                <span className="text-sm font-semibold">{preventedDeltaSuffix}</span>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-xs text-[#94A3B8]">{t.slice.falseDeclines} (FPR)</div>
-              <div className="text-lg font-bold text-[#F1F5F9] font-mono tabular-nums whitespace-nowrap">
-                <AnimatedNumber value={candFprPct} decimals={2} suffix="%" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* COLUMN 2: Интерактивный симулятор «Live Attack» (Clickable card header/body; select & button stopPropagation) */}
-        <section
-          role="button"
-          tabIndex={0}
-          onClick={() => activeSample && setActiveModal("attack")}
-          onKeyDown={(e) => e.key === "Enter" && activeSample && setActiveModal("attack")}
-          className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3 cursor-pointer hover:bg-[#161E1B]/90 transition-colors group min-w-0"
-        >
-          <div className="space-y-4 short:space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#22C55E]">
-                  <Zap className="h-3.5 w-3.5" />
-                  <span>LIVE ATTACK</span>
-                </div>
-                <h2 className="text-base font-bold text-[#F1F5F9] tracking-tight">
-                  {t.v5.liveAttackTitle}
-                </h2>
-              </div>
-              {activeSample && (
-                <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0 mt-1" />
-              )}
-            </div>
-
-            {liveSamples.length === 0 ? (
-              <div className="v4-surface-inset p-4 text-sm text-[#94A3B8]">
-                {t.v5.liveAttackNoSample}
-              </div>
-            ) : (
-              <>
-                <div
-                  className="space-y-3 short:space-y-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <select
-                    aria-label={t.v5.liveAttackTitle}
-                    value={selectedIdx}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => {
-                      setSelectedIdx(Number(e.target.value));
-                      setAttackPhase("idle");
-                    }}
-                    className="lab-input pr-10 text-[13px] font-medium truncate"
-                  >
-                    {liveSamples.map((s, idx) => (
-                      <option key={s.transaction_code} value={idx}>
-                        {scenarioLabel(s.scenario_type)} · {formatKzt(s.amount_kzt)}
-                      </option>
-                    ))}
-                  </select>
-
-                  <p className="text-xs short:text-[13px] text-[#94A3B8] leading-relaxed short:leading-snug">{t.v5.liveAttackReplayNote}</p>
-
-                  <button
-                    type="button"
-                    disabled={attackPhase === "flowing"}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleLaunchAttack();
-                    }}
-                    className="btn-primary w-full py-3 short:py-2 text-sm font-bold tracking-wide inline-flex items-center justify-center gap-2"
-                  >
-                    {attackPhase === "flowing" ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>{t.v5.liveAttackRunning}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4" />
-                        <span>{t.v5.liveAttackRunBtn}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Animated Branching Flow SVG */}
-                <div className="v4-surface-inset p-4 short:p-3 space-y-3 short:space-y-1.5">
-                  <svg viewBox="0 0 320 110" className="w-full h-24 short:h-11 overflow-visible">
-                    <circle cx="22" cy="55" r="7" fill="#94A3B8" />
-                    <text x="12" y="82" fill="#94A3B8" fontSize="10" fontFamily="monospace">
-                      {activeSample?.transaction_code || "TXN"}
-                    </text>
-
-                    <path
-                      d="M 30 55 C 100 55, 110 22, 190 22 L 296 22"
-                      fill="none"
-                      stroke={attackPhase === "idle" ? "#334155" : "#EF4444"}
-                      strokeWidth="2"
-                      strokeDasharray="5 5"
-                      className={attackPhase === "flowing" ? "v5-flow-line-active" : ""}
-                    />
-                    <circle
-                      cx="300"
-                      cy="22"
-                      r="6"
-                      fill={attackPhase === "done" ? "#EF4444" : "#334155"}
-                    />
-
-                    <path
-                      d="M 30 55 C 100 55, 110 88, 190 88 L 296 88"
-                      fill="none"
-                      stroke={attackPhase === "idle" ? "#334155" : "#22C55E"}
-                      strokeWidth="2"
-                      strokeDasharray="5 5"
-                      className={attackPhase === "flowing" ? "v5-flow-line-active" : ""}
-                    />
-                    <circle
-                      cx="300"
-                      cy="88"
-                      r="6"
-                      fill={attackPhase === "done" ? "#22C55E" : "#334155"}
-                    />
-                  </svg>
-
-                  {/* Top Result: БЫЛО: ПРОПУЩЕНО */}
-                  <div
-                    className={`rounded-xl px-4 py-3 short:py-1 transition-all duration-300 ${
-                      attackPhase === "done"
-                        ? "bg-[#EF4444]/15 opacity-100"
-                        : "bg-[#121816]/60 opacity-50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-rose-400">
-                      <span className="inline-flex items-center gap-1.5">
-                        <ShieldAlert className="h-4 w-4 shrink-0" />
-                        <span>{t.v5.liveAttackOldStatus}</span>
-                      </span>
-                      <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-                        {activeSample ? formatKzt(activeSample.amount_kzt) : "—"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Bottom Result: СТАЛО: ЗАБЛОКИРОВАНО */}
-                  <div
-                    className={`rounded-xl px-4 py-3 short:py-1 space-y-1 short:space-y-0 transition-all duration-300 ${
-                      attackPhase === "done"
-                        ? "bg-[#16A34A]/15 opacity-100"
-                        : "bg-[#121816]/60 opacity-50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#22C55E]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="h-4 w-4 shrink-0" />
-                        <span>{t.v5.liveAttackNewStatus}</span>
-                      </span>
-                    </div>
-                    {attackPhase === "done" && activeSample && (
-                      <div className="text-xs text-[#CBD5E1]">
-                        {t.v5.liveAttackRulesFired}{" "}
-                        <strong className="text-[#F1F5F9]">
-                          {activeSample.triggered_rules.length > 0
-                            ? activeSample.triggered_rules.slice(0, 2).map(ruleLabel).join(", ")
-                            : t.v34.mechThreshold}
-                        </strong>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* COLUMN 3: Устойчивость и сценарии (Two independently clickable zones) */}
-        <section className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-5 short:gap-3">
-          {/* Upper: Adversarial Shift Check + RadarChart (Clickable) */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveModal("shift")}
-            onKeyDown={(e) => e.key === "Enter" && setActiveModal("shift")}
-            className="space-y-3 cursor-pointer rounded-2xl p-2 -m-2 hover:bg-[#161E1B]/80 transition-colors group"
+          <span
+            role="status"
+            className={`font-label inline-flex items-center gap-2 rounded-full px-[18px] py-2.5 text-[16px] short:text-[14px] font-bold uppercase tracking-[0.1em] whitespace-nowrap ${verdictTone.pill}`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                {t.slice.stabilityTitle}
-              </span>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[13px] font-bold ${shiftBadgeClass}`}
-                >
-                  {shiftState === "passed" ? (
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                  ) : shiftState === "failed" ? (
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                  ) : null}
-                  <span>{shiftBadgeLabel}</span>
-                </span>
-                <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
-              </div>
-            </div>
+            <span aria-hidden="true">{verdictTone.mark}</span>
+            {(t.s3.verdictShort as Record<string, string>)[verdictKey] || verdictLabel(verdictKey)}
+          </span>
+        </HintTip>
 
-            <div className="v4-surface-inset p-3 short:p-2 flex items-center gap-3">
-              {radarData && (
-              <div className="w-36 h-28 short:w-24 short:h-20 shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="58%" data={radarData}>
-                    <PolarGrid stroke="rgba(148, 163, 184, 0.18)" />
-                    {/* Thumbnail: axis labels are shown in the detail modal, where they fit. */}
-                    <PolarAngleAxis dataKey="metric" tick={false} />
-                    <Radar
-                      dataKey="value"
-                      stroke="#22C55E"
-                      fill="#16A34A"
-                      fillOpacity={0.35}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-              )}
-              <div className="space-y-1 text-sm">
-                <div className={`font-bold ${shiftState === "not_run" ? "text-[#94A3B8]" : "text-[#F1F5F9]"}`}>
-                  {shiftState === "passed"
-                    ? t.slice.stabilityHeadStable
-                    : shiftState === "failed"
-                      ? t.slice.stabilityHeadSensitive
-                      : t.v5.shiftNotRun}
-                </div>
-                <p className="text-xs short:text-[13px] text-[#94A3B8] leading-relaxed short:leading-snug">
-                  {shiftState === "not_run" ? t.v5.shiftNotRunNote : t.slice.stabilityDesc}
-                </p>
-              </div>
-            </div>
+        <div className="min-w-0">
+          <div className="v-lbl whitespace-nowrap">{t.s3.autoBlock}</div>
+          <div className="font-display font-bold leading-[1.1] whitespace-nowrap tabular-nums text-[52px] short:text-[44px]">
+            <span className="text-[34px] short:text-[28px] text-[#5E6E68]">{pctFmt(baseRecallPct)}</span>
+            <span className="text-[34px] short:text-[28px] text-[#5E6E68] mx-3">→</span>
+            <span className={candAutoTone}>{pctFmt(candRecallPct)}</span>
           </div>
+        </div>
 
-          {/* Lower: СТАТИСТИКА ПО СЦЕНАРИЯМ (Clickable) */}
+        <div className="min-w-0">
+          <div className="v-lbl whitespace-nowrap">{extraLabel}</div>
+          <div className={`font-display font-bold leading-[1.1] whitespace-nowrap tabular-nums text-[40px] short:text-[32px] ${extraTone}`}>
+            {preventedDeltaPrefix}
+            {formatKzt(Math.abs(preventedDeltaAmt))}
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <div className="v-lbl whitespace-nowrap">{t.s3.falseBlocks}</div>
           <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setActiveModal("scenarios")}
-            onKeyDown={(e) => e.key === "Enter" && setActiveModal("scenarios")}
-            className="space-y-2.5 cursor-pointer rounded-2xl p-2 -m-2 hover:bg-[#161E1B]/80 transition-colors group"
+            className={`font-display font-bold leading-[1.1] whitespace-nowrap tabular-nums text-[40px] short:text-[32px] ${
+              cand.false_positives > 0 ? "text-[#F5B041]" : "text-[#E8EEEB]"
+            }`}
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                {t.v5.scenarioStatsTitle}
-              </span>
-              <Maximize2 className="h-4 w-4 text-[#64748B] group-hover:text-[#22C55E] transition-colors shrink-0" />
-            </div>
-
-            <div className="space-y-2 short:space-y-1">
-              {attackScenarios.length === 0 && (
-                <div className="text-xs text-[#94A3B8]">{t.v5.noScenarioData}</div>
-              )}
-              {attackScenarios.map((sc) => {
-                // Recall is undefined for a scenario with no real threats: show a dash, not 0%.
-                const hasRecall = (sc.actual_risk_events ?? 0) > 0 && sc.candidate_recall !== null && sc.candidate_recall !== undefined;
-                const afterPct = hasRecall ? (sc.candidate_recall as number) * 100 : 0;
-                const deltaPct = hasRecall ? (sc.recall_delta ?? 0) * 100 : 0;
-                return (
-                  <div key={sc.scenario_type} className="space-y-1 short:space-y-0.5">
-                    <div className="flex items-center justify-between gap-2 text-xs short:text-[13px] short:leading-4">
-                      <span className="text-[#CBD5E1] font-medium truncate">
-                        {scenarioLabel(sc.scenario_type)}
-                      </span>
-                      <span className="font-mono tabular-nums shrink-0 whitespace-nowrap">
-                        <span className="text-[#F1F5F9] font-semibold">
-                          {hasRecall ? `${afterPct.toFixed(0)}%` : "—"}
-                        </span>
-                        {deltaPct > 0.5 && (
-                          <span className="text-[#22C55E] font-bold ml-1.5">
-                            +{deltaPct.toFixed(0)}%
-                          </span>
-                        )}
-                        {deltaPct < -0.5 && (
-                          <span className="text-rose-400 font-bold ml-1.5">
-                            −{Math.abs(deltaPct).toFixed(0)}%
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="h-1.5 short:h-1 w-full rounded-full bg-[#0B100E] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${deltaPct < -0.5 ? "bg-rose-400" : "bg-[#22C55E]"} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
-                        style={{ width: barsMounted ? `${Math.min(100, afterPct)}%` : "0%" }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            {intFmt(cand.false_positives)}
+            <span className={`text-[20px] short:text-[17px] ${cand.false_positives > 0 ? "text-[#B7791F]" : "text-[#5E6E68]"}`}>
+              {" "}· {pctFmt(candFprPct, 2)}
+            </span>
           </div>
-        </section>
-      </div>
-
-      {fullCmp && fullScope && (
-        <section className="v4-surface px-6 py-4 short:px-4 short:py-2.5">
-          {/* Title on its own line on tall screens; inline with the numbers on short ones. */}
-          <div className="flex flex-wrap gap-x-8 gap-y-1.5 short:gap-x-5 short:gap-y-0.5 text-sm short:text-[13px] tabular-nums">
-            <div className="basis-full short:basis-auto font-semibold text-[#CBD5E1] pb-1 short:pb-0">
-              {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
-            </div>
-            {(() => {
-              const fb = routingMoney(fullCmp.baseline as MetricsSummary);
-              const fc = routingMoney(fullCmp.candidate as MetricsSummary);
-              const items: Array<[string, string, string, string]> = [
-                [
-                  t.slice.autoBlockShare,
-                  `${((fullCmp.baseline as MetricsSummary).recall * 100).toFixed(1)}%`,
-                  `${((fullCmp.candidate as MetricsSummary).recall * 100).toFixed(1)}%`,
-                  "text-[#F1F5F9]",
-                ],
-                [t.slice.blocked, formatKzt(fb.blockedAmount), formatKzt(fc.blockedAmount), "text-[#22C55E]"],
-                [t.slice.review, formatKzt(fb.reviewAmount), formatKzt(fc.reviewAmount), "text-[#F59E0B]"],
-                [t.slice.allowed, formatKzt(fb.allowedAmount), formatKzt(fc.allowedAmount), "text-rose-400"],
-                [
-                  t.slice.falseDeclines,
-                  formatKzt(fb.falseDeclineAmount),
-                  formatKzt(fc.falseDeclineAmount),
-                  "text-[#CBD5E1]",
-                ],
-              ];
-              return items.map(([label, from, to, cls]) => (
-                <span key={label}>
-                  <span className="text-[#94A3B8]">{label}: </span>
-                  <strong className={cls}>
-                    {from} → {to}
-                  </strong>
-                </span>
-              ));
-            })()}
-          </div>
-        </section>
-      )}
-
-      {/* Bottom Action Bar */}
-      <div className="relative flex flex-wrap items-center justify-center gap-4 pt-2 short:pt-0">
-        <a
-          href={api.exportUrl(evalCandExpId, "html")}
-          target="_blank"
-          rel="noreferrer"
-          className="btn-primary px-7 py-3.5 short:py-2.5 text-sm font-bold tracking-wide inline-flex items-center gap-2.5"
-        >
-          <FileText className="h-4 w-4" />
-          <span>{t.v5.downloadDetailHtml}</span>
-        </a>
+          <div className="v-lbl mt-0.5">{fillTemplate(t.s3.wasN, { n: intFmt(base.false_positives) })}</div>
+        </div>
 
         <button
           type="button"
-          onClick={onBackToStart}
-          className="btn-subtle lg:absolute lg:right-0 px-5 py-3 short:py-2 text-sm font-semibold inline-flex items-center gap-2"
+          onClick={() => setSummaryOpen(true)}
+          className="text-right font-display text-[14px] leading-snug text-[#5E6E68] hover:text-[#B8C4BF] transition-colors"
+          title={t.s3.more}
         >
-          <RotateCcw className="h-4 w-4 text-[#22C55E]" />
-          <span>{t.v5.backToStartBtn}</span>
+          <span className="block whitespace-nowrap">{sliceLine1}</span>
+          <span className="block whitespace-nowrap text-[13px]">
+            {intFmt(scope.transaction_count)} {t.slice.opsUnit}
+          </span>
+          <span className="block whitespace-nowrap text-[13px]">
+            {intFmt(scope.actual_risk_events)} {t.slice.riskyUnit}
+          </span>
+          <span className="block text-[13px] text-[#7E8E88] underline decoration-dotted underline-offset-4 mt-1">{t.s3.more}</span>
         </button>
+      </section>
+
+      {/* ---------------------------------------------------------------- three columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 short:gap-3 items-stretch">
+        {/* Column 1: before / after */}
+        <section className="v4-surface relative p-7 short:p-4 flex flex-col gap-5 short:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveModal("efficiency")}
+            aria-label={`${t.v5.efficiencyColTitle} — ${t.s3.more}`}
+            title={t.s3.more}
+            className="absolute right-3 top-3 p-1.5 rounded-xl text-[#5E6E68] hover:text-[#4ADE80] transition-colors"
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+          {renderSide("before")}
+          {renderSide("after")}
+        </section>
+
+        {/* Column 2: attack replay from the decision trace */}
+        <section className="v4-surface p-7 short:p-4 flex flex-col gap-[18px] short:gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <span className="v-k">{t.s3.attackTitle}</span>
+              <HintTip text={t.s3.attackHint} align="left" />
+            </span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              {liveSamples.length > 0 && (
+                <select
+                  aria-label={t.s3.attackTitle}
+                  value={selectedIdx}
+                  onChange={(e) => {
+                    setSelectedIdx(Number(e.target.value));
+                    setAttackPhase("idle");
+                  }}
+                  className="min-w-0 max-w-[190px] short:max-w-[150px] truncate bg-transparent font-display text-[14px] text-[#B8C4BF] hover:text-[#E8EEEB] focus:outline-none cursor-pointer text-right"
+                >
+                  {liveSamples.map((s, idx) => (
+                    <option key={s.transaction_code} value={idx} className="bg-[#0D1412]">
+                      {scenarioShort(s.scenario_type)} · {formatKzt(s.amount_kzt)}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {activeSample && (
+                <button
+                  type="button"
+                  onClick={() => setActiveModal("attack")}
+                  aria-label={`${t.s3.attackTitle} — ${t.s3.more}`}
+                  title={t.s3.more}
+                  className="p-1.5 rounded-xl text-[#5E6E68] hover:text-[#4ADE80] transition-colors shrink-0"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {!activeSample ? (
+            <div className="flex-1 flex items-center justify-center rounded-[22px] bg-[#121A17] p-6 text-center text-[15px] text-[#7E8E88]">
+              {t.v5.liveAttackNoSample}
+            </div>
+          ) : (
+            <>
+              <svg
+                key={replayKey}
+                viewBox="0 0 460 184"
+                className={`w-full h-auto ${attackPhase === "flowing" ? "v-replay" : ""}`}
+                role="img"
+                aria-label={`${scoreText(candScore)} / ${
+                  candTrace?.decision_threshold ?? t.s3.unavailable
+                } — ${decisionText(candTrace?.decision)}`}
+              >
+                {(() => {
+                  // Font sizes are in viewBox units: the graph is drawn at ~0.8 scale, so 16 ≈ 13 px on screen.
+                  const n = Math.max(1, shownRules.length);
+                  const ys = n === 1 ? [92] : n === 2 ? [56, 128] : [30, 92, 154];
+                  const lineColor =
+                    candTrace?.decision === "block" ? "#22C55E" : candTrace?.decision === "review" ? "#F5B041" : "#8A9A94";
+                  const fmt1 = (v: number) => new Intl.NumberFormat(numLocale, { maximumFractionDigits: 1 }).format(v);
+                  return (
+                    <>
+                      <g fill="none" stroke={lineColor} strokeWidth="3.5" strokeLinecap="round" opacity="0.8">
+                        {ys.map((y) => (
+                          <path key={`l${y}`} className="v-replay-path" d={y === 92 ? "M58 92H140" : `M58 92C108 92 108 ${y} 140 ${y}`} />
+                        ))}
+                        {ys.map((y) => (
+                          <path key={`r${y}`} className="v-replay-path v-replay-late" d={y === 92 ? "M336 92H384" : `M336 ${y}C366 ${y} 366 92 384 92`} />
+                        ))}
+                      </g>
+                      <circle cx="40" cy="92" r="16" fill="#141D1A" stroke="#5E6E68" strokeWidth="3" />
+                      <text x="40" y="134" textAnchor="middle" fontSize="16" fill="#7E8E88" style={{ fontFamily: "var(--v-text-font)" }}>
+                        {t.s3.operation}
+                      </text>
+                      <g fontSize="16" fill="#C8D2CE" style={{ fontFamily: "var(--v-text-font)" }}>
+                        {shownRules.length === 0 ? (
+                          <text x="148" y="97">{t.s3.onlyThreshold.length > 22 ? `${t.s3.onlyThreshold.slice(0, 21)}…` : t.s3.onlyThreshold}</text>
+                        ) : (
+                          shownRules.map((r, i) => {
+                            const label = ruleLabel(r.name);
+                            const max = r.contribution === null ? 22 : 13;
+                            return (
+                              <text key={r.name} x="148" y={ys[i] + 5}>
+                                <title>{label}</title>
+                                {label.length > max ? `${label.slice(0, max - 1)}…` : label}
+                              </text>
+                            );
+                          })
+                        )}
+                      </g>
+                      <g fontSize="16" fontWeight="700" fill={goodVerdict ? "#4ADE80" : "#C8D2CE"} style={{ fontFamily: "var(--v-display)" }}>
+                        {shownRules.map((r, i) =>
+                          r.contribution === null ? null : (
+                            <text key={r.name} x="330" y={ys[i] + 5} textAnchor="end">
+                              +{fmt1(r.contribution)}
+                            </text>
+                          )
+                        )}
+                      </g>
+                      {hiddenRules > 0 && (
+                        <text x="148" y="182" fontSize="16" fill="#7E8E88" style={{ fontFamily: "var(--v-text-font)" }}>
+                          {fillTemplate(t.s3.moreRules, { n: hiddenRules })}
+                        </text>
+                      )}
+                      <circle
+                        cx="414"
+                        cy="92"
+                        r="30"
+                        fill="#0F1F17"
+                        stroke={lineColor}
+                        strokeWidth="4"
+                        className="v-replay-score"
+                        style={{ filter: candTrace?.decision === "block" ? "drop-shadow(0 0 10px rgba(34,197,94,.7))" : undefined }}
+                      />
+                      <text x="414" y="99" textAnchor="middle" fontSize="20" fontWeight="700" fill="#E8EEEB" style={{ fontFamily: "var(--v-display)" }}>
+                        {scoreText(candScore)}
+                      </text>
+                      <text x="414" y="146" textAnchor="middle" fontSize="16" fill="#7E8E88" style={{ fontFamily: "var(--v-display)" }}>
+                        {candTrace?.decision_threshold === null || candTrace?.decision_threshold === undefined
+                          ? t.s3.thresholdNA
+                          : `${t.s3.threshold} ${scoreText(candTrace.decision_threshold)}`}
+                      </text>
+                    </>
+                  );
+                })()}
+              </svg>
+              {noContribution && <div className="v-lbl -mt-2">{t.s3.bbNoContribution}</div>}
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {([
+                  { label: t.s3.wasLabel, tr: baseTrace, score: baseScore },
+                  { label: t.s3.nowLabel, tr: candTrace, score: candScore },
+                ] as const).map((p) => (
+                  <div key={p.label} className="rounded-2xl bg-[#121A17] p-4 short:p-3 min-w-0">
+                    <div className={`font-label text-[13px] font-bold uppercase leading-tight ${decisionColor(p.tr?.decision)}`}>
+                      {p.label}: {decisionText(p.tr?.decision)}
+                    </div>
+                    <div className="font-display text-[28px] short:text-[24px] font-bold text-[#E8EEEB] mt-1.5 tabular-nums whitespace-nowrap">
+                      {scoreText(p.score)}
+                      <span className="text-[15px] text-[#5E6E68]">
+                        {" "}/ {p.tr?.decision_threshold === null || p.tr?.decision_threshold === undefined ? t.s3.unavailable : scoreText(p.tr.decision_threshold)}
+                      </span>
+                    </div>
+                    <div className="v-lbl mt-0.5">{t.s3.score} / {t.s3.threshold}</div>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={attackPhase === "flowing"}
+                onClick={() => {
+                  setReplayKey((k) => k + 1);
+                  handleLaunchAttack();
+                }}
+                className="btn-primary mt-auto w-full rounded-[18px] py-5 short:py-3 text-[16px] short:text-[15px] tracking-[0.08em] uppercase"
+              >
+                {attackPhase === "flowing" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-current" />}
+                <span>{attackPhase === "flowing" ? t.s3.replaying : t.s3.replay}</span>
+              </button>
+            </>
+          )}
+        </section>
+
+        {/* Column 3: shift ±15%, checklist, scenarios */}
+        <section className="v4-surface p-7 short:p-4 flex flex-col gap-[18px] short:gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <span className="v-k">{t.s3.shiftTitle}</span>
+              <HintTip text={shiftState === "not_run" ? t.v5.shiftNotRunNote : t.slice.stabilityDesc} align="left" />
+            </span>
+            <div className="flex items-center gap-1.5">
+              <HintTip text={shiftBadgeLabel} align="right">
+              <span
+                className={`font-label inline-flex items-center rounded-full px-3 py-1.5 text-[13px] font-bold uppercase tracking-[0.04em] whitespace-nowrap ${
+                  shiftGood
+                    ? "bg-[#22C55E]/[0.14] text-[#4ADE80]"
+                    : shiftState === "failed"
+                      ? "bg-[#F5B041]/[0.14] text-[#F5B041]"
+                      : "bg-[#17221E] text-[#B8C4BF]"
+                }`}
+              >
+                {shiftState === "passed"
+                  ? shiftLowDetection
+                    ? t.s3.shiftStableLow
+                    : t.s3.shiftStable
+                  : shiftState === "failed"
+                    ? t.s3.shiftSensitive
+                    : t.s3.shiftNotRun}
+              </span>
+              </HintTip>
+              <button
+                type="button"
+                onClick={() => setActiveModal("shift")}
+                aria-label={`${t.s3.shiftTitle} — ${t.s3.more}`}
+                title={t.s3.more}
+                className="p-1.5 rounded-xl text-[#5E6E68] hover:text-[#4ADE80] transition-colors"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            {radarAxes ? (
+              <div className="flex-1 min-w-0">
+                <svg viewBox="0 0 320 196" className="w-full h-auto" role="img" aria-label={t.s3.shiftTitle}>
+                  {[1, 0.5].map((k) => (
+                    <polygon
+                      key={k}
+                      points={[0, 1, 2, 3, 4].map((i) => radarPoint(i, 56 * k, 160, 100).join(",")).join(" ")}
+                      fill="none"
+                      stroke={k === 1 ? "#1F2B27" : "#18231F"}
+                      strokeWidth="2"
+                    />
+                  ))}
+                  <polygon
+                    points={radarAxes.map((ax, i) => radarPoint(i, (56 * Math.max(0, Math.min(100, ax.value))) / 100, 160, 100).join(",")).join(" ")}
+                    fill={radarColor}
+                    fillOpacity="0.22"
+                    stroke={radarColor}
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                  />
+                  <g fontSize="16" fill="#8A9A94" style={{ fontFamily: "var(--v-text-font)" }}>
+                    {radarAxes.map((ax, i) => {
+                      const [x, y] = radarPoint(i, 62, 160, 100);
+                      const anchor = i === 0 ? "middle" : i === 1 || i === 2 ? "start" : "end";
+                      const dy = i === 0 ? -4 : i === 2 || i === 3 ? 16 : 5;
+                      return (
+                        <text key={ax.label} x={i === 0 ? x : i === 1 ? x + 2 : i === 4 ? x - 2 : x} y={y + dy} textAnchor={anchor}>
+                          <title>{`${ax.label}: ${pctFmt(ax.value)}`}</title>
+                          {ax.label}
+                        </text>
+                      );
+                    })}
+                  </g>
+                </svg>
+                <div className="v-lbl text-center -mt-1">{t.s3.shiftMark}</div>
+              </div>
+            ) : (
+              <div className="flex-1 rounded-[22px] bg-[#121A17] p-4 text-[14px] text-[#7E8E88]">{t.v5.shiftNotRun}</div>
+            )}
+            <ul className="font-label flex flex-col gap-2.5 short:gap-1.5 text-[15px] short:text-[14px] text-[#B8C4BF] min-w-0">
+              {checkItems.map((c) => (
+                <li key={c.label}>
+                  <HintTip text={`${c.hint}${c.ok === null ? ` — ${t.s3.checkNA}` : ""}`} align="right">
+                    <span className="whitespace-nowrap">
+                      <span
+                        aria-hidden="true"
+                        className={c.ok === null ? "text-[#5E6E68]" : c.ok ? (goodVerdict ? "text-[#4ADE80]" : "text-[#B8C4BF]") : "text-[#F07178]"}
+                      >
+                        {c.ok === null ? "–" : c.ok ? "✓" : "✕"}
+                      </span>{" "}
+                      {c.label}
+                    </span>
+                  </HintTip>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal("scenarios")}
+            className="v-k text-left hover:text-[#B8C4BF] transition-colors"
+            title={t.s3.more}
+          >
+            {t.s3.scenariosTitle}
+          </button>
+          <div className="flex flex-col gap-3 short:gap-2">
+            {scenarioRows.length === 0 && <div className="v-lbl">{t.v5.noScenarioData}</div>}
+            {scenarioRows.map((sc) => {
+              const b = (sc.baseline_recall ?? 0) * 100;
+              const c = (sc.candidate_recall ?? 0) * 100;
+              const up = c >= b;
+              const grey = up ? b : c;
+              const diff = Math.abs(c - b);
+              return (
+                <div key={sc.scenario_type} className="flex items-center gap-2.5 text-[15px] short:text-[14px]">
+                  <span className="w-[110px] short:w-[96px] shrink-0 truncate text-[#B8C4BF]" title={scenarioLabel(sc.scenario_type)}>
+                    {scenarioShort(sc.scenario_type)}
+                  </span>
+                  <div className="v-track flex-1 flex">
+                    <div className="h-full bg-[#3A4844]" style={{ width: barsMounted ? `${grey}%` : "0%", transition: "width 800ms" }} />
+                    <div
+                      className={`h-full ${up ? (goodVerdict ? "bg-[#22C55E]" : "bg-[#8A9A94]") : "bg-[#E5484D]"}`}
+                      style={{ width: barsMounted ? `${diff}%` : "0%", transition: "width 800ms" }}
+                    />
+                  </div>
+                  <span className="font-display w-[88px] short:w-[80px] shrink-0 text-right text-[14px] short:text-[13px] text-[#E8EEEB] tabular-nums whitespace-nowrap">
+                    {Math.round(b)}→{Math.round(c)}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
+
+      {/* ---------------------------------------------------------------- full set + actions */}
+      <section className="v4-surface flex flex-wrap items-center gap-x-8 short:gap-x-6 gap-y-3 px-7 py-5 short:px-5 short:py-3 text-[17px] short:text-[15px]">
+        {fullBase && fullCand && fullScope ? (
+          <button
+            type="button"
+            onClick={() => setSummaryOpen(true)}
+            className="contents text-left"
+            title={t.s3.fullSetHint}
+          >
+            <span className="v-k whitespace-nowrap">
+              {t.s3.fullSet} · {intFmt(fullScope.transaction_count)}
+            </span>
+            <span className="font-display text-[24px] short:text-[21px] font-bold whitespace-nowrap tabular-nums">
+              {pctFmt(fullBase.recall * 100)} <span className="text-[#5E6E68]">→</span>{" "}
+              <span className={goodVerdict ? "text-[#22C55E]" : fullCand.recall < fullBase.recall ? "text-[#F07178]" : "text-[#E8EEEB]"}>
+                {pctFmt(fullCand.recall * 100)}
+              </span>
+            </span>
+            <span className="font-display text-[#B8C4BF] whitespace-nowrap tabular-nums">
+              {t.s3.noReviewShort} {moneyShort(fullBaseMoney.allowedAmount)} → {moneyShort(fullCandMoney.allowedAmount)}
+            </span>
+            <span className={`font-display whitespace-nowrap tabular-nums ${fullCand.false_positives > 0 ? "text-[#F5B041]" : "text-[#B8C4BF]"}`}>
+              {t.s3.falseLower} {intFmt(fullBase.false_positives)} → {intFmt(fullCand.false_positives)}
+            </span>
+          </button>
+        ) : scope.split_name === "all" ? (
+          <span className="inline-flex items-baseline gap-3">
+            <span className="v-k whitespace-nowrap">
+              {t.s3.fullSet} · {intFmt(scope.transaction_count)}
+            </span>
+            <span className="text-[15px] text-[#7E8E88]">{t.s3.fullSetSameAsAbove}</span>
+          </span>
+        ) : null}
+        <span className="ml-auto flex gap-2">
+          <button type="button" onClick={onBackToStart} className="btn-subtle px-[22px] py-3.5 short:py-2.5 text-[15px]">
+            {t.s3.toStart}
+          </button>
+          <a
+            href={api.exportUrl(evalCandExpId, "html")}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary px-[26px] py-3.5 short:py-2.5 text-[15px] tracking-[0.04em]"
+            title={t.v5.downloadDetailHtml}
+          >
+            <FileText className="h-4 w-4" />
+            {t.s3.report}
+          </a>
+        </span>
+      </section>
+
+      {/* ---------------------------------------------------------------- summary: verdict, slice method, full set */}
+      <DetailOverlayModal
+        open={summaryOpen}
+        onClose={() => setSummaryOpen(false)}
+        title={t.s3.summaryTitle}
+        subtitle={verdictLabel(verdictKey)}
+      >
+        {verdictNote && <p className="text-[15px] text-[#B8C4BF] leading-relaxed">{verdictNote}</p>}
+        <div className="v4-surface-inset p-4 space-y-1.5">
+          <div className="v-k">{t.s3.methodTitle}</div>
+          <p className="text-[15px] text-[#E8EEEB]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</p>
+          {scope.split_name === "evaluation" && <p className="text-[15px] text-[#B8C4BF]">{t.slice.heldOutNote}</p>}
+        </div>
+        {fullBase && fullCand && fullScope && (
+          <div className="v4-surface-inset p-4 space-y-2">
+            <div className="v-k">{t.s3.fullSet}</div>
+            <p className="text-[15px] text-[#B8C4BF]">
+              {fillTemplate(t.slice.fullSetTitle, { scope: formatScope(t, lang, fullScope, true) })}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[15px] tabular-nums">
+              {(
+                [
+                  [t.slice.autoBlockShare, pctFmt(fullBase.recall * 100), pctFmt(fullCand.recall * 100)],
+                  [t.slice.blocked, formatKzt(fullBaseMoney.blockedAmount), formatKzt(fullCandMoney.blockedAmount)],
+                  [
+                    t.slice.review,
+                    fullBaseMoney.available ? formatKzt(fullBaseMoney.reviewAmount) : t.s3.unavailable,
+                    fullCandMoney.available ? formatKzt(fullCandMoney.reviewAmount) : t.s3.unavailable,
+                  ],
+                  [t.slice.allowed, formatKzt(fullBaseMoney.allowedAmount), formatKzt(fullCandMoney.allowedAmount)],
+                  [
+                    t.slice.falseDeclines,
+                    `${formatKzt(fullBaseMoney.falseDeclineAmount)} (${fullBaseMoney.falseDeclineCount})`,
+                    `${formatKzt(fullCandMoney.falseDeclineAmount)} (${fullCandMoney.falseDeclineCount})`,
+                  ],
+                ] as Array<[string, string, string]>
+              ).map(([label, from, to]) => (
+                <div key={label}>
+                  <span className="text-[#7E8E88]">{label}: </span>
+                  <span className="font-display text-[14px] text-[#E8EEEB] whitespace-nowrap">
+                    {from} → {to}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {guardrailChecks && (
+          <div className="v4-surface-inset p-4 space-y-2">
+            <div className="v-k">Guardrails</div>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(guardrailChecks).map(([k, ok]) => (
+                <span
+                  key={k}
+                  className={`px-2.5 py-1 rounded-full text-[13px] font-display font-semibold ${
+                    ok === null || ok === undefined
+                      ? "bg-white/5 text-[#7E8E88]"
+                      : ok
+                        ? "bg-[#22C55E]/15 text-[#4ADE80]"
+                        : "bg-[#F07178]/15 text-[#F07178]"
+                  }`}
+                >
+                  {k}: {ok === null || ok === undefined ? "N/A" : ok ? "PASS" : "FAIL"}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </DetailOverlayModal>
 
       {/* MODAL 1: Сравнение эффективности */}
       <DetailOverlayModal
