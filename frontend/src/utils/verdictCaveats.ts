@@ -24,3 +24,16 @@ export function verdictCaveats(
   const falseExceedsBlocked = falseBlockAmount > blockedAmount + 0.5;
   return lowDetection || falseExceedsBlocked ? { lowDetection, falseExceedsBlocked } : null;
 }
+
+/**
+ * Headline of the verdict (e.g. the subtitle of the step-3 summary). A weak "improved" (any caveat above)
+ * gets a neutral headline instead of "Improvement confirmed"; every other case keeps the backend's verdict label.
+ */
+export function verdictHeadline(
+  t: { verdicts: Record<string, string>; s3: { verdictWeakTitle: string } },
+  verdict: string,
+  caveats: VerdictCaveats | null
+): string {
+  if (caveats) return t.s3.verdictWeakTitle;
+  return t.verdicts[verdict] || verdict;
+}

@@ -24,7 +24,7 @@ import { useLab } from "../../context/LabContext";
 import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import { summaryTexts } from "../../utils/summaryTexts";
-import { verdictCaveats } from "../../utils/verdictCaveats";
+import { verdictCaveats, verdictHeadline } from "../../utils/verdictCaveats";
 import { grownWidth } from "../../utils/barGrow";
 import { useGrowIn } from "../../hooks/useGrowIn";
 import type {
@@ -436,6 +436,20 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       : formatKzt(v);
   const sliceLine1 = sliceName(t, scope.split_name);
   const caveats = verdictCaveats(activeVerdict, candRecallPct / 100, candMoney.falseDeclineAmount, candMoney.blockedAmount);
+  const caveatText = caveats
+    ? [
+        caveats.lowDetection && fillTemplate(t.s3.caveatLowDetection, { pct: pctFmt(candRecallPct) }),
+        caveats.falseExceedsBlocked &&
+          fillTemplate(t.s3.caveatFalseExceeds, {
+            // An amount never wraps away from its unit ("3.1 M ₸" stays on one line).
+            fb: moneyShort(candMoney.falseDeclineAmount).replace(/ /g, "\u00a0"),
+            blk: moneyShort(candMoney.blockedAmount).replace(/ /g, "\u00a0"),
+          }),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
+  const headline = verdictHeadline(t, verdictKey, caveats);
   const candAutoTone = goodVerdict
     ? "text-[#22C55E] [text-shadow:0_0_16px_rgba(34,197,94,0.5)]"
     : candRecallPct < baseRecallPct - 1e-9
@@ -616,7 +630,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <HintTip
           text={
             <span>
-              <strong className="block mb-1">{verdictLabel(verdictKey)}</strong>
+              <strong className="block mb-1">{headline}</strong>
               {verdictNote}
             </span>
           }
@@ -631,20 +645,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             {(t.s3.verdictShort as Record<string, string>)[verdictKey] || verdictLabel(verdictKey)}
           </span>
         </HintTip>
-        {caveats && (
+        {caveatText && (
           // An "improved" that is weaker than the word: both facts next to the verdict, never in green.
           <p className="font-display text-[13px] short:text-[12px] leading-snug text-[#F5B041] tabular-nums">
-            {[
-              caveats.lowDetection && fillTemplate(t.s3.caveatLowDetection, { pct: pctFmt(candRecallPct) }),
-              caveats.falseExceedsBlocked &&
-                fillTemplate(t.s3.caveatFalseExceeds, {
-                  // An amount never wraps away from its unit ("3.1 M ₸" stays on one line).
-                  fb: moneyShort(candMoney.falseDeclineAmount).replace(/ /g, "\u00a0"),
-                  blk: moneyShort(candMoney.blockedAmount).replace(/ /g, "\u00a0"),
-                }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {caveatText}
           </p>
         )}
         </div>
@@ -1072,9 +1076,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         open={summaryOpen}
         onClose={() => setSummaryOpen(false)}
         title={t.s3.summaryTitle}
-        subtitle={verdictLabel(verdictKey)}
+        subtitle={headline}
       >
         {verdictNote && <p className="text-[15px] text-[#B8C4BF] leading-relaxed">{verdictNote}</p>}
+        {caveatText && <p className="text-[15px] text-[#F5B041] leading-relaxed">{caveatText}</p>}
         <div className="v4-surface-inset p-4 space-y-1.5">
           <div className="v-k">{t.s3.methodTitle}</div>
           <p className="text-[15px] text-[#E8EEEB]">{fillTemplate(t.slice.sameSliceNote, { scope: scopeText })}</p>

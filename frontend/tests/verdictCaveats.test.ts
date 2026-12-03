@@ -23,3 +23,28 @@ test("a clean improvement and the other verdicts get no caveat", () => {
   assert.equal(verdictCaveats("mixed", 0.2, 900, 100), null);
   assert.equal(verdictCaveats("rejected_regression", 0.05, 900, 100), null);
 });
+
+import { translations } from "../src/i18n/translations.ts";
+import { verdictHeadline } from "../src/utils/verdictCaveats.ts";
+
+const langs = ["ru", "kk", "en"] as const;
+
+test("weak improved: the summary headline is neutral in every language, never 'confirmed'", () => {
+  const weak = verdictCaveats("improved", 7 / 18, 4568516.54, 3137162.14);
+  for (const lang of langs) {
+    const t = translations[lang];
+    const h = verdictHeadline(t, "improved", weak);
+    assert.equal(h, t.s3.verdictWeakTitle, lang);
+    assert.notEqual(h, t.verdicts.improved, lang);
+  }
+  assert.equal(verdictHeadline(translations.ru, "improved", weak), "Формально улучшено, но результат слабый: см. ниже");
+});
+
+test("strong improved and other verdicts keep the backend label", () => {
+  const strong = verdictCaveats("improved", 17 / 18, 240895.07, 6147715.43);
+  for (const lang of langs) {
+    const t = translations[lang];
+    assert.equal(verdictHeadline(t, "improved", strong), t.verdicts.improved, lang);
+    assert.equal(verdictHeadline(t, "mixed", verdictCaveats("mixed", 0.2, 900, 100)), t.verdicts.mixed, lang);
+  }
+});
