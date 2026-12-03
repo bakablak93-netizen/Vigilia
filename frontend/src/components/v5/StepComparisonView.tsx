@@ -638,8 +638,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               caveats.lowDetection && fillTemplate(t.s3.caveatLowDetection, { pct: pctFmt(candRecallPct) }),
               caveats.falseExceedsBlocked &&
                 fillTemplate(t.s3.caveatFalseExceeds, {
-                  fb: moneyShort(candMoney.falseDeclineAmount),
-                  blk: moneyShort(candMoney.blockedAmount),
+                  // An amount never wraps away from its unit ("3.1 M ₸" stays on one line).
+                  fb: moneyShort(candMoney.falseDeclineAmount).replace(/ /g, "\u00a0"),
+                  blk: moneyShort(candMoney.blockedAmount).replace(/ /g, "\u00a0"),
                 }),
             ]
               .filter(Boolean)
