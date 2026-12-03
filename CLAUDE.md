@@ -6,7 +6,8 @@
 
 1. Все тесты зелёные:
    - backend: `pytest -q` из каталога `backend/` (Windows: `backend\.venv\Scripts\pytest.exe -q`);
-   - frontend: `npm run build` из каталога `frontend/` (это `tsc -b` + `vite build`).
+   - frontend: `npm run build` из каталога `frontend/` (это `tsc -b` + `vite build`) и `npm test`
+     оттуда же (юнит-тесты в `frontend/tests/`, встроенный раннер Node).
 2. Рабочая ветка запушена.
 3. `main` сдвинут на рабочую ветку **только fast-forward** и запушен:
    ```bash
