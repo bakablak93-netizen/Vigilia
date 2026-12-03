@@ -1,6 +1,7 @@
 # Local third-party assets (offline demo)
 
-Served as static files by Vite from `frontend/public/`, so the demo and `pitch.html` work without internet.
+Served as static files by Vite from `frontend/public/`, so the demo and the presentation work without internet.
+The main presentation is `pitch_kz.html` (opened by `START_DOCKER.bat`); the old `pitch.html` is kept but no longer linked.
 
 | Path | Source | License |
 |---|---|---|
@@ -9,4 +10,6 @@ Served as static files by Vite from `frontend/public/`, so the demo and `pitch.h
 
 To update: `npm pack <package>@<version>`, copy the same files, keep the `unicode-range` values from the
 package CSS. The app (`frontend/index.html`) and `pitch.html` share `fonts/fonts.css` (Inter is used by the
-app, Manrope and JetBrains Mono by both). Paths in `pitch.html` are relative (`vendor/...`), so it works from any base path.
+app, Manrope and JetBrains Mono by both). `pitch_kz.html` uses only Onest from `fonts/` through its own
+`@font-face` rules (same files and `unicode-range` as `fonts.css`) and draws with plain WebGL, without `three/`.
+Paths in both pitch pages are relative (`vendor/...`), so they work from any base path.

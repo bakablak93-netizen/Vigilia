@@ -1,4 +1,4 @@
-# Stage 1: build the frontend (app + pitch.html + vendor/ from public/)
+# Stage 1: build the frontend (app + pitch_kz.html, the main presentation, + old pitch.html + vendor/ from public/)
 FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app/frontend
