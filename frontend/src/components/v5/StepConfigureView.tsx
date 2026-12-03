@@ -240,7 +240,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
   if (!evolutionRun && !externalEvolution) {
     return (
       <div className="v4-surface p-8 text-center space-y-4 max-w-xl mx-auto v5-step-enter">
-        <p className="text-base text-[#94A3B8]">{t.v4h.stageADesc}</p>
+        <p className="text-base text-[#7E8E88]">{t.v4h.stageADesc}</p>
         <button
           type="button"
           onClick={onAnalyzeManual}
@@ -267,12 +267,12 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
     return (
       <div className="space-y-6 v5-step-enter">
         <section className="v4-surface p-6 sm:p-8 space-y-5">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F59E0B]/15 text-[#F59E0B]">
+          <div className="flex flex-col items-start gap-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[#F59E0B]/15 text-[#F59E0B]">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t.v4h.blackBoxScopeBadge}
             </span>
-            <h2 className="text-2xl font-bold text-[#F1F5F9] mt-2 inline-flex items-center gap-2">
+            <h2 className="font-display text-[26px] short:text-[22px] font-bold text-[#E8EEEB] flex items-center gap-2.5">
               {t.v34.blackboxTitle}
               <HintTip text={t.v4h.blackBoxScopeNote} align="left" />
             </h2>
@@ -281,7 +281,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           {canTuneThreshold && selBbCand && (
             <div className="v4-surface-inset p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-base font-bold text-[#F1F5F9]">
+                <span className="text-base font-bold text-[#E8EEEB]">
                   {candidateName(t, "blackbox", selBbCand.key, selBbCand.name)}
                 </span>
                 <span className="font-mono text-sm font-semibold text-[#22C55E]">
@@ -299,7 +299,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                         cand.key === selBbCand.key
                           ? "bg-[#16A34A] text-white"
-                          : "bg-[#161E1B] text-[#94A3B8] hover:text-[#F1F5F9]"
+                          : "bg-[#17221E] text-[#7E8E88] hover:text-[#E8EEEB]"
                       }`}
                     >
                       {candidateName(t, "blackbox", cand.key, cand.name)}
@@ -324,7 +324,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           {/* Actions first (both visible on 1366×768), vendor recommendations below. */}
           {experiment.adapter_type === "external_api" && (
             <div className="v4-surface-inset p-4 flex flex-wrap items-center gap-3">
-              <div className="basis-full text-sm font-semibold text-[#CBD5E1] inline-flex items-center gap-2">
+              <div className="basis-full text-sm font-semibold text-[#B8C4BF] inline-flex items-center gap-2">
                 {t.bb.vendorTitle}
                 <HintTip
                   align="left"
@@ -354,7 +354,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           )}
 
           {externalEvolution.recommendations_json.length > 0 && (
-            <div className="text-sm font-semibold text-[#CBD5E1]">{t.bb.recsTitle}</div>
+            <div className="text-sm font-semibold text-[#B8C4BF]">{t.bb.recsTitle}</div>
           )}
           {externalEvolution.recommendations_json.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -362,12 +362,12 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 const txt = recText(rec, lang);
                 return (
                   <div key={`${rec.target_rule}-${idx}`} className="v4-surface-inset p-4 space-y-1.5">
-                    <div className="font-semibold text-[#F1F5F9] text-[15px] flex items-start gap-1.5">
+                    <div className="font-semibold text-[#E8EEEB] text-[15px] flex items-start gap-1.5">
                       <span>{txt.title}</span>
                       <HintTip text={txt.explanation} align="left" className="mt-0.5 shrink-0" />
                     </div>
                     {txt.expected_impact && (
-                      <p className="text-xs text-[#CBD5E1]">→ {txt.expected_impact}</p>
+                      <p className="text-xs text-[#B8C4BF]">→ {txt.expected_impact}</p>
                     )}
                   </div>
                 );
@@ -377,7 +377,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
 
           {experiment.adapter_type === "imported" && (
             <div className="v4-surface-inset p-4 space-y-3">
-              <div className="font-semibold text-[#F1F5F9] text-sm">{t.ext.retestUploadTitle}</div>
+              <div className="font-semibold text-[#E8EEEB] text-sm">{t.ext.retestUploadTitle}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <select
                   value={retestFormat}
@@ -448,11 +448,11 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
     <div className="space-y-6 v5-step-enter">
       <section className="v4-surface p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#16A34A]/15 text-[#22C55E]">
+          <div className="flex flex-col items-start gap-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold bg-[#22C55E]/[0.12] text-[#4ADE80]">
               {t.v4h.whiteBoxScopeBadge}
             </span>
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#F1F5F9] inline-flex items-center gap-2.5">
+            <h1 className="font-display text-[26px] short:text-[22px] font-bold tracking-tight text-[#E8EEEB] flex items-center gap-2.5">
               {t.v4h.whatProposePlain}
               <HintTip text={t.v4h.verifyGuardText} align="left" />
             </h1>
@@ -471,19 +471,19 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           {decisionCards.map((card) => (
             <div
               key={card.mechanism}
-              className="dp-elevated p-5 flex flex-col gap-2.5"
+              className="dp-elevated p-6 flex flex-col gap-2.5"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="text-lg font-bold text-[#F1F5F9] leading-snug flex items-start gap-1.5">
+                <div className="text-lg font-bold text-[#E8EEEB] leading-snug flex items-start gap-1.5">
                   <span>{card.title}</span>
                   <HintTip text={card.description} align="left" className="mt-1 shrink-0" />
                 </div>
-                <span className="font-mono text-base font-bold text-[#22C55E] bg-[#16A34A]/15 px-3 py-1 rounded-xl whitespace-nowrap shrink-0 tabular-nums">
+                <span className="font-display text-[19px] font-bold text-[#4ADE80] bg-[#22C55E]/[0.12] px-3.5 py-1.5 rounded-2xl whitespace-nowrap shrink-0 tabular-nums">
                   {card.summaryDelta}
                 </span>
               </div>
               {card.paramCount > 1 && (
-                <div className="text-sm font-medium text-[#64748B]">
+                <div className="text-sm font-medium text-[#5E6E68]">
                   +{pluralParams(card.paramCount - 1, lang)}
                 </div>
               )}
@@ -516,7 +516,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
             <button
               type="button"
               onClick={() => setShowTechTable((v) => !v)}
-              className="text-sm font-semibold text-[#94A3B8] hover:text-[#F1F5F9] inline-flex items-center gap-1.5"
+              className="text-sm font-semibold text-[#7E8E88] hover:text-[#E8EEEB] inline-flex items-center gap-1.5"
             >
               <span>
                 {showTechTable
@@ -538,7 +538,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
         <div className="v4-accordion-inner space-y-5">
           {candidates.length > 1 && (
             <section className="v4-surface p-5 space-y-3">
-              <div className="text-sm font-bold text-[#F1F5F9]">
+              <div className="text-sm font-bold text-[#E8EEEB]">
                 {t.v34.candidatesCompared}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -552,7 +552,7 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       className={`px-3.5 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 transition-all ${
                         isSel
                           ? "bg-[#16A34A] text-white"
-                          : "bg-[#161E1B] text-[#94A3B8] hover:text-[#F1F5F9]"
+                          : "bg-[#17221E] text-[#7E8E88] hover:text-[#E8EEEB]"
                       }`}
                     >
                       {isSel && <CheckCircle2 className="h-4 w-4" />}
@@ -568,13 +568,13 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
           )}
 
           <section className="v4-surface overflow-hidden">
-            <div className="px-6 py-4 bg-[#161E1B]/80 font-semibold text-[#F1F5F9] text-base">
+            <div className="px-6 py-4 bg-[#17221E]/80 font-semibold text-[#E8EEEB] text-base">
               {t.v4h.concreteChangesTitle} ({changedRows.length})
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[15px]">
                 <thead>
-                  <tr className="text-[#94A3B8] text-sm bg-[#0B100E]/60">
+                  <tr className="text-[#7E8E88] text-sm bg-[#0A100E]/60">
                     <th className="py-3 px-6 font-medium">{t.v34.colParam}</th>
                     <th className="py-3 px-4 font-medium">{t.v34.colBeforeAfter}</th>
                     <th className="py-3 px-6 font-medium">{t.v34.colWhy}</th>
@@ -582,17 +582,17 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                 </thead>
                 <tbody className="divide-y divide-white/[0.04]">
                   {changedRows.map((row) => (
-                    <tr key={row.rowKey} className="hover:bg-[#161E1B]/60 transition-colors">
+                    <tr key={row.rowKey} className="hover:bg-[#17221E]/60 transition-colors">
                       <td className="py-3.5 px-6">
-                        <div className="font-semibold text-[#F1F5F9]">{row.humanName}</div>
-                        <div className="text-xs font-mono text-[#64748B]">{row.param}</div>
+                        <div className="font-semibold text-[#E8EEEB]">{row.humanName}</div>
+                        <div className="text-xs font-mono text-[#5E6E68]">{row.param}</div>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-base font-bold tabular-nums whitespace-nowrap">
-                        <span className="text-[#94A3B8]">{row.oldVal}</span>
+                        <span className="text-[#7E8E88]">{row.oldVal}</span>
                         <span className="mx-2 text-[#22C55E]">→</span>
                         <span className="text-[#22C55E]">{row.newVal}</span>
                       </td>
-                      <td className="py-3.5 px-6 text-[#94A3B8]">{row.hypothesis}</td>
+                      <td className="py-3.5 px-6 text-[#7E8E88]">{row.hypothesis}</td>
                     </tr>
                   ))}
                 </tbody>

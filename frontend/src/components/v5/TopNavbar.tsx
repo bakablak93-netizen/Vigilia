@@ -60,9 +60,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <span className="shrink-0 inline-flex"><VigiliaPixelLogo variant="mark" size={22} /></span>
           <span className="shrink-0 font-display text-[15px] font-bold tracking-[0.16em] text-[#E8EEEB]">VIGILIA</span>
-          <span className="hidden sm:inline-block h-5 w-px bg-white/10 shrink-0" />
+          <span className="hidden min-[1560px]:inline-block h-5 w-px bg-white/10 shrink-0" />
           <span
-            className="hidden sm:inline-block min-w-0 text-sm text-[#7E8E88] truncate"
+            className="hidden min-[1560px]:inline-block min-w-0 text-sm text-[#7E8E88] truncate"
             title={modeBadge}
           >
             {modeBadge}

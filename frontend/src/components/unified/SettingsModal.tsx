@@ -61,12 +61,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 w-full max-w-lg lab-card p-6 space-y-5">
         <div className="flex items-center justify-between pb-3">
-          <h2 className="text-base font-bold text-[#F4F6F4]">{t.settings.title}</h2>
+          <h2 className="text-base font-bold text-[#E8EEEB]">{t.settings.title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="p-1.5 rounded-xl bg-[#202522] text-[#A1ABA4] hover:text-[#F4F6F4]"
+            className="p-1.5 rounded-2xl bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -74,7 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Language */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#A1ABA4]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#B8C4BF]">
             <Globe className="h-3.5 w-3.5 text-[#43D17A]" />
             <span>{t.settings.language}</span>
           </div>
@@ -104,7 +104,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Theme */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#A1ABA4]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#B8C4BF]">
             {theme === "dark" ? (
               <Moon className="h-3.5 w-3.5 text-[#43D17A]" />
             ) : (
@@ -141,10 +141,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Background Flow Animation Toggle */}
         <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-[#F4F6F4]">
+            <div className="text-xs font-semibold text-[#E8EEEB]">
               {t.v4h.bgAnimationLabel}
             </div>
-            <div className="text-[13px] text-[#77837C]">
+            <div className="text-[13px] text-[#7E8E88]">
               {t.v4h.bgAnimationHint}
             </div>
           </div>
@@ -159,7 +159,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-[#F4F6F4] transition-transform ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-[#E8EEEB] transition-transform ${
                 bgAnimationEnabled ? "translate-x-[22px]" : "translate-x-[4px]"
               }`}
             />
@@ -168,13 +168,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Default Simulator Settings */}
         <div className="space-y-2.5 pt-3 border-t border-white/[0.06]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#A1ABA4]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#B8C4BF]">
             <Sliders className="h-3.5 w-3.5 text-[#43D17A]" />
             <span>{t.settings.simDefaults}</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
             <div>
-              <label className="block text-[13px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#7E8E88] mb-1">
                 {t.settings.txCount}
               </label>
               <input
@@ -192,7 +192,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[13px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#7E8E88] mb-1">
                 {t.settings.custCount}
               </label>
               <input
@@ -210,7 +210,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[13px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#7E8E88] mb-1">
                 {t.settings.riskPct}
               </label>
               <input
@@ -228,7 +228,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[13px] text-[#77837C] mb-1">
+              <label className="block text-[13px] text-[#7E8E88] mb-1">
                 {t.settings.seed}
               </label>
               <input
@@ -249,8 +249,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Core Status & Demo Reset */}
         <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-[#77837C] space-y-1">
-            <div className="font-semibold text-[#F4F6F4]">{t.settings.coreStatus}</div>
+          <div className="text-xs text-[#7E8E88] space-y-1">
+            <div className="font-semibold text-[#E8EEEB]">{t.settings.coreStatus}</div>
             <div className="flex items-center gap-1.5">
               <span
                 className={`h-2 w-2 rounded-full ${
@@ -259,7 +259,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : "bg-[#F16B6B]"
                 }`}
               />
-              <span className="text-[#A1ABA4]">
+              <span className="text-[#B8C4BF]">
                 {t.envStatus.sandbox} ·{" "}
                 {healthQuery.isSuccess && healthQuery.data?.status === "ok"
                   ? t.envStatus.online

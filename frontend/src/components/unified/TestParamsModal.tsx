@@ -142,7 +142,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
         <div className="px-6 py-4 bg-[#0B0E0C]/80 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#43D17A]" />
-            <h2 className="text-base font-bold text-[#F4F6F4]">
+            <h2 className="text-base font-bold text-[#E8EEEB]">
               {t.focus.paramsModalTitle}
             </h2>
           </div>
@@ -150,7 +150,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="btn-subtle p-1.5 rounded-xl"
+            className="btn-subtle p-1.5 rounded-2xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -161,7 +161,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             {engines.length > 0 && (
               <div className="sm:col-span-2">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-medium text-[#A1ABA4]">{t.ext.engineSourceLabel}</label>
+                  <label className="text-xs font-medium text-[#B8C4BF]">{t.ext.engineSourceLabel}</label>
                   {selectedEngine && (
                     <HintTip
                       align="left"
@@ -195,7 +195,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
 
             {isInternal && (
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
+                <label className="block text-xs font-medium text-[#B8C4BF] mb-1.5">
                   {t.focus.paramsDefense}
                 </label>
                 <select
@@ -217,7 +217,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
 
             {isExternalApi && (
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
+                <label className="block text-xs font-medium text-[#B8C4BF] mb-1.5">
                   {t.ext.profileLabel}
                 </label>
                 <select
@@ -239,7 +239,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             {isImported && (
               <div className="sm:col-span-2 v4-surface-elevated p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#F4F6F4]">
+                  <span className="text-xs font-semibold text-[#E8EEEB]">
                     {t.ext.importSectionTitle}
                   </span>
                   <label className="btn-subtle py-1 px-3 text-xs cursor-pointer">
@@ -255,29 +255,29 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
                 </div>
 
                 {!importContent.trim() && (
-                  <div className="rounded-xl bg-[#E3AD56]/12 px-3 py-2 text-[13px] text-[#E3AD56]">
+                  <div className="rounded-2xl bg-[#E3AD56]/12 px-3 py-2 text-[13px] text-[#E3AD56]">
                     {t.ext.importMissingAlert}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[13px] text-[#77837C] mb-1">
+                    <label className="block text-[13px] text-[#7E8E88] mb-1">
                       {t.ext.importVersionLabel}
                     </label>
                     <input
                       type="text"
-                      className="lab-input py-1.5 text-xs bg-[#171A18]"
+                      className="lab-input py-1.5 text-xs bg-[#121A17]"
                       value={importVersionLabel}
                       onChange={(e) => onChangeImportVersionLabel(e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-[13px] text-[#77837C] mb-1">
+                    <label className="block text-[13px] text-[#7E8E88] mb-1">
                       {t.ext.importFormatLabel}
                     </label>
                     <select
-                      className="lab-input py-1.5 text-xs bg-[#171A18]"
+                      className="lab-input py-1.5 text-xs bg-[#121A17]"
                       value={importFormat}
                       onChange={(e) =>
                         onChangeImportFormat(e.target.value as "csv" | "json")
@@ -291,17 +291,17 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
 
                 <textarea
                   rows={4}
-                  className="lab-input font-mono text-[13px] bg-[#171A18]"
+                  className="lab-input font-mono text-[13px] bg-[#121A17]"
                   placeholder={t.ext.importPlaceholder}
                   value={importContent}
                   onChange={(e) => onChangeImportContent(e.target.value)}
                 />
-                <p className="text-[13px] text-[#77837C]">{t.ext.importHint}</p>
+                <p className="text-[13px] text-[#7E8E88]">{t.ext.importHint}</p>
               </div>
             )}
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
+              <label className="block text-xs font-medium text-[#B8C4BF] mb-1.5">
                 {t.focus.paramsDataset}
               </label>
               <select
@@ -319,7 +319,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
+              <label className="block text-xs font-medium text-[#B8C4BF] mb-1.5">
                 {t.focus.paramsTxCount}
               </label>
               <input
@@ -334,7 +334,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#A1ABA4] mb-1.5">
+              <label className="block text-xs font-medium text-[#B8C4BF] mb-1.5">
                 {t.focus.paramsSeed}
               </label>
               <input
@@ -351,7 +351,7 @@ export const TestParamsModal: React.FC<TestParamsModalProps> = ({
             <button
               type="button"
               onClick={() => setShowTechnical((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"
             >
               {showTechnical ? (
                 <ChevronUp className="h-3.5 w-3.5" />

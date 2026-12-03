@@ -110,13 +110,13 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                 {conclusion.headlineBadge}
               </span>
             </HintTip>
-            <span className="px-3 py-1 rounded-full text-sm font-medium bg-[#161E1B] text-[#94A3B8]">
+            <span className="px-3 py-1 rounded-full text-sm font-medium bg-[#17221E] text-[#7E8E88]">
               {isBlackBox ? t.v4h.blackBoxScopeBadge : t.v4h.whiteBoxScopeBadge}
             </span>
           </div>
-          <span className="text-sm text-[#94A3B8] tabular-nums">
+          <span className="text-sm text-[#7E8E88] tabular-nums">
             {engineLabel(t, experiment, engines)} · {t.slice.scopeLabel}{" "}
-            <strong className="text-[#CBD5E1] font-semibold">
+            <strong className="text-[#B8C4BF] font-semibold">
               {formatScope(t, lang, scopeOfExperiment(experiment), true)}
             </strong>
           </span>
@@ -145,27 +145,27 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                 tone:
                   money.allowedCount > 0
                     ? "bg-[#EF4444]/10 text-rose-400"
-                    : "bg-[#161E1B] text-[#CBD5E1]",
+                    : "bg-[#17221E] text-[#B8C4BF]",
               },
             ].map((tile) => (
-              <div key={tile.label} className={`rounded-2xl px-5 py-4 short:py-2.5 ${tile.tone}`}>
-                <div className="text-sm font-medium text-[#94A3B8]">{tile.label}</div>
-                <div className="text-2xl sm:text-[28px] short:text-2xl font-bold tabular-nums leading-tight mt-1 short:mt-0.5 whitespace-nowrap">
+              <div key={tile.label} className={`rounded-[22px] px-6 py-5 short:px-5 short:py-3 ${tile.tone}`}>
+                <div className="v-lbl">{tile.label}</div>
+                <div className="font-display text-[28px] short:text-[24px] font-bold tabular-nums leading-tight mt-1 short:mt-0.5 whitespace-nowrap">
                   <AnimatedNumber value={tile.amount} formatter={formatKzt} />
                 </div>
-                <div className="text-sm text-[#94A3B8] tabular-nums mt-0.5">
+                <div className="v-lbl tabular-nums mt-0.5">
                   {tile.count} / {m.actual_risk_events} {t.slice.riskyUnit}
                 </div>
               </div>
             ))}
           </div>
           {!money.available && (
-            <p className="text-xs text-[#94A3B8]">{t.slice.splitUnavailable}</p>
+            <p className="text-xs text-[#7E8E88]">{t.slice.splitUnavailable}</p>
           )}
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#94A3B8] tabular-nums">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#7E8E88] tabular-nums">
             <span>
               {t.slice.falseDeclines}:{" "}
-              <strong className="text-[#F1F5F9]">
+              <strong className="text-[#E8EEEB]">
                 <AnimatedNumber value={falseDeclineAmount} formatter={formatKzt} />
               </strong>{" "}
               ({m.false_positives})
@@ -182,19 +182,19 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
 
         {/* Auto-block share bar: blocked / review / let through */}
         <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-[#CBD5E1]">{t.slice.autoBlockedBar}</span>
-            <span className="font-mono font-semibold tabular-nums">
+          <div className="flex items-end justify-between gap-4">
+            <span className="v-k">{t.slice.autoBlockedBar}</span>
+            <span className="font-display font-bold tabular-nums text-[44px] short:text-[40px] leading-none whitespace-nowrap">
               <span className={getRecallColorClass(recallPct)}>
                 <AnimatedNumber value={recallPct} decimals={1} suffix="%" />
               </span>
-              <span className="text-[#64748B] mx-1.5">·</span>
-              <span className="text-[#94A3B8]">
+              <span className="text-[#5E6E68] mx-2 text-[20px]">·</span>
+              <span className="text-[#7E8E88] text-[20px]">
                 {m.true_positives} / {m.actual_risk_events}
               </span>
             </span>
           </div>
-          <div className="h-3 w-full rounded-full bg-[#161E1B] overflow-hidden flex">
+          <div className="v-track flex">
             <div
               className="h-full bg-[#22C55E] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${barWidth}%` }}
@@ -258,7 +258,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
       {/* Top 3 Weaknesses (Borderless Cards with Decision Trace) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
-          <h2 className="text-lg font-bold text-[#F1F5F9]">
+          <h2 className="v-k">
             {t.v5.topWeaknessesTitle}
           </h2>
           {weaknesses.length > 3 && (
@@ -311,7 +311,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               return (
                 <div
                   key={w.id}
-                  className="dp-elevated p-5 short:p-4 flex flex-col justify-between gap-3 short:gap-2"
+                  className="v4-surface p-6 short:p-4 flex flex-col justify-between gap-3 short:gap-2"
                 >
                   <button
                     type="button"
@@ -325,7 +325,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                         <AlertTriangle className="h-3.5 w-3.5" />
                         {scenarioLabel(w.scenarioType)}
                       </span>
-                      <span className="text-[#94A3B8]">
+                      <span className="text-[#7E8E88]">
                         {isOpen ? (
                           <ChevronUp className="h-4 w-4" />
                         ) : (
@@ -335,7 +335,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                     </div>
 
                     <div className="flex items-start gap-1.5">
-                      <span className="text-base font-bold text-[#F1F5F9] leading-snug">{w.title}</span>
+                      <span className="text-base font-bold text-[#E8EEEB] leading-snug">{w.title}</span>
                       <HintTip text={w.explanation} align="left" className="mt-0.5 shrink-0" />
                     </div>
                     {(() => {
@@ -368,15 +368,15 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                   <div className={`v4-accordion-grid ${isOpen ? "is-open" : ""}`}>
                     <div className="v4-accordion-inner">
                       <div className="pt-3 mt-1 space-y-2.5 text-sm">
-                        <p className="text-[#CBD5E1] leading-relaxed">
-                          <strong className="text-[#F1F5F9]">
+                        <p className="text-[#B8C4BF] leading-relaxed">
+                          <strong className="text-[#E8EEEB]">
                             {t.v4h.weakWhatToCheck}:{" "}
                           </strong>
                           {story.whatToCheck}
                         </p>
 
                         {!sampleTx && (
-                          <div className="v4-surface-inset p-3 text-xs text-[#94A3B8]">
+                          <div className="v4-surface-inset p-3 text-xs text-[#7E8E88]">
                             {t.v5.sampleNotFound}
                           </div>
                         )}
@@ -384,7 +384,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                         {sampleTx && (
                           <div className="v4-surface-inset p-3 space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono font-semibold text-[#F1F5F9] text-xs">
+                              <span className="font-mono font-semibold text-[#E8EEEB] text-xs">
                                 {sampleTx.transaction_code} ·{" "}
                                 {formatKzt(sampleTx.amount_kzt)}
                               </span>
@@ -400,10 +400,10 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                               </button>
                             </div>
                             {sampleTx.decision_trace && (
-                              <div className="text-xs text-[#94A3B8] space-y-1">
+                              <div className="text-xs text-[#7E8E88] space-y-1">
                                 <div>
                                   {t.v4h.traceScoreVsThreshold}:{" "}
-                                  <strong className="text-[#F1F5F9]">
+                                  <strong className="text-[#E8EEEB]">
                                     {sampleTx.decision_trace.risk_score?.toFixed(1) ?? "—"}
                                   </strong>{" "}
                                   / {sampleTx.decision_trace.decision_threshold ?? "—"}
@@ -414,7 +414,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
                                   .map((r) => (
                                     <div
                                       key={r.rule_name}
-                                      className="flex justify-between text-[#CBD5E1]"
+                                      className="flex justify-between text-[#B8C4BF]"
                                     >
                                       <span>{ruleLabel(r.rule_name)}</span>
                                       <span className="font-mono text-[#22C55E]">
@@ -441,7 +441,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
         <div className="v4-accordion-inner">
           <section className="v4-surface p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-base font-bold text-[#F1F5F9]">
+              <h3 className="text-base font-bold text-[#E8EEEB]">
                 {t.v5.analystDetailsBtn}
               </h3>
               <button
@@ -456,26 +456,26 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="v4-surface-inset p-4">
-                <div className="text-sm text-[#94A3B8]">Recall (TP)</div>
+                <div className="text-sm text-[#7E8E88]">Recall (TP)</div>
                 <div className={`text-2xl font-bold tabular-nums ${getRecallColorClass(recallPct)}`}>
                   {recallPct.toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
-                <div className="text-sm text-[#94A3B8]">FPR (False Declines)</div>
-                <div className="text-2xl font-bold tabular-nums text-[#F1F5F9]">
+                <div className="text-sm text-[#7E8E88]">FPR (False Declines)</div>
+                <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
                   {fprPct.toFixed(2)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
-                <div className="text-sm text-[#94A3B8]">Precision / F1</div>
-                <div className="text-2xl font-bold tabular-nums text-[#F1F5F9]">
+                <div className="text-sm text-[#7E8E88]">Precision / F1</div>
+                <div className="text-2xl font-bold tabular-nums text-[#E8EEEB]">
                   {(m.precision * 100).toFixed(1)}% / {(m.f1_score * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-4">
-                <div className="text-sm text-[#94A3B8]">Confusion Matrix</div>
-                <div className="text-sm font-mono font-semibold text-[#CBD5E1] mt-1 tabular-nums">
+                <div className="text-sm text-[#7E8E88]">Confusion Matrix</div>
+                <div className="text-sm font-mono font-semibold text-[#B8C4BF] mt-1 tabular-nums">
                   TP:{m.true_positives} · FN:{m.false_negatives} · FP:{m.false_positives} · TN:{m.true_negatives}
                 </div>
               </div>

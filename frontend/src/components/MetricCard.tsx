@@ -31,7 +31,7 @@ export const DeltaBadge: React.FC<DeltaBadgeProps> = ({
 
   if (isZero) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#202522] text-[#77837C] tabular-nums">
+      <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#17221E] text-[#7E8E88] tabular-nums">
         <Minus className="h-3 w-3" />
         <span>0.0{isPercentage ? ` ${unitLabel}` : ""}</span>
       </span>
@@ -68,7 +68,7 @@ interface MetricCardProps {
 }
 
 const toneColor: Record<NonNullable<MetricCardProps["tone"]>, string> = {
-  default: "text-[#F4F6F4]",
+  default: "text-[#E8EEEB]",
   accent: "text-[#00B846]",
   success: "text-[#43D17A]",
   warning: "text-[#E3AD56]",
@@ -87,7 +87,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   return (
     <div className="dp-elevated p-4">
-      <div className="text-[13px] font-semibold text-[#77837C] uppercase tracking-wider">
+      <div className="text-[13px] font-semibold text-[#7E8E88] uppercase tracking-wider">
         {label}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -101,7 +101,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           />
         )}
       </div>
-      {subtext && <div className="mt-1.5 text-xs text-[#A1ABA4]">{subtext}</div>}
+      {subtext && <div className="mt-1.5 text-xs text-[#B8C4BF]">{subtext}</div>}
     </div>
   );
 };

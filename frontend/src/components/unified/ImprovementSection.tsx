@@ -107,15 +107,15 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
   };
 
   return (
-    <section id="improve" className="rounded-2xl bg-[#171A18] p-5 space-y-5">
+    <section id="improve" className="rounded-[22px] bg-[#121A17] p-5 space-y-5">
       {/* Header + Primary Action Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-[#F4F6F4] flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#E8EEEB] flex items-center gap-2">
             <GitCompareArrows className="h-4 w-4 text-[#43D17A]" />
             <span>{t.improve.sectionTitle}</span>
           </h2>
-          <p className="text-xs text-[#A1ABA4] mt-0.5">{t.improve.sectionHint}</p>
+          <p className="text-xs text-[#B8C4BF] mt-0.5">{t.improve.sectionHint}</p>
         </div>
 
         <button
@@ -143,7 +143,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
             return (
               <div
                 key={stepLabel}
-                className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+                className={`rounded-2xl border px-3 py-2 text-xs font-medium ${
                   active
                     ? "border-[#087F70] bg-[#087F70]/10 text-[#087F70]"
                     : "border-[#E4E9ED] dark:border-[#233540] text-[#71818B]"
@@ -157,7 +157,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
       )}
 
       {errorMsg && (
-        <div className="rounded-lg border border-[#D95B5B]/40 bg-[#D95B5B]/5 p-3 text-xs text-[#D95B5B]">
+        <div className="rounded-2xl border border-[#D95B5B]/40 bg-[#D95B5B]/5 p-3 text-xs text-[#D95B5B]">
           {errorMsg}
         </div>
       )}
@@ -167,7 +167,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
         <div id="verify" className="space-y-4 pt-3 border-t border-white/[0.06]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-sm font-bold text-[#F4F6F4] flex items-center gap-1.5">
+              <span className="text-sm font-bold text-[#E8EEEB] flex items-center gap-1.5">
                 <span>{activeEvolution.comparison_json.baseline_version}</span>
                 <ArrowRight className="h-4 w-4 text-[#43D17A]" />
                 <span className="text-[#43D17A]">
@@ -193,23 +193,23 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
             </button>
           </div>
 
-          <div className="text-xs text-[#77837C]">{t.improve.beforeAfterTitle}</div>
+          <div className="text-xs text-[#7E8E88]">{t.improve.beforeAfterTitle}</div>
 
           {/* Before -> After Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <div className="rounded-xl bg-[#202522] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-[#17221E] p-4 flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs text-[#77837C]">{t.improve.detectionMetric}</div>
+                <div className="text-xs text-[#7E8E88]">{t.improve.detectionMetric}</div>
                 <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-                  <span className="text-sm text-[#A1ABA4]">
+                  <span className="text-sm text-[#B8C4BF]">
                     {(evalCmp.baseline.recall * 100).toFixed(1)}%
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#77837C]" />
-                  <span className="text-xl font-bold text-[#F4F6F4]">
+                  <ArrowRight className="h-3.5 w-3.5 text-[#7E8E88]" />
+                  <span className="text-xl font-bold text-[#E8EEEB]">
                     {(evalCmp.candidate.recall * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="text-[13px] text-[#77837C] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
                   TP: {evalCmp.baseline.true_positives} → {evalCmp.candidate.true_positives}
                 </div>
               </div>
@@ -220,19 +220,19 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
               />
             </div>
 
-            <div className="rounded-xl bg-[#202522] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-[#17221E] p-4 flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs text-[#77837C]">{t.improve.falseBlockMetric}</div>
+                <div className="text-xs text-[#7E8E88]">{t.improve.falseBlockMetric}</div>
                 <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-                  <span className="text-sm text-[#A1ABA4]">
+                  <span className="text-sm text-[#B8C4BF]">
                     {(evalCmp.baseline.false_positive_rate * 100).toFixed(2)}%
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#77837C]" />
-                  <span className="text-xl font-bold text-[#F4F6F4]">
+                  <ArrowRight className="h-3.5 w-3.5 text-[#7E8E88]" />
+                  <span className="text-xl font-bold text-[#E8EEEB]">
                     {(evalCmp.candidate.false_positive_rate * 100).toFixed(2)}%
                   </span>
                 </div>
-                <div className="text-[13px] text-[#77837C] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#7E8E88] mt-0.5 tabular-nums">
                   FP: {evalCmp.baseline.false_positives} → {evalCmp.candidate.false_positives}
                 </div>
               </div>
@@ -256,7 +256,7 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
 
             return activeEvolution.verdict === "rejected_regression" ? (
               <div
-                className="rounded-lg border border-[#D95B5B]/40 bg-[#D95B5B]/10 p-3 text-xs text-[#D95B5B]"
+                className="rounded-2xl border border-[#D95B5B]/40 bg-[#D95B5B]/10 p-3 text-xs text-[#D95B5B]"
                 title={activeEvolution.tradeoff_assessment}
               >
                 <strong>{t.improve.guardrailRejectedNote}</strong> {summarySentence}
@@ -276,10 +276,10 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
             <div className="pt-4 border-t border-white/[0.06] space-y-5">
               {/* Precision, F1 & Guardrails */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div className="rounded-xl bg-[#202522] p-4 flex items-center justify-between">
+                <div className="rounded-xl bg-[#17221E] p-4 flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-[#77837C]">{t.improve.precisionMetric}</div>
-                    <div className="text-lg font-bold tabular-nums text-[#F4F6F4] mt-1">
+                    <div className="text-xs text-[#7E8E88]">{t.improve.precisionMetric}</div>
+                    <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
                       {(evalCmp.baseline.precision * 100).toFixed(1)}% →{" "}
                       {(evalCmp.candidate.precision * 100).toFixed(1)}%
                     </div>
@@ -287,10 +287,10 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                   <DeltaBadge deltaValue={evalCmp.delta.precision} higherIsBetter={true} unitLabel={t.focus.ppUnit} />
                 </div>
 
-                <div className="rounded-xl bg-[#202522] p-4 flex items-center justify-between">
+                <div className="rounded-xl bg-[#17221E] p-4 flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-[#77837C]">{t.improve.f1Metric}</div>
-                    <div className="text-lg font-bold tabular-nums text-[#F4F6F4] mt-1">
+                    <div className="text-xs text-[#7E8E88]">{t.improve.f1Metric}</div>
+                    <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
                       {(evalCmp.baseline.f1_score * 100).toFixed(1)}% →{" "}
                       {(evalCmp.candidate.f1_score * 100).toFixed(1)}%
                     </div>
@@ -299,15 +299,15 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                 </div>
 
                 {guardChecks && (
-                  <div className="rounded-xl bg-[#202522] p-4 space-y-1.5">
-                    <div className="text-xs font-semibold text-[#77837C]">Guardrails</div>
+                  <div className="rounded-xl bg-[#17221E] p-4 space-y-1.5">
+                    <div className="text-xs font-semibold text-[#7E8E88]">Guardrails</div>
                     <div className="flex flex-wrap gap-1.5">
                       {Object.entries(guardChecks).map(([k, ok]) => (
                         <span
                           key={k}
                           className={`text-[13px] font-mono px-2 py-0.5 rounded-full ${
                             ok === null || ok === undefined
-                              ? "bg-white/5 text-[#94A3B8]"
+                              ? "bg-white/5 text-[#7E8E88]"
                               : ok
                                 ? "bg-[#43D17A]/15 text-[#43D17A]"
                                 : "bg-[#F16B6B]/15 text-[#F16B6B]"
@@ -359,9 +359,9 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                       {t.improve.useCandidateBtn} ({selectedCandKey})
                     </button>
                   </div>
-                  <div className="overflow-x-auto rounded-xl bg-[#202522]">
+                  <div className="overflow-x-auto rounded-xl bg-[#17221E]">
                     <table className="w-full text-xs tabular-nums">
-                      <thead className="bg-[#101211]/50 text-[#77837C]">
+                      <thead className="bg-[#0D1412]/50 text-[#7E8E88]">
                         <tr>
                           <th className="px-3 py-2 text-left">#</th>
                           <th className="px-3 py-2 text-left">{t.result.colScenario}</th>
@@ -381,19 +381,19 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                                 : "hover:bg-[#262C28]"
                             }`}
                           >
-                            <td className="px-3 py-2 font-mono font-bold text-[#F4F6F4]">
+                            <td className="px-3 py-2 font-mono font-bold text-[#E8EEEB]">
                               {cand.key}
                             </td>
-                            <td className="px-3 py-2 text-[#A1ABA4]">
+                            <td className="px-3 py-2 text-[#B8C4BF]">
                               {candidateName(t, "internal", cand.key, cand.name)}
                             </td>
                             <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
                               {(cand.validation_metrics.recall * 100).toFixed(1)}%
                             </td>
-                            <td className="px-3 py-2 text-right text-[#F4F6F4]">
+                            <td className="px-3 py-2 text-right text-[#E8EEEB]">
                               {(cand.validation_metrics.false_positive_rate * 100).toFixed(2)}%
                             </td>
-                            <td className="px-3 py-2 text-right font-semibold text-[#F4F6F4]">
+                            <td className="px-3 py-2 text-right font-semibold text-[#E8EEEB]">
                               {(cand.validation_metrics.f1_score * 100).toFixed(1)}%
                             </td>
                           </tr>
@@ -407,27 +407,27 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
               {/* Changed Parameters & Isolated Rule Contribution */}
               {activeEvolution.changed_params_json.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#F4F6F4]">
+                  <div className="text-xs font-bold text-[#E8EEEB]">
                     {t.improve.changedParamsTitle}
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {activeEvolution.changed_params_json.map((ch, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl bg-[#202522] p-3 text-xs space-y-1"
+                        className="rounded-xl bg-[#17221E] p-3 text-xs space-y-1"
                       >
                         <div className="flex justify-between gap-2">
-                          <span className="font-semibold text-[#F4F6F4]">
+                          <span className="font-semibold text-[#E8EEEB]">
                             {ruleLabel(ch.rule)}{" "}
-                            <span className="font-mono text-[#77837C]">.{ch.param}</span>
+                            <span className="font-mono text-[#7E8E88]">.{ch.param}</span>
                           </span>
-                          <span className="font-mono text-[#A1ABA4]">
+                          <span className="font-mono text-[#B8C4BF]">
                             {String(ch.old_value)} →{" "}
                             <strong className="text-[#43D17A]">{String(ch.new_value)}</strong>
                           </span>
                         </div>
                         {ch.before_metrics && ch.after_metrics && (
-                          <div className="text-[13px] font-mono text-[#77837C]">
+                          <div className="text-[13px] font-mono text-[#7E8E88]">
                             Recall:{" "}
                             {((ch.before_metrics.recall ?? 0) * 100).toFixed(1)}% →{" "}
                             {((ch.after_metrics.recall ?? 0) * 100).toFixed(1)}%
@@ -441,9 +441,9 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
 
               {/* Scenario Before/After */}
               {(activeEvolution.comparison_json.scenario_comparison || []).length > 0 && (
-                <div className="overflow-x-auto rounded-xl bg-[#202522]">
+                <div className="overflow-x-auto rounded-xl bg-[#17221E]">
                   <table className="w-full text-xs tabular-nums">
-                    <thead className="bg-[#101211]/50 text-[#77837C]">
+                    <thead className="bg-[#0D1412]/50 text-[#7E8E88]">
                       <tr>
                         <th className="px-3 py-2 text-left">{t.result.colScenario}</th>
                         <th className="px-3 py-2 text-right">{t.improve.baselineCol}</th>
@@ -455,10 +455,10 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
                     <tbody className="divide-y divide-white/[0.04]">
                       {activeEvolution.comparison_json.scenario_comparison!.map((sc) => (
                         <tr key={sc.scenario_type}>
-                          <td className="px-3 py-2 font-medium text-[#F4F6F4]">
+                          <td className="px-3 py-2 font-medium text-[#E8EEEB]">
                             {scenarioLabel(sc.scenario_type)}
                           </td>
-                          <td className="px-3 py-2 text-right text-[#A1ABA4]">
+                          <td className="px-3 py-2 text-right text-[#B8C4BF]">
                             {sc.baseline_recall !== null
                               ? `${(sc.baseline_recall * 100).toFixed(1)}%`
                               : "—"}
@@ -506,16 +506,16 @@ export const ImprovementSection: React.FC<ImprovementSectionProps> = ({
               {/* Version Lineage */}
               {historyQuery.data && historyQuery.data.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-xs font-bold text-[#F4F6F4]">
+                  <div className="text-xs font-bold text-[#E8EEEB]">
                     {t.improve.lineageTitle}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {historyQuery.data.map((h) => (
                       <div
                         key={h.id}
-                        className="text-[13px] font-mono px-3 py-1.5 rounded-xl bg-[#202522] text-[#A1ABA4]"
+                        className="text-[13px] font-mono px-3 py-1.5 rounded-xl bg-[#17221E] text-[#B8C4BF]"
                       >
-                        <strong className="text-[#F4F6F4]">{h.version}</strong>
+                        <strong className="text-[#E8EEEB]">{h.version}</strong>
                         {h.parent_version ? ` ← ${h.parent_version}` : ""} ·{" "}
                         {verdictLabel(h.verdict)}
                       </div>

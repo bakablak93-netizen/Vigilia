@@ -20,10 +20,10 @@ export const ChartExplainer: React.FC<ChartExplainerProps> = ({ content }) => {
     <div className="v4-surface-inset px-3.5 py-2.5 space-y-2 text-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-0.5 min-w-0 flex-1">
-          <div className="text-[#F4F6F4] font-medium leading-snug">
+          <div className="text-[#E8EEEB] font-medium leading-snug">
             {content.shortSummary}
           </div>
-          <div className="text-[13px] text-[#A1ABA4] flex items-center gap-1.5">
+          <div className="text-[13px] text-[#B8C4BF] flex items-center gap-1.5">
             <Sparkles className="h-3 w-3 text-[#E3AD56] shrink-0" />
             <span>{content.attentionPoint}</span>
           </div>
@@ -45,19 +45,19 @@ export const ChartExplainer: React.FC<ChartExplainerProps> = ({ content }) => {
       {expanded && (
         <div className="pt-2 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[13px] leading-relaxed">
           <div>
-            <div className="font-semibold text-[#77837C] mb-0.5">
+            <div className="font-semibold text-[#7E8E88] mb-0.5">
               {t.v4h.chartWhatShows}
             </div>
             <p className="text-[#D4DDD7]">{content.whatShows}</p>
           </div>
           <div>
-            <div className="font-semibold text-[#77837C] mb-0.5">
+            <div className="font-semibold text-[#7E8E88] mb-0.5">
               {t.v4h.chartWhatMeans}
             </div>
             <p className="text-[#D4DDD7]">{content.detailedMeaning}</p>
           </div>
           <div>
-            <div className="font-semibold text-[#77837C] mb-0.5">
+            <div className="font-semibold text-[#7E8E88] mb-0.5">
               {t.v4h.chartAttention}
             </div>
             <p className="text-[#E3AD56]">{content.attentionPoint}</p>

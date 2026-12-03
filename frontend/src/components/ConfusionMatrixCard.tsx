@@ -12,7 +12,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
 
   return (
     <div className="dp-elevated p-4">
-      <h4 className="text-xs font-semibold text-[#F4F6F4] mb-3">
+      <h4 className="text-xs font-semibold text-[#E8EEEB] mb-3">
         {title || t.result.confusionTitle}
       </h4>
       <div className="grid grid-cols-2 gap-2.5 text-center">
@@ -21,7 +21,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
             {t.result.tpTitle}
           </div>
           <div
-            className="mt-1 text-xl font-bold tabular-nums text-[#43D17A]"
+            className="mt-1 font-display text-[24px] font-bold tabular-nums text-[#43D17A]"
             title="True Positives (TP)"
           >
             {matrix.tp}
@@ -32,7 +32,7 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
             {t.result.fpTitle}
           </div>
           <div
-            className="mt-1 text-xl font-bold tabular-nums text-[#F16B6B]"
+            className="mt-1 font-display text-[24px] font-bold tabular-nums text-[#F16B6B]"
             title="False Positives (FP)"
           >
             {matrix.fp}
@@ -43,18 +43,18 @@ export const ConfusionMatrixCard: React.FC<Props> = ({ matrix, title }) => {
             {t.result.fnTitle}
           </div>
           <div
-            className="mt-1 text-xl font-bold tabular-nums text-[#E3AD56]"
+            className="mt-1 font-display text-[24px] font-bold tabular-nums text-[#E3AD56]"
             title="False Negatives (FN)"
           >
             {matrix.fn}
           </div>
         </div>
-        <div className="rounded-xl bg-[#171A18] p-3">
-          <div className="text-[13px] font-medium text-[#77837C]">
+        <div className="rounded-xl bg-[#121A17] p-3">
+          <div className="text-[13px] font-medium text-[#7E8E88]">
             {t.result.tnTitle}
           </div>
           <div
-            className="mt-1 text-xl font-bold tabular-nums text-[#F4F6F4]"
+            className="mt-1 font-display text-[24px] font-bold tabular-nums text-[#E8EEEB]"
             title="True Negatives (TN)"
           >
             {matrix.tn}

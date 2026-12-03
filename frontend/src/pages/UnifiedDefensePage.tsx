@@ -80,7 +80,7 @@ export const UnifiedDefensePage: React.FC = () => {
     return (
       <div className="relative min-h-screen flex items-center justify-center px-4 py-10">
         <div className="fixed top-5 right-5 z-20 flex items-center gap-2">
-          <div className="bg-[#121816]/80 backdrop-blur-md flex items-center gap-1 p-1 rounded-full">
+          <div className="bg-[#121A17]/80 backdrop-blur-md flex items-center gap-1 p-1 rounded-full">
             {(["ru", "kk", "en"] as Language[]).map((code) => (
               <button
                 key={code}
@@ -89,7 +89,7 @@ export const UnifiedDefensePage: React.FC = () => {
                 className={`px-3 py-1 text-xs font-bold uppercase rounded-full transition-all ${
                   lang === code
                     ? "bg-[#16A34A] text-white"
-                    : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                    : "text-[#7E8E88] hover:text-[#E8EEEB]"
                 }`}
               >
                 {code === "kk" ? "KZ" : code.toUpperCase()}
@@ -119,7 +119,7 @@ export const UnifiedDefensePage: React.FC = () => {
             aria-label={t.topBar.settings}
             title={t.topBar.settings}
           >
-            <Settings className="h-4 w-4 text-[#94A3B8]" />
+            <Settings className="h-4 w-4 text-[#7E8E88]" />
           </button>
         </div>
 
@@ -128,7 +128,7 @@ export const UnifiedDefensePage: React.FC = () => {
             <VigiliaPixelLogo variant="hero" />
           </div>
 
-          <p className="text-base sm:text-lg font-medium text-[#94A3B8] max-w-md mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg font-medium text-[#7E8E88] max-w-md mx-auto leading-relaxed">
             {t.v4.heroTagline}
           </p>
 
@@ -153,7 +153,7 @@ export const UnifiedDefensePage: React.FC = () => {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <Loader2 className="h-4 w-4 animate-spin text-[#22C55E]" />
-                  <span className="text-[15px] font-semibold text-[#F1F5F9]">
+                  <span className="text-[15px] font-semibold text-[#E8EEEB]">
                     {t.focus.testingTitle}
                   </span>
                 </div>
@@ -164,27 +164,27 @@ export const UnifiedDefensePage: React.FC = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                 <div>
-                  <div className="text-xs text-[#94A3B8]">{t.v33.metaEngine}</div>
-                  <div className="font-semibold text-[#F1F5F9] mt-0.5">
+                  <div className="text-xs text-[#7E8E88]">{t.v33.metaEngine}</div>
+                  <div className="font-semibold text-[#E8EEEB] mt-0.5">
                     {wf.selectedEngine?.name || t.ext.internalLabel}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#94A3B8]">{t.v33.liveSourceLabel}</div>
-                  <div className="font-mono text-[#CBD5E1] mt-0.5">
+                  <div className="text-xs text-[#7E8E88]">{t.v33.liveSourceLabel}</div>
+                  <div className="font-mono text-[#B8C4BF] mt-0.5">
                     {testingSourceTag}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#94A3B8]">{t.v33.liveTotalTxLabel}</div>
-                  <div className="tabular-nums font-semibold text-[#F1F5F9] mt-0.5">
+                  <div className="text-xs text-[#7E8E88]">{t.v33.liveTotalTxLabel}</div>
+                  <div className="tabular-nums font-semibold text-[#E8EEEB] mt-0.5">
                     {formatLocaleNumber(wf.effectiveTxCount)}
                   </div>
                 </div>
               </div>
 
-              <div className="v4-surface-inset px-3.5 py-2.5 text-sm text-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
-                <strong className="text-[#F1F5F9]">
+              <div className="v4-surface-inset px-3.5 py-2.5 text-sm text-[#B8C4BF] flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-[#E8EEEB]">
                   {wf.testingPhase === "preparing"
                     ? t.v33.stagePreparing
                     : wf.testingPhase === "running"
@@ -192,7 +192,7 @@ export const UnifiedDefensePage: React.FC = () => {
                       : t.v33.stageComputing}
                 </strong>
                 {wf.testingDatasetLabel && (
-                  <span className="text-xs text-[#94A3B8] truncate">
+                  <span className="text-xs text-[#7E8E88] truncate">
                     {wf.testingDatasetLabel}
                   </span>
                 )}
@@ -209,7 +209,7 @@ export const UnifiedDefensePage: React.FC = () => {
                 disabled={wf.configsLoading}
                 className="btn-subtle rounded-xl w-full sm:w-52 px-7 py-3.5 text-base font-medium inline-flex items-center justify-center gap-2.5"
               >
-                <Upload className="h-4 w-4 text-[#94A3B8]" />
+                <Upload className="h-4 w-4 text-[#7E8E88]" />
                 <span>{t.v4.btnImport}</span>
               </button>
 
@@ -235,7 +235,7 @@ export const UnifiedDefensePage: React.FC = () => {
         <div className="min-h-screen flex items-center justify-center px-4">
           <div className="text-center space-y-3">
             <Loader2 className="h-7 w-7 text-[#22C55E] animate-spin mx-auto" />
-            <p className="text-sm text-[#94A3B8]">{t.result.loadingState}</p>
+            <p className="text-sm text-[#7E8E88]">{t.result.loadingState}</p>
           </div>
         </div>
       );
@@ -338,7 +338,7 @@ export const UnifiedDefensePage: React.FC = () => {
 
 
   return (
-    <div className="relative min-h-screen bg-[#050807] text-[#F1F5F9] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#050807] text-[#E8EEEB] overflow-x-hidden">
       <ParticleWaves paused={wf.analyticsOpen} enabled={wf.bgAnimationEnabled} />
 
       <main className="relative z-10">

@@ -48,19 +48,19 @@ export const DetailOverlayModal: React.FC<DetailOverlayModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative overflow-hidden bg-[#0E1412]/88 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85)] v5-modal-enter"
+        className="relative overflow-hidden bg-[#0D1412] rounded-[28px] max-w-4xl w-full max-h-[85vh] flex flex-col shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85)] v5-modal-enter"
       >
         {/* Header */}
         <div className="relative z-10 px-6 sm:px-8 pt-6 pb-4 flex items-start justify-between gap-4 shrink-0">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F1F5F9]">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#E8EEEB]">
                 {title}
               </h2>
               {badge}
             </div>
             {subtitle && (
-              <p className="text-sm text-[#94A3B8] leading-relaxed">{subtitle}</p>
+              <p className="text-sm text-[#7E8E88] leading-relaxed">{subtitle}</p>
             )}
           </div>
 
@@ -68,7 +68,7 @@ export const DetailOverlayModal: React.FC<DetailOverlayModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-xl bg-[#161E1B]/85 hover:bg-[#1E2925] text-[#94A3B8] hover:text-[#F1F5F9] transition-colors shrink-0"
+            className="p-2 rounded-xl bg-[#17221E]/85 hover:bg-[#1E2C27] text-[#7E8E88] hover:text-[#E8EEEB] transition-colors shrink-0"
           >
             <X className="h-5 w-5" />
           </button>

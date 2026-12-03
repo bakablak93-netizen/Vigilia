@@ -107,7 +107,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#B8C0BC]">
               <span className="font-mono font-bold text-[#43D17A]">01</span>
-              <span className="font-semibold text-[#F1F5F9]">
+              <span className="font-semibold text-[#E8EEEB]">
                 {experiment.engine_name || t.ext.internalLabel}
               </span>
               {experiment.defense_version && (
@@ -121,7 +121,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                 </span>
               )}
             </div>
-            <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#F1F5F9]">
+            <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
               {hasMissed ? t.focus.state2SubtitleMissed : t.focus.state2SubtitleClean}
             </h2>
           </div>
@@ -146,7 +146,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
         {/* Primary Metrics Grid (Elevated Volumetric Surfaces + Stagger) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 v4-stagger">
           <div className="dp-elevated p-4 space-y-1.5">
-            <div className="text-[13px] text-[#CBD5E1] flex items-center justify-between gap-2">
+            <div className="text-[13px] text-[#B8C4BF] flex items-center justify-between gap-2">
               <span className="font-medium">Recall · TP</span>
               <span
                 title={`${t.v34.recallFormula} — ${t.v34.recallExplain}`}
@@ -172,7 +172,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
           </div>
 
           <div className="dp-elevated p-4 space-y-1.5">
-            <div className="text-[13px] text-[#CBD5E1] flex items-center justify-between gap-2">
+            <div className="text-[13px] text-[#B8C4BF] flex items-center justify-between gap-2">
               <span className="font-medium">{t.focus.fprRateLabel}</span>
               <span
                 title={`${t.v34.fprFormula} — ${t.v34.fprExplain}`}
@@ -184,7 +184,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
             </div>
             <div
               className={`text-2xl sm:text-[26px] font-bold tabular-nums ${
-                fprPct > 3 ? "text-rose-400" : fprPct > 1 ? "text-amber-400" : "text-[#F1F5F9]"
+                fprPct > 3 ? "text-rose-400" : fprPct > 1 ? "text-amber-400" : "text-[#E8EEEB]"
               }`}
             >
               <AnimatedNumber
@@ -199,7 +199,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
           </div>
 
           <div className="dp-elevated p-4 space-y-1.5">
-            <div className="text-[13px] text-[#CBD5E1] flex items-center justify-between gap-2">
+            <div className="text-[13px] text-[#B8C4BF] flex items-center justify-between gap-2">
               <span className="font-medium">Precision / F1</span>
               <span
                 title={`Precision = TP / (TP + FP) · F1 = 2 · (Precision · Recall) / (Precision + Recall) · Split: ${experiment.split_name}`}
@@ -209,12 +209,12 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                 <HelpCircle className="h-3.5 w-3.5" />
               </span>
             </div>
-            <div className="text-2xl sm:text-[26px] font-bold tabular-nums text-[#F1F5F9]">
+            <div className="text-2xl sm:text-[26px] font-bold tabular-nums text-[#E8EEEB]">
               <AnimatedNumber
                 value={m.precision * 100}
                 formatter={(v) => `${formatDec(v, 1)}%`}
               />{" "}
-              <span className="text-base font-medium text-[#CBD5E1]">
+              <span className="text-base font-medium text-[#B8C4BF]">
                 /{" "}
                 <AnimatedNumber
                   value={m.f1_score * 100}
@@ -250,7 +250,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
           <button
             type="button"
             onClick={() => setShowFormulaHelp((v) => !v)}
-            className="w-full flex items-center justify-between text-sm font-medium text-[#CBD5E1] hover:text-[#F1F5F9]"
+            className="w-full flex items-center justify-between text-sm font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"
           >
             <span className="inline-flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-[#43D17A]" />
@@ -266,13 +266,13 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
           </button>
           <div className={`v4-accordion-grid ${showFormulaHelp ? "is-open" : ""}`}>
             <div className="v4-accordion-inner">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 text-sm text-[#CBD5E1] leading-relaxed">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 text-sm text-[#B8C4BF] leading-relaxed">
                 <div className="dp-elevated p-3.5 space-y-1">
-                  <div className="font-semibold text-[#F1F5F9]">{t.v34.recallFormula}</div>
+                  <div className="font-semibold text-[#E8EEEB]">{t.v34.recallFormula}</div>
                   <p>{t.v34.recallExplain}</p>
                 </div>
                 <div className="dp-elevated p-3.5 space-y-1">
-                  <div className="font-semibold text-[#F1F5F9]">{t.v34.fprFormula}</div>
+                  <div className="font-semibold text-[#E8EEEB]">{t.v34.fprFormula}</div>
                   <p>{t.v34.fprExplain}</p>
                   <p className="text-[#E3AD56] text-[13px] pt-0.5">{t.v34.fprWhyBad}</p>
                 </div>
@@ -297,7 +297,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                 {t.v4.navWeaknesses}
               </span>
             </div>
-            <h3 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#F1F5F9]">
+            <h3 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
               {t.v34.weaknessesTitle} ({weaknesses.length})
             </h3>
           </div>
@@ -315,12 +315,12 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
         </div>
 
         {intelligenceLoading && !intelligence ? (
-          <div className="rounded-2xl bg-[#202522] p-5 flex items-center gap-3 text-sm text-[#CBD5E1]">
+          <div className="rounded-2xl bg-[#17221E] p-5 flex items-center gap-3 text-sm text-[#B8C4BF]">
             <Loader2 className="h-4 w-4 animate-spin text-[#43D17A]" />
             <span>{t.result.loadingState}</span>
           </div>
         ) : visibleWeaknesses.length === 0 ? (
-          <div className="rounded-2xl bg-[#202522] p-5 flex items-center gap-3 text-[15px] text-[#43D17A]">
+          <div className="rounded-2xl bg-[#17221E] p-5 flex items-center gap-3 text-[15px] text-[#43D17A]">
             <ShieldCheck className="h-5 w-5 shrink-0" />
             <span>{t.focus.noProblemsNote}</span>
           </div>
@@ -362,7 +362,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
               return (
                 <div
                   key={w.id}
-                  className="rounded-2xl bg-[#202522] overflow-hidden border border-white/[0.05] hover:border-white/[0.15] transition-colors duration-200"
+                  className="rounded-2xl bg-[#17221E] overflow-hidden border border-white/[0.05] hover:border-white/[0.15] transition-colors duration-200"
                 >
                   <button
                     type="button"
@@ -381,7 +381,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                       />
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-[15px] font-semibold text-[#F1F5F9]">
+                          <span className="text-[15px] font-semibold text-[#E8EEEB]">
                             {w.title}
                           </span>
                           <span
@@ -392,12 +392,12 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                             {scenarioLabel(w.scenarioType)}
                           </span>
                           {measuredText && (
-                            <span className="text-[13px] font-mono text-[#CBD5E1] tabular-nums">
+                            <span className="text-[13px] font-mono text-[#B8C4BF] tabular-nums">
                               {measuredText}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                        <p className="text-sm text-[#B8C4BF] leading-relaxed">
                           {w.explanation}
                         </p>
                       </div>
@@ -427,22 +427,22 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                           );
                           return (
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-                              <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+                              <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
                                 <div className="text-[#B8C0BC] text-[13px] font-semibold">
                                   {t.v4h.weakWhatHappened}
                                 </div>
-                                <p className="text-[#F1F5F9] leading-relaxed">
+                                <p className="text-[#E8EEEB] leading-relaxed">
                                   {story.whatHappened}
                                 </p>
                                 {scenRow && (
-                                  <div className="text-[13px] font-mono text-[#CBD5E1] pt-0.5 tabular-nums">
+                                  <div className="text-[13px] font-mono text-[#B8C4BF] pt-0.5 tabular-nums">
                                     TP: {scenRow.detected_risks} · FN: {scenRow.missed_risks} · FP:{" "}
                                     {scenRow.false_positives}
                                   </div>
                                 )}
                               </div>
 
-                              <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+                              <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-[#B8C0BC] text-[13px] font-semibold">
                                     {t.v4h.weakWhyProblem}
@@ -457,11 +457,11 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                     {isBlackBox ? "Black-Box" : "White-Box"}
                                   </span>
                                 </div>
-                                <p className="text-[#F1F5F9] leading-relaxed">
+                                <p className="text-[#E8EEEB] leading-relaxed">
                                   {story.whyProblem}
                                 </p>
                                 {!isBlackBox && realReasons.length > 0 && (
-                                  <p className="text-[13px] text-[#CBD5E1] pt-0.5">
+                                  <p className="text-[13px] text-[#B8C4BF] pt-0.5">
                                     {realReasons.join(" · ")}
                                     {scenRow
                                       ? ` · Avg score: ${scenRow.avg_risk_score.toFixed(1)}`
@@ -470,11 +470,11 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                 )}
                               </div>
 
-                              <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+                              <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
                                 <div className="text-[#43D17A] text-[13px] font-semibold">
                                   {t.v4h.weakWhatToCheck}
                                 </div>
-                                <p className="text-[#F1F5F9] leading-relaxed">
+                                <p className="text-[#E8EEEB] leading-relaxed">
                                   {story.whatToCheck}
                                 </p>
                               </div>
@@ -497,7 +497,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                 return (
                                   <div
                                     key={s.transaction_code}
-                                    className="rounded-xl bg-[#202522] overflow-hidden border border-white/[0.05] hover:border-white/[0.15] transition-colors"
+                                    className="rounded-xl bg-[#17221E] overflow-hidden border border-white/[0.05] hover:border-white/[0.15] transition-colors"
                                   >
                                     <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                                       <button
@@ -510,7 +510,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                         className="min-w-0 flex-1 text-left space-y-0.5"
                                       >
                                         <div className="flex items-center gap-2 text-sm">
-                                          <span className="font-mono font-semibold text-[#F1F5F9]">
+                                          <span className="font-mono font-semibold text-[#E8EEEB]">
                                             {s.transaction_code}
                                           </span>
                                           <span
@@ -530,7 +530,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                             </span>
                                           )}
                                         </div>
-                                        <div className="text-[13px] text-[#CBD5E1] tabular-nums truncate">
+                                        <div className="text-[13px] text-[#B8C4BF] tabular-nums truncate">
                                           {formatKzt(s.amount_kzt)} ·{" "}
                                           {hasRiskScores && s.risk_score !== null
                                             ? `Score ${s.risk_score.toFixed(1)}`
@@ -541,7 +541,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                         type="button"
                                         onClick={() => onInspectTransaction(s.transaction_code)}
                                         title={t.v34.openInInspector}
-                                        className="p-2 rounded-lg hover:bg-[#272D29] text-[#B8C0BC] hover:text-[#F1F5F9] shrink-0"
+                                        className="p-2 rounded-2xl hover:bg-[#272D29] text-[#B8C0BC] hover:text-[#E8EEEB] shrink-0"
                                       >
                                         <Eye className="h-4 w-4" />
                                       </button>
@@ -551,17 +551,17 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                       <div className={`v4-accordion-grid ${isTraceOpen ? "is-open" : ""}`}>
                                         <div className="v4-accordion-inner">
                                           <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/[0.06] bg-[#161917] space-y-2 text-[13px]">
-                                            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#CBD5E1] font-mono">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#B8C4BF] font-mono">
                                               <span>
                                                 {t.v4h.traceScoreVsThreshold}:{" "}
-                                                <strong className="text-[#F1F5F9]">
+                                                <strong className="text-[#E8EEEB]">
                                                   {trace.risk_score !== null ? trace.risk_score.toFixed(1) : "—"}
                                                 </strong>
                                                 {trace.decision_threshold !== null
                                                   ? ` / ${trace.decision_threshold}`
                                                   : ""}
                                               </span>
-                                              <span className="uppercase px-2 py-0.5 rounded bg-[#202522] text-[#F1F5F9]">
+                                              <span className="uppercase px-2 py-0.5 rounded bg-[#17221E] text-[#E8EEEB]">
                                                 {t.v4h.traceDecisionLabel}: {trace.decision}
                                               </span>
                                             </div>
@@ -574,9 +574,9 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                                 {triggeredList.map((r) => (
                                                   <div
                                                     key={r.rule_name}
-                                                    className="flex items-center justify-between gap-2 rounded-lg bg-[#202522] px-2.5 py-1.5"
+                                                    className="flex items-center justify-between gap-2 rounded-2xl bg-[#17221E] px-2.5 py-1.5"
                                                   >
-                                                    <span className="text-[#F1F5F9] truncate">
+                                                    <span className="text-[#E8EEEB] truncate">
                                                       {ruleLabel(r.rule_name)}
                                                     </span>
                                                     <span className="font-mono text-[#43D17A] shrink-0 tabular-nums">
@@ -599,7 +599,7 @@ export const WorkspaceResultsBlock: React.FC<WorkspaceResultsBlockProps> = ({
                                                   {belowList.slice(0, 4).map((r) => (
                                                     <span
                                                       key={r.rule_name}
-                                                      className="inline-flex items-center gap-1 rounded-md bg-[#1E2220] px-2 py-1 text-[13px] text-[#CBD5E1] font-mono"
+                                                      className="inline-flex items-center gap-1 rounded-md bg-[#1E2220] px-2 py-1 text-[13px] text-[#B8C4BF] font-mono"
                                                     >
                                                       <span className="font-sans text-[#B8C0BC]">
                                                         {ruleLabel(r.rule_name)}:

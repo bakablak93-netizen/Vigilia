@@ -186,7 +186,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           {!isNarrow && (
             <div className="v4-surface-inset px-3.5 py-2.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#F1F5F9] truncate">
+                <div className="text-[13px] font-semibold text-[#E8EEEB] truncate">
                   {engineLabel}
                 </div>
                 <div className="text-[13px] font-mono text-[#B8C0BC] truncate">
@@ -220,8 +220,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                 title={isNarrow ? item.label : undefined}
                 className={`w-full rounded-xl px-3.5 py-2.5 text-left transition-all duration-200 flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
                   isActive
-                    ? "text-[#F1F5F9] border-l-2 border-[#43D17A] shadow-[inset_0_1px_0_rgba(67,209,122,0.3),0_8px_20px_rgba(0,184,70,0.24)]"
-                    : "text-[#B8C0BC] hover:text-[#F1F5F9] hover:bg-[#1D2420]/70"
+                    ? "text-[#E8EEEB] border-l-2 border-[#43D17A] shadow-[inset_0_1px_0_rgba(67,209,122,0.3),0_8px_20px_rgba(0,184,70,0.24)]"
+                    : "text-[#B8C0BC] hover:text-[#E8EEEB] hover:bg-[#1D2420]/70"
                 }`}
                 style={
                   isActive
@@ -260,8 +260,8 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                   onClick={() => setLang(code)}
                   className={`flex-1 py-1.5 text-[13px] font-bold uppercase rounded-full transition-all ${
                     lang === code
-                      ? "bg-[#00B846] text-[#F1F5F9] shadow-[0_3px_10px_rgba(0,184,70,0.38)]"
-                      : "text-[#B8C0BC] hover:text-[#F1F5F9]"
+                      ? "bg-[#00B846] text-[#E8EEEB] shadow-[0_3px_10px_rgba(0,184,70,0.38)]"
+                      : "text-[#B8C0BC] hover:text-[#E8EEEB]"
                   }`}
                 >
                   {code === "kk" ? "KZ" : code.toUpperCase()}

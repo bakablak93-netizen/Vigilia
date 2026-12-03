@@ -273,7 +273,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const preventedDeltaAmt = candPreventedAmt - basePreventedAmt;
   const preventedDeltaSign = preventedDeltaAmt > 0.5 ? 1 : preventedDeltaAmt < -0.5 ? -1 : 0;
   const preventedDeltaClass =
-    preventedDeltaSign > 0 ? "text-[#22C55E]" : preventedDeltaSign < 0 ? "text-rose-400" : "text-[#94A3B8]";
+    preventedDeltaSign > 0 ? "text-[#22C55E]" : preventedDeltaSign < 0 ? "text-rose-400" : "text-[#7E8E88]";
   const preventedDeltaPrefix = preventedDeltaSign > 0 ? "+" : preventedDeltaSign < 0 ? "−" : "";
   const preventedDeltaSuffix =
     preventedDeltaSign > 0 ? t.v5.savedHeroSuffix : preventedDeltaSign < 0 ? t.v5.lostSuffix : t.v5.unchangedSuffix;
@@ -319,11 +319,11 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const shiftBadgeClass =
     shiftState === "passed"
       ? shiftLowDetection
-        ? "bg-white/10 text-[#CBD5E1]"
+        ? "bg-white/10 text-[#B8C4BF]"
         : "bg-[#16A34A]/20 text-[#22C55E]"
       : shiftState === "failed"
         ? "bg-[#F59E0B]/20 text-[#F59E0B]"
-        : "bg-white/5 text-[#94A3B8]";
+        : "bg-white/5 text-[#7E8E88]";
   const shiftBadgeLabel =
     shiftState === "passed"
       ? shiftLowDetection
@@ -655,7 +655,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <button
           type="button"
           onClick={() => setSummaryOpen(true)}
-          className="text-right font-display text-[14px] leading-snug text-[#5E6E68] hover:text-[#B8C4BF] transition-colors"
+          className="v-mix text-right font-display text-[14px] leading-snug text-[#5E6E68] hover:text-[#B8C4BF] transition-colors"
           title={t.s3.more}
         >
           <span className="block whitespace-nowrap">{sliceLine1}</span>
@@ -702,7 +702,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     setSelectedIdx(Number(e.target.value));
                     setAttackPhase("idle");
                   }}
-                  className="min-w-0 max-w-[190px] short:max-w-[150px] truncate bg-transparent font-display text-[14px] text-[#B8C4BF] hover:text-[#E8EEEB] focus:outline-none cursor-pointer text-right"
+                  className="min-w-0 max-w-[190px] short:max-w-[150px] truncate bg-transparent v-mix font-display text-[14px] text-[#B8C4BF] hover:text-[#E8EEEB] focus:outline-none cursor-pointer text-right"
                 >
                   {liveSamples.map((s, idx) => (
                     <option key={s.transaction_code} value={idx} className="bg-[#0D1412]">
@@ -820,7 +820,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                   { label: t.s3.wasLabel, tr: baseTrace, score: baseScore },
                   { label: t.s3.nowLabel, tr: candTrace, score: candScore },
                 ] as const).map((p) => (
-                  <div key={p.label} className="rounded-2xl bg-[#121A17] p-4 short:p-3 min-w-0">
+                  <div key={p.label} className="rounded-[22px] bg-[#121A17] p-4 short:p-3 min-w-0">
                     <div className={`font-label text-[13px] font-bold uppercase leading-tight ${decisionColor(p.tr?.decision)}`}>
                       {p.label}: {decisionText(p.tr?.decision)}
                     </div>
@@ -1005,10 +1005,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 {pctFmt(fullCand.recall * 100)}
               </span>
             </span>
-            <span className="font-display text-[#B8C4BF] whitespace-nowrap tabular-nums">
+            <span className="v-mix font-display text-[#B8C4BF] whitespace-nowrap tabular-nums">
               {t.s3.noReviewShort} {moneyShort(fullBaseMoney.allowedAmount)} → {moneyShort(fullCandMoney.allowedAmount)}
             </span>
-            <span className={`font-display whitespace-nowrap tabular-nums ${fullCand.false_positives > 0 ? "text-[#F5B041]" : "text-[#B8C4BF]"}`}>
+            <span className={`v-mix font-display whitespace-nowrap tabular-nums ${fullCand.false_positives > 0 ? "text-[#F5B041]" : "text-[#B8C4BF]"}`}>
               {t.s3.falseLower} {intFmt(fullBase.false_positives)} → {intFmt(fullCand.false_positives)}
             </span>
           </button>
@@ -1116,7 +1116,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.v4h.bizPreventedAmount}</div>
+            <div className="text-xs text-[#7E8E88]">{t.v4h.bizPreventedAmount}</div>
             <div className="text-base font-bold text-[#22C55E] tabular-nums whitespace-nowrap">
               {formatKzt(basePreventedAmt)} → {formatKzt(candPreventedAmt)}
             </div>
@@ -1126,27 +1126,27 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.slice.review}</div>
+            <div className="text-xs text-[#7E8E88]">{t.slice.review}</div>
             <div className="text-base font-bold text-[#F59E0B] tabular-nums whitespace-nowrap">
               {formatKzt(baseMoney.reviewAmount)} → {formatKzt(candMoney.reviewAmount)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.slice.allowed}</div>
+            <div className="text-xs text-[#7E8E88]">{t.slice.allowed}</div>
             <div className="text-base font-bold text-rose-400 tabular-nums whitespace-nowrap">
               {formatKzt(baseMoney.allowedAmount)} → {formatKzt(candMoney.allowedAmount)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.v4h.bizFalseDeclineAmount}</div>
-            <div className="text-base font-bold text-[#F1F5F9] tabular-nums whitespace-nowrap">
+            <div className="text-xs text-[#7E8E88]">{t.v4h.bizFalseDeclineAmount}</div>
+            <div className="text-base font-bold text-[#E8EEEB] tabular-nums whitespace-nowrap">
               {formatKzt(base.false_decline_amount ?? 0)} →{" "}
               {formatKzt(cand.false_decline_amount ?? 0)}
             </div>
           </div>
           <div className="v4-surface-inset p-4 space-y-1">
-            <div className="text-xs text-[#94A3B8]">{t.v4h.bizReviewQueue}</div>
-            <div className="text-base font-bold text-[#F1F5F9] tabular-nums whitespace-nowrap">
+            <div className="text-xs text-[#7E8E88]">{t.v4h.bizReviewQueue}</div>
+            <div className="text-base font-bold text-[#E8EEEB] tabular-nums whitespace-nowrap">
               {base.review_queue_count ?? 0} → {cand.review_queue_count ?? 0} (
               {((cand.review_queue_rate ?? 0) * 100).toFixed(1)}%)
             </div>
@@ -1155,21 +1155,21 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
         {/* BarChart Before vs After */}
         <div className="v4-surface-inset p-4 space-y-2">
-          <div className="text-sm font-semibold text-[#F1F5F9]">
+          <div className="text-sm font-semibold text-[#E8EEEB]">
             {t.v33.chartDefenseCmpTitle}
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={efficiencyChartData} barGap={8}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="name" tick={{ fill: "#94A3B8", fontSize: 12 }} />
-                <YAxis tick={{ fill: "#94A3B8", fontSize: 12 }} />
+                <XAxis dataKey="name" tick={{ fill: "#7E8E88", fontSize: 12 }} />
+                <YAxis tick={{ fill: "#7E8E88", fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#121816",
+                    backgroundColor: "#121A17",
                     border: "none",
                     borderRadius: "12px",
-                    color: "#F1F5F9",
+                    color: "#E8EEEB",
                   }}
                 />
                 <Legend />
@@ -1184,7 +1184,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <div className="v4-surface-inset overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-[#94A3B8] border-b border-white/[0.06]">
+              <tr className="text-[#7E8E88] border-b border-white/[0.06]">
                 <th className="py-3 px-4 font-medium">Metric</th>
                 <th className="py-3 px-4 font-medium">{baselineVersion}</th>
                 <th className="py-3 px-4 font-medium">{candidateVersion}</th>
@@ -1192,31 +1192,31 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             </thead>
             <tbody className="divide-y divide-white/[0.04] font-mono tabular-nums">
               <tr>
-                <td className="py-2.5 px-4 font-sans text-[#CBD5E1]">Recall</td>
+                <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">Recall</td>
                 <td className="py-2.5 px-4 text-rose-400">{(base.recall * 100).toFixed(1)}%</td>
                 <td className="py-2.5 px-4 text-[#22C55E] font-bold">{(cand.recall * 100).toFixed(1)}%</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-sans text-[#CBD5E1]">Precision</td>
-                <td className="py-2.5 px-4 text-[#CBD5E1]">{(base.precision * 100).toFixed(1)}%</td>
-                <td className="py-2.5 px-4 text-[#F1F5F9] font-bold">{(cand.precision * 100).toFixed(1)}%</td>
+                <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">Precision</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{(base.precision * 100).toFixed(1)}%</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{(cand.precision * 100).toFixed(1)}%</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-sans text-[#CBD5E1]">F1 Score</td>
-                <td className="py-2.5 px-4 text-[#CBD5E1]">{(base.f1_score * 100).toFixed(1)}%</td>
-                <td className="py-2.5 px-4 text-[#F1F5F9] font-bold">{(cand.f1_score * 100).toFixed(1)}%</td>
+                <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">F1 Score</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{(base.f1_score * 100).toFixed(1)}%</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{(cand.f1_score * 100).toFixed(1)}%</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-sans text-[#CBD5E1]">FPR</td>
-                <td className="py-2.5 px-4 text-[#CBD5E1]">{(base.false_positive_rate * 100).toFixed(2)}%</td>
-                <td className="py-2.5 px-4 text-[#F1F5F9] font-bold">{(cand.false_positive_rate * 100).toFixed(2)}%</td>
+                <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">FPR</td>
+                <td className="py-2.5 px-4 text-[#B8C4BF]">{(base.false_positive_rate * 100).toFixed(2)}%</td>
+                <td className="py-2.5 px-4 text-[#E8EEEB] font-bold">{(cand.false_positive_rate * 100).toFixed(2)}%</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-sans text-[#CBD5E1]">TP / FP / FN / TN</td>
-                <td className="py-2.5 px-4 text-[#94A3B8]">
+                <td className="py-2.5 px-4 font-sans text-[#B8C4BF]">TP / FP / FN / TN</td>
+                <td className="py-2.5 px-4 text-[#7E8E88]">
                   {base.true_positives} / {base.false_positives} / {base.false_negatives} / {base.true_negatives}
                 </td>
-                <td className="py-2.5 px-4 text-[#F1F5F9]">
+                <td className="py-2.5 px-4 text-[#E8EEEB]">
                   {cand.true_positives} / {cand.false_positives} / {cand.false_negatives} / {cand.true_negatives}
                 </td>
               </tr>
@@ -1239,8 +1239,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       >
         {shiftState === "not_run" || !radarData || !shiftClean || !shiftShifted ? (
           <div className="v4-surface-inset p-5 space-y-1.5">
-            <div className="text-sm font-bold text-[#CBD5E1]">{t.v5.shiftNotRun}</div>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">{t.v5.shiftNotRunNote}</p>
+            <div className="text-sm font-bold text-[#B8C4BF]">{t.v5.shiftNotRun}</div>
+            <p className="text-sm text-[#7E8E88] leading-relaxed">{t.v5.shiftNotRunNote}</p>
           </div>
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
@@ -1249,16 +1249,17 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                 <PolarGrid stroke="rgba(148, 163, 184, 0.2)" />
-                <PolarAngleAxis dataKey="metric" tick={{ fill: "#CBD5E1", fontSize: 12 }} />
+                <PolarAngleAxis dataKey="metric" tick={{ fill: "#B8C4BF", fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#121816",
+                    backgroundColor: "#121A17",
                     border: "none",
                     borderRadius: "12px",
-                    color: "#F1F5F9",
+                    color: "#E8EEEB",
                   }}
                 />
                 <Radar
+                  strokeWidth={3.5}
                   name={candidateVersion}
                   dataKey="value"
                   stroke="#22C55E"
@@ -1268,40 +1269,40 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-[#94A3B8] leading-relaxed">{t.v5.radarScaleNote}</p>
+          <p className="text-xs text-[#7E8E88] leading-relaxed">{t.v5.radarScaleNote}</p>
           </div>
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="v4-surface-inset p-3.5">
-                <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftCleanRecall}</div>
-                <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
+                <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftCleanRecall}</div>
+                <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
                   {(shiftClean.recall * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
-                <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftShiftedRecall}</div>
-                <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
+                <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftShiftedRecall}</div>
+                <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
                   {(shiftShifted.recall * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
-                <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftShiftedFpr}</div>
-                <div className="text-xl font-bold text-[#F1F5F9] font-mono tabular-nums mt-0.5">
+                <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftShiftedFpr}</div>
+                <div className="text-xl font-bold text-[#E8EEEB] font-mono tabular-nums mt-0.5">
                   {(shiftShifted.false_positive_rate * 100).toFixed(2)}%
                 </div>
               </div>
               <div className="v4-surface-inset p-3.5">
-                <div className="text-xs text-[#94A3B8]">{t.v4h.advShiftVsBaseline}</div>
+                <div className="text-xs text-[#7E8E88]">{t.v4h.advShiftVsBaseline}</div>
                 <div
                   className={`text-xl font-bold font-mono tabular-nums mt-0.5 ${
                     shiftGain === null
-                      ? "text-[#94A3B8]"
+                      ? "text-[#7E8E88]"
                       : shiftGain > 0
                         ? "text-[#22C55E]"
                         : shiftGain < 0
                           ? "text-rose-400"
-                          : "text-[#F1F5F9]"
+                          : "text-[#E8EEEB]"
                   }`}
                 >
                   {shiftGain === null
@@ -1313,14 +1314,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
 
             {guardrailChecks && (
               <div className="v4-surface-inset p-4 space-y-2">
-                <div className="text-xs font-semibold text-[#94A3B8] uppercase">Guardrails</div>
+                <div className="text-xs font-semibold text-[#7E8E88] uppercase">Guardrails</div>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(guardrailChecks).map(([k, ok]) => (
                     <span
                       key={k}
                       className={`px-2.5 py-1 rounded-full text-xs font-mono font-semibold ${
                         ok === null || ok === undefined
-                          ? "bg-white/5 text-[#94A3B8]"
+                          ? "bg-white/5 text-[#7E8E88]"
                           : ok
                             ? "bg-[#16A34A]/20 text-[#22C55E]"
                             : "bg-[#EF4444]/20 text-rose-400"
@@ -1334,7 +1335,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             )}
 
             {adversarialShift?.reason && (
-              <p className="text-sm text-[#CBD5E1] leading-relaxed">
+              <p className="text-sm text-[#B8C4BF] leading-relaxed">
                 {adversarialShift.reason}
               </p>
             )}
@@ -1354,14 +1355,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={scenarioBarChartData} layout="vertical" margin={{ left: 20, right: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-              <XAxis type="number" domain={[0, 100]} tick={{ fill: "#94A3B8", fontSize: 12 }} />
-              <YAxis type="category" dataKey="name" width={160} tick={{ fill: "#CBD5E1", fontSize: 12 }} />
+              <XAxis type="number" domain={[0, 100]} tick={{ fill: "#7E8E88", fontSize: 12 }} />
+              <YAxis type="category" dataKey="name" width={160} tick={{ fill: "#B8C4BF", fontSize: 12 }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#121816",
+                  backgroundColor: "#121A17",
                   border: "none",
                   borderRadius: "12px",
-                  color: "#F1F5F9",
+                  color: "#E8EEEB",
                 }}
               />
               <Legend />
@@ -1374,7 +1375,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         <div className="v4-surface-inset overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-[#94A3B8] border-b border-white/[0.06]">
+              <tr className="text-[#7E8E88] border-b border-white/[0.06]">
                 <th className="py-3 px-4 font-medium">{t.v34.colScenario}</th>
                 <th className="py-3 px-3 font-medium">{t.v34.colRiskEvents}</th>
                 <th className="py-3 px-3 font-medium">{t.v34.colBefore}</th>
@@ -1386,10 +1387,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             <tbody className="divide-y divide-white/[0.04]">
               {attackScenarios.map((sc) => (
                 <tr key={sc.scenario_type}>
-                  <td className="py-2.5 px-4 font-medium text-[#F1F5F9]">
+                  <td className="py-2.5 px-4 font-medium text-[#E8EEEB]">
                     {scenarioLabel(sc.scenario_type)}
                   </td>
-                  <td className="py-2.5 px-3 font-mono text-[#94A3B8]">
+                  <td className="py-2.5 px-3 font-mono text-[#7E8E88]">
                     {sc.actual_risk_events ?? "—"}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-rose-400">
@@ -1398,10 +1399,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                   <td className="py-2.5 px-3 font-mono text-[#22C55E] font-bold">
                     {sc.candidate_recall !== null && (sc.actual_risk_events ?? 0) > 0 ? `${(sc.candidate_recall * 100).toFixed(1)}%` : "—"}
                   </td>
-                  <td className="py-2.5 px-3 font-mono text-[#CBD5E1]">
+                  <td className="py-2.5 px-3 font-mono text-[#B8C4BF]">
                     {sc.baseline_fn ?? "—"} → {sc.candidate_fn ?? "—"}
                   </td>
-                  <td className="py-2.5 px-3 font-mono text-[#94A3B8]">
+                  <td className="py-2.5 px-3 font-mono text-[#7E8E88]">
                     {sc.baseline_fp ?? "—"} → {sc.candidate_fp ?? "—"}
                   </td>
                 </tr>
@@ -1432,7 +1433,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 <div className="text-2xl font-bold text-rose-400 tabular-nums">
                   {formatKzt(activeSample.amount_kzt)}
                 </div>
-                <div className="text-xs font-mono text-[#94A3B8]">
+                <div className="text-xs font-mono text-[#7E8E88]">
                   Score: {activeSample.old_risk_score !== null ? activeSample.old_risk_score.toFixed(1) : "—"}
                 </div>
               </div>
@@ -1451,14 +1452,14 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     ? ` / ${inspectedAttackTx.decision_trace.decision_threshold}`
                     : ""}
                 </div>
-                <div className="text-xs font-mono text-[#94A3B8]">
+                <div className="text-xs font-mono text-[#7E8E88]">
                   {inspectedAttackTx?.decision_trace?.decision ?? "—"}
                 </div>
               </div>
             </div>
 
             {inspectLoading ? (
-              <div className="v4-surface-inset p-6 flex items-center gap-3 text-sm text-[#94A3B8]">
+              <div className="v4-surface-inset p-6 flex items-center gap-3 text-sm text-[#7E8E88]">
                 <Loader2 className="h-4 w-4 animate-spin text-[#22C55E]" />
                 <span>{t.result.loadingState}</span>
               </div>
@@ -1466,7 +1467,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
               <div className="v4-surface-inset overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="text-[#94A3B8] border-b border-white/[0.06]">
+                    <tr className="text-[#7E8E88] border-b border-white/[0.06]">
                       <th className="py-3 px-4 font-medium">{t.v34.colRule}</th>
                       <th className="py-3 px-3 font-medium">{t.v4h.traceActual} / {t.v4h.traceThreshold}</th>
                       <th className="py-3 px-3 font-medium">{t.v4h.traceContribution}</th>
@@ -1476,10 +1477,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                   <tbody className="divide-y divide-white/[0.04]">
                     {inspectedAttackTx.decision_trace.rules.map((r) => (
                       <tr key={r.rule_name}>
-                        <td className="py-2.5 px-4 font-medium text-[#F1F5F9]">
+                        <td className="py-2.5 px-4 font-medium text-[#E8EEEB]">
                           {ruleLabel(r.rule_name)}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[#CBD5E1]">
+                        <td className="py-2.5 px-3 font-mono text-[#B8C4BF]">
                           {r.actual_value ?? "—"} / {r.threshold_value ?? "—"}
                           {r.metric_unit ? ` ${r.metric_unit}` : ""}
                         </td>
@@ -1491,7 +1492,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                             className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                               r.triggered
                                 ? "bg-[#16A34A]/20 text-[#22C55E]"
-                                : "bg-white/5 text-[#94A3B8]"
+                                : "bg-white/5 text-[#7E8E88]"
                             }`}
                           >
                             {r.triggered ? t.v4h.traceTriggered : t.v4h.traceBelowThreshold}
@@ -1503,8 +1504,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                 </table>
               </div>
             ) : (
-              <div className="v4-surface-inset p-4 text-sm text-[#CBD5E1]">
-                <strong className="text-[#F1F5F9]">{t.v5.liveAttackRulesFired} </strong>
+              <div className="v4-surface-inset p-4 text-sm text-[#B8C4BF]">
+                <strong className="text-[#E8EEEB]">{t.v5.liveAttackRulesFired} </strong>
                 {activeSample.triggered_rules.length > 0
                   ? activeSample.triggered_rules.map(ruleLabel).join(", ")
                   : t.v34.mechThreshold}

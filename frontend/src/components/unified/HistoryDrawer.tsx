@@ -6,6 +6,7 @@ import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
 import { buildHistoryItemSummary } from "../../utils/humanExplain";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 import { useEscapeToClose } from "../../hooks/useEscapeToClose";
+import { getRecallColorClass } from "../v4/AnimatedNumber";
 import { useEngines } from "../../hooks/useEngines";
 import { engineLabel, historyTitle } from "../../utils/engineNames";
 
@@ -41,15 +42,15 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
           <div className="flex items-center gap-2.5">
             <History className="h-4 w-4 text-[#43D17A]" />
             <div>
-              <h2 className="text-sm font-bold text-[#F4F6F4]">{t.history.title}</h2>
-              <p className="text-xs text-[#77837C]">{t.history.subtitle}</p>
+              <h2 className="text-sm font-bold text-[#E8EEEB]">{t.history.title}</h2>
+              <p className="text-xs text-[#7E8E88]">{t.history.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="p-1.5 rounded-xl bg-[#202522] text-[#A1ABA4] hover:text-[#F4F6F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846]"
+            className="p-1.5 rounded-2xl bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -59,7 +60,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
           {/* Experiments List */}
           <div className="space-y-3">
             {experiments.length === 0 ? (
-              <div className="text-sm text-[#77837C] py-10 text-center">
+              <div className="text-sm text-[#7E8E88] py-10 text-center">
                 {t.history.empty}
               </div>
             ) : (
@@ -74,22 +75,22 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                 return (
                   <div
                     key={exp.id}
-                    className={`rounded-2xl p-4 space-y-3 transition-colors ${
+                    className={`rounded-[22px] p-5 space-y-3 transition-colors ${
                       isActive
-                        ? "bg-[#202522] ring-1 ring-[#008F36]/70"
-                        : "bg-[#202522]/75 hover:bg-[#202522]"
+                        ? "bg-[#17221E] ring-1 ring-[#008F36]/70"
+                        : "bg-[#17221E]/75 hover:bg-[#17221E]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div>
+                      <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[#F4F6F4]">
-                            <span className="font-mono text-xs text-[#77837C] mr-1.5">
+                          <span className="text-sm font-semibold text-[#E8EEEB]">
+                            <span className="font-mono text-xs text-[#7E8E88] mr-1.5">
                               #{exp.id}
                             </span>
                             {historyTitle(t, lang, exp, engines)}
                           </span>
-                          <span className="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#171A18] text-[#A1ABA4]">
+                          <span className="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#121A17] text-[#B8C4BF]">
                             {exp.adapter_type === "external_api"
                               ? t.ext.adapterExternal
                               : exp.adapter_type === "imported"
@@ -97,12 +98,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                                 : t.ext.adapterInternal}
                           </span>
                         </div>
-                        <div className="text-xs text-[#77837C] mt-1">
+                        <div className="text-xs text-[#7E8E88] mt-1">
                           {`${engineLabel(t, exp, engines)} · `}
                           {exp.defense_version || `#${exp.defense_config_id}`} ·{" "}
                           {new Date(exp.created_at).toLocaleString()}
                         </div>
-                        <div className="text-xs font-semibold text-[#F4F6F4] mt-1.5">
+                        <div className="text-xs font-semibold text-[#E8EEEB] mt-1.5">
                           {fillTemplate(t.slice.historySlice, {
                             scope: formatScope(t, lang, scopeOfExperiment(exp), true),
                           })}
@@ -113,7 +114,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         {(() => {
                           const mny = routingMoney(exp.metrics_json);
                           return (
-                            <div className="text-xs text-[#A1ABA4] mt-1 tabular-nums">
+                            <div className="text-xs text-[#B8C4BF] mt-1 tabular-nums">
                               {t.slice.blocked}: <strong className="text-[#43D17A]">{formatKzt(mny.blockedAmount)}</strong>
                               {mny.available && (
                                 <>
@@ -129,31 +130,26 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           );
                         })()}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectExperiment(exp.id);
-                          onClose();
-                        }}
-                        className="lab-btn-accent py-1.5 px-3 text-xs shrink-0"
-                      >
-                        {t.history.loadBtn}
-                      </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/[0.05] text-xs">
-                      <div className="flex flex-wrap items-center gap-3 tabular-nums">
-                        <span className="text-[#A1ABA4]">
+                    <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-white/[0.05] text-xs tabular-nums">
+                        <span className="text-[#B8C4BF]">
                           {t.slice.blocked}{" "}
-                          <strong className="text-[#43D17A]">
+                          <strong
+                            className={
+                              exp.metrics_json.actual_risk_events > 0
+                                ? getRecallColorClass(exp.metrics_json.recall * 100)
+                                : "text-[#7E8E88]"
+                            }
+                          >
                             {exp.metrics_json.true_positives}/
                             {exp.metrics_json.actual_risk_events}
                           </strong>{" "}
                           ({recallPct})
                         </span>
-                        <span className="text-[#77837C]">
+                        <span className="text-[#7E8E88]">
                           {t.focus.falseBlocksLine}:{" "}
-                          <strong className="text-[#F4F6F4]">
+                          <strong className="text-[#E8EEEB]">
                             {exp.metrics_json.false_positives}
                           </strong>{" "}
                           ({fprPct})
@@ -161,13 +157,14 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         <span className="px-2 py-0.5 rounded-full text-[13px] font-medium bg-[#43D17A]/15 text-[#43D17A]">
                           {exp.status === "completed" ? t.result.statusCompleted : exp.status}
                         </span>
-                      </div>
+                    </div>
 
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         <a
                           href={api.exportUrl(exp.id, "json")}
                           download
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#121A17] hover:bg-[#0D1412] text-[13px] font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"
                         >
                           <FileJson className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportJson}</span>
@@ -175,7 +172,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         <a
                           href={api.exportUrl(exp.id, "csv")}
                           download
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#121A17] hover:bg-[#0D1412] text-[13px] font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"
                         >
                           <FileSpreadsheet className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportCsv}</span>
@@ -184,12 +181,22 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           href={api.exportUrl(exp.id, "html")}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#171A18] hover:bg-[#101211] text-[13px] font-medium text-[#A1ABA4] hover:text-[#F4F6F4]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl bg-[#121A17] hover:bg-[#0D1412] text-[13px] font-medium text-[#B8C4BF] hover:text-[#E8EEEB]"
                         >
                           <Printer className="h-3 w-3 text-[#43D17A]" />
                           <span>{t.history.exportHtml}</span>
                         </a>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectExperiment(exp.id);
+                          onClose();
+                        }}
+                        className="lab-btn-accent !px-4 !py-1.5 !text-[13px] whitespace-nowrap shrink-0"
+                      >
+                        {t.history.loadBtn}
+                      </button>
                     </div>
                   </div>
                 );
@@ -200,19 +207,19 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
           {/* Saved Benchmarks List */}
           {benchmarks.length > 0 && (
             <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#77837C]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#7E8E88]">
                 {t.history.benchmarksTitle}
               </h3>
               {benchmarks.map((bm) => (
                 <div
                   key={bm.id}
-                  className="rounded-xl bg-[#202522] p-3.5 text-xs flex items-center justify-between gap-2"
+                  className="rounded-[22px] bg-[#121A17] p-3.5 text-xs flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="font-semibold text-[#F4F6F4]">
+                    <div className="font-semibold text-[#E8EEEB]">
                       #{bm.id} · {bm.name}
                     </div>
-                    <div className="text-[13px] text-[#77837C] mt-0.5">
+                    <div className="text-[13px] text-[#7E8E88] mt-0.5">
                       {bm.completed_runs}/{bm.total_runs} seeds ·{" "}
                       {bm.comparison_summary_json?.verdict
                         ? verdictLabel(bm.comparison_summary_json.verdict)
@@ -223,14 +230,14 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     <a
                       href={api.benchmarkExportUrl(bm.id, "json")}
                       download
-                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[13px] text-[#A1ABA4] hover:text-[#F4F6F4]"
+                      className="px-2.5 py-1 rounded-2xl bg-[#121A17] text-[13px] text-[#B8C4BF] hover:text-[#E8EEEB]"
                     >
                       JSON
                     </a>
                     <a
                       href={api.benchmarkExportUrl(bm.id, "csv")}
                       download
-                      className="px-2.5 py-1 rounded-lg bg-[#171A18] text-[13px] text-[#A1ABA4] hover:text-[#F4F6F4]"
+                      className="px-2.5 py-1 rounded-2xl bg-[#121A17] text-[13px] text-[#B8C4BF] hover:text-[#E8EEEB]"
                     >
                       CSV
                     </a>

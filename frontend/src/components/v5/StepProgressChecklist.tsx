@@ -36,7 +36,7 @@ export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
           <div className="h-10 w-10 rounded-full bg-[#16A34A]/15 flex items-center justify-center shrink-0">
             <Loader2 className="h-5 w-5 animate-spin text-[#22C55E]" />
           </div>
-          <h2 className="text-xl font-bold text-[#F1F5F9]">{title}</h2>
+          <h2 className="text-xl font-bold text-[#E8EEEB]">{title}</h2>
         </div>
         {onCancel && cancelLabel && (
           <button
@@ -54,7 +54,7 @@ export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
         <div className="v4-shimmer-bar" />
       </div>
 
-      {note && <p className="text-sm text-[#94A3B8]">{note}</p>}
+      {note && <p className="text-sm text-[#7E8E88]">{note}</p>}
 
       <div className="space-y-3">
         {steps.map((label, idx) => {
@@ -65,10 +65,10 @@ export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
               key={label}
               className={`flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-300 ${
                 isDone
-                  ? "bg-[#16A34A]/15 text-[#F1F5F9]"
+                  ? "bg-[#16A34A]/15 text-[#E8EEEB]"
                   : isCurrent
-                    ? "bg-[#161E1B] text-[#F1F5F9]"
-                    : "bg-[#0B100E]/60 text-[#64748B]"
+                    ? "bg-[#17221E] text-[#E8EEEB]"
+                    : "bg-[#0A100E]/60 text-[#5E6E68]"
               }`}
             >
               <span
@@ -77,7 +77,7 @@ export const StepProgressChecklist: React.FC<StepProgressChecklistProps> = ({
                     ? "bg-[#16A34A] text-white"
                     : isCurrent
                       ? "bg-[#16A34A]/20 text-[#22C55E]"
-                      : "bg-white/10 text-[#64748B]"
+                      : "bg-white/10 text-[#5E6E68]"
                 }`}
               >
                 {isDone ? (

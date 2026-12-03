@@ -69,14 +69,14 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={onClose} />
       <div className="relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col lab-card overflow-hidden">
-        <div className="px-6 py-4 bg-[#101211]/65 flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#0D1412]/65 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <AlertTriangle className="h-4 w-4 text-[#E3AD56] shrink-0" />
             <div className="min-w-0">
-              <div className="text-[13px] uppercase tracking-wider text-[#77837C]">
+              <div className="text-[13px] uppercase tracking-wider text-[#7E8E88]">
                 {t.v33.weaknessDetailTitle} · {scenarioLabel(weakness.scenarioType)}
               </div>
-              <h2 className="text-base font-bold text-[#F4F6F4] truncate">
+              <h2 className="text-base font-bold text-[#E8EEEB] truncate">
                 {weakness.title}
               </h2>
             </div>
@@ -85,14 +85,14 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="p-1.5 rounded-xl bg-[#202522] text-[#A1ABA4] hover:text-[#F4F6F4]"
+            className="p-1.5 rounded-xl bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-5 text-xs">
-          <p className="text-sm text-[#A1ABA4] leading-relaxed">{weakness.explanation}</p>
+          <p className="text-sm text-[#B8C4BF] leading-relaxed">{weakness.explanation}</p>
 
           {isBlackBox && (
             <div className="rounded-xl bg-[#E3AD56]/10 px-4 py-2.5 text-[#E3AD56]">
@@ -103,16 +103,16 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           {/* Metrics Grid */}
           {scenRow && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
-              <div className="p-3 rounded-xl bg-[#202522]">
-                <div className="text-[#77837C]">{t.v33.weaknessOpsCount}</div>
-                <div className="text-base font-bold text-[#F4F6F4] mt-0.5">{totalTx}</div>
+              <div className="p-3 rounded-xl bg-[#17221E]">
+                <div className="text-[#7E8E88]">{t.v33.weaknessOpsCount}</div>
+                <div className="text-base font-bold text-[#E8EEEB] mt-0.5">{totalTx}</div>
               </div>
-              <div className="p-3 rounded-xl bg-[#202522]">
-                <div className="text-[#77837C]">{t.v33.weaknessRiskCount}</div>
-                <div className="text-base font-bold text-[#F4F6F4] mt-0.5">{actualRisks}</div>
+              <div className="p-3 rounded-xl bg-[#17221E]">
+                <div className="text-[#7E8E88]">{t.v33.weaknessRiskCount}</div>
+                <div className="text-base font-bold text-[#E8EEEB] mt-0.5">{actualRisks}</div>
               </div>
-              <div className="p-3 rounded-xl bg-[#202522]">
-                <div className="text-[#77837C]">Recall / Precision</div>
+              <div className="p-3 rounded-xl bg-[#17221E]">
+                <div className="text-[#7E8E88]">Recall / Precision</div>
                 <div className="text-sm font-bold text-[#43D17A] mt-1">
                   {actualRisks > 0 ? `${(scenRow.recall * 100).toFixed(1)}%` : "—"} /{" "}
                   {scenRow.precision_defined && scenRow.precision !== null
@@ -120,9 +120,9 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
                     : "—"}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[#202522]">
-                <div className="text-[#77837C]">{t.v33.weaknessAvgScore}</div>
-                <div className="text-base font-bold text-[#F4F6F4] mt-0.5">
+              <div className="p-3 rounded-xl bg-[#17221E]">
+                <div className="text-[#7E8E88]">{t.v33.weaknessAvgScore}</div>
+                <div className="text-base font-bold text-[#E8EEEB] mt-0.5">
                   {hasRiskScores ? scenRow.avg_risk_score.toFixed(1) : "—"}
                 </div>
               </div>
@@ -143,17 +143,17 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
               <div className="text-[13px] text-[#E3AD56]">FN</div>
               <div className="text-base font-bold text-[#E3AD56]">{fn}</div>
             </div>
-            <div className="rounded-xl bg-[#202522] py-2.5">
-              <div className="text-[13px] text-[#77837C]">TN</div>
-              <div className="text-base font-bold text-[#F4F6F4]">{tn}</div>
+            <div className="rounded-xl bg-[#17221E] py-2.5">
+              <div className="text-[13px] text-[#7E8E88]">TN</div>
+              <div className="text-base font-bold text-[#E8EEEB]">{tn}</div>
             </div>
           </div>
 
           {/* Reason Codes */}
           <div className="space-y-2">
-            <div className="font-semibold text-[#F4F6F4]">{t.v33.weaknessReasons}</div>
+            <div className="font-semibold text-[#E8EEEB]">{t.v33.weaknessReasons}</div>
             {realReasons.length === 0 ? (
-              <div className="rounded-xl bg-[#202522] p-3 text-[#77837C]">
+              <div className="rounded-xl bg-[#17221E] p-3 text-[#7E8E88]">
                 {t.inspector.noRules}
               </div>
             ) : (
@@ -161,7 +161,7 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
                 {realReasons.map((code) => (
                   <span
                     key={code}
-                    className="px-2.5 py-1 rounded-lg bg-[#202522] text-[#A1ABA4] font-mono"
+                    className="px-2.5 py-1 rounded-2xl bg-[#17221E] text-[#B8C4BF] font-mono"
                   >
                     {ruleLabel(code)}
                   </span>
@@ -173,12 +173,12 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           {/* Suspected Causes */}
           {scenRow && scenRow.typical_error_causes.length > 0 && (
             <div className="space-y-2">
-              <div className="font-semibold text-[#F4F6F4]">
+              <div className="font-semibold text-[#E8EEEB]">
                 {t.v33.weaknessSuspectedCauses}
               </div>
-              <ul className="space-y-1.5 text-[#A1ABA4]">
+              <ul className="space-y-1.5 text-[#B8C4BF]">
                 {scenRow.typical_error_causes.map((cause, idx) => (
-                  <li key={idx} className="rounded-xl bg-[#202522] px-3.5 py-2">
+                  <li key={idx} className="rounded-xl bg-[#17221E] px-3.5 py-2">
                     {cause}
                   </li>
                 ))}
@@ -189,12 +189,12 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           {/* Recommended Checks */}
           {matchingRecs.length > 0 && (
             <div className="space-y-2">
-              <div className="font-semibold text-[#F4F6F4]">{t.v33.weaknessRecCheck}</div>
+              <div className="font-semibold text-[#E8EEEB]">{t.v33.weaknessRecCheck}</div>
               <div className="space-y-1.5">
                 {matchingRecs.map((rec, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl bg-[#202522] px-3.5 py-2.5 text-[#A1ABA4]"
+                    className="rounded-xl bg-[#17221E] px-3.5 py-2.5 text-[#B8C4BF]"
                   >
                     <div className="font-semibold text-[#43D17A]">{rec.title}</div>
                     <div className="mt-0.5">{rec.expected_impact || rec.explanation}</div>
@@ -207,18 +207,18 @@ export const WeaknessDetailModal: React.FC<WeaknessDetailModalProps> = ({
           {/* 2-5 Sample Transactions */}
           {samples.length > 0 && (
             <div className="space-y-2">
-              <div className="font-semibold text-[#F4F6F4]">{t.v33.weaknessSamples}</div>
+              <div className="font-semibold text-[#E8EEEB]">{t.v33.weaknessSamples}</div>
               <div className="flex flex-wrap gap-2">
                 {samples.map((smp) => (
                   <button
                     key={smp.transaction_code}
                     type="button"
                     onClick={() => onInspectTransaction(smp.transaction_code)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#202522] hover:bg-[#262C28] text-[#F4F6F4] font-mono transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#17221E] hover:bg-[#262C28] text-[#E8EEEB] font-mono transition-colors"
                   >
                     <Eye className="h-3.5 w-3.5 text-[#43D17A]" />
                     <span>{smp.transaction_code}</span>
-                    <span className="text-[#77837C]">({formatKzt(smp.amount_kzt)})</span>
+                    <span className="text-[#7E8E88]">({formatKzt(smp.amount_kzt)})</span>
                     <span className="text-[13px] text-[#E3AD56]">{smp.outcome}</span>
                   </button>
                 ))}

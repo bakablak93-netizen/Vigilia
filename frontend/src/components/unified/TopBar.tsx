@@ -61,7 +61,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
           <div className="flex items-center gap-2.5 min-w-0" title={statusTooltip}>
             <VigiliaPixelLogo variant="mark" size={24} />
-            <span className="text-base font-bold tracking-tight text-[#F4F6F4]">
+            <span className="text-base font-bold tracking-tight text-[#E8EEEB]">
               {t.appTitle}
             </span>
             <span
@@ -83,10 +83,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-2.5 py-1 text-[13px] font-semibold uppercase rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
+                className={`px-2.5 py-1 text-[13px] font-semibold uppercase rounded-2xl transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
                   lang === code
-                    ? "bg-[#00B846] text-[#F4F6F4] shadow-[0_2px_10px_rgba(0,184,70,0.35)]"
-                    : "text-[#77837C] hover:text-[#F4F6F4]"
+                    ? "bg-[#00B846] text-[#E8EEEB] shadow-[0_2px_10px_rgba(0,184,70,0.35)]"
+                    : "text-[#7E8E88] hover:text-[#E8EEEB]"
                 }`}
               >
                 {code === "kk" ? "KZ" : code.toUpperCase()}
@@ -117,7 +117,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             aria-label={t.topBar.settings}
             title={t.topBar.settings}
           >
-            <Settings className="h-3.5 w-3.5 text-[#A1ABA4]" />
+            <Settings className="h-3.5 w-3.5 text-[#B8C4BF]" />
             <span className="hidden sm:inline">{t.topBar.settings}</span>
           </button>
         </div>

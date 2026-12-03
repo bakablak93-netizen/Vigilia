@@ -71,7 +71,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
         ? "bg-[#F16B6B]/15 text-[#F16B6B]"
         : conclusion.tone === "warn"
           ? "bg-[#E3AD56]/15 text-[#E3AD56]"
-          : "bg-[#202522] text-[#A1ABA4]";
+          : "bg-[#17221E] text-[#B8C4BF]";
 
   const verificationStatusText =
     validatingPhase === "eval_base"
@@ -93,7 +93,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
           </div>
           <div className="space-y-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#F1F5F9]">
+              <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
                 {t.v4h.conclusionTitle}
               </h1>
               <span
@@ -114,10 +114,10 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
             </div>
 
             {/* 2 concise lines: main problem + key numbers */}
-            <p className="text-[15px] text-[#F1F5F9] leading-relaxed max-w-3xl">
+            <p className="text-[15px] text-[#E8EEEB] leading-relaxed max-w-3xl">
               {conclusion.whatFound}
             </p>
-            <p className="text-sm text-[#CBD5E1] leading-relaxed max-w-3xl">
+            <p className="text-sm text-[#B8C4BF] leading-relaxed max-w-3xl">
               {conclusion.whatMeans}
             </p>
           </div>
@@ -126,7 +126,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
         <button
           type="button"
           onClick={() => setShowDetails((v) => !v)}
-          className="text-sm font-medium text-[#CBD5E1] hover:text-[#F1F5F9] inline-flex items-center gap-1 shrink-0 py-1 px-2 rounded-xl transition-colors"
+          className="text-sm font-medium text-[#B8C4BF] hover:text-[#E8EEEB] inline-flex items-center gap-1 shrink-0 py-1 px-2 rounded-xl transition-colors"
         >
           <span>{showDetails ? t.v4h.detailsHide : t.v4h.detailsToggle}</span>
           {showDetails ? (
@@ -147,7 +147,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
               : "v4-surface-inset border-[#43D17A]/25"
           }`}
         >
-          <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#CBD5E1]">
+          <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#B8C4BF]">
             <span className="whitespace-nowrap">{t.v4h.bizMissedAmount}</span>
             <span
               className={`font-mono text-[13px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 ${
@@ -168,7 +168,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
           </div>
           <div className="text-[13px] text-[#B8C0BC] tabular-nums">
             {t.v33.missedThreatsShort}:{" "}
-            <strong className={m.false_negatives > 0 ? "text-amber-400" : "text-[#F1F5F9]"}>
+            <strong className={m.false_negatives > 0 ? "text-amber-400" : "text-[#E8EEEB]"}>
               {m.false_negatives} / {m.actual_risk_events}
             </strong>
           </div>
@@ -176,7 +176,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
 
         {/* 2. Заблокированный фрод (Blocked Fraud in ₸ — Emerald Hero Accent) */}
         <div className="rounded-2xl px-4 py-3.5 space-y-1 bg-gradient-to-br from-[#112A1B]/95 to-[#101713]/95 border border-[#43D17A]/35 hover:border-[#43D17A]/60 transition-colors duration-200 shadow-[0_8px_24px_rgba(0,184,70,0.14)]">
-          <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#CBD5E1]">
+          <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#B8C4BF]">
             <span className="whitespace-nowrap">{t.v4h.bizPreventedAmount}</span>
             <span className="font-mono text-[13px] font-bold px-2 py-0.5 rounded-md bg-[#43D17A]/15 text-[#43D17A] whitespace-nowrap shrink-0">
               TP: {m.true_positives}
@@ -200,7 +200,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
 
         {/* 3. Ложные отказы (False Declines in ₸ — Compact Card) */}
         <div className="v4-surface-inset rounded-xl px-4 py-3.5 space-y-1 border border-white/[0.05] hover:border-white/[0.15] transition-colors duration-200">
-          <div className="flex items-center justify-between gap-2 text-[13px] text-[#CBD5E1]">
+          <div className="flex items-center justify-between gap-2 text-[13px] text-[#B8C4BF]">
             <span className="whitespace-nowrap">{t.v4h.bizFalseDeclineAmount}</span>
             <span className="font-mono text-[13px] text-[#B8C0BC] whitespace-nowrap shrink-0">
               FP: {m.false_positives}
@@ -208,14 +208,14 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
           </div>
           <div
             className={`text-lg sm:text-xl font-bold tabular-nums tracking-tight ${
-              falseDeclineAmount > 0 ? "text-amber-400" : "text-[#F1F5F9]"
+              falseDeclineAmount > 0 ? "text-amber-400" : "text-[#E8EEEB]"
             }`}
           >
             <AnimatedNumber value={falseDeclineAmount} formatter={formatKzt} />
           </div>
           <div className="text-[13px] text-[#B8C0BC] tabular-nums">
             FPR:{" "}
-            <strong className={fprNum > 3 ? "text-rose-400" : fprNum > 1 ? "text-amber-400" : "text-[#F1F5F9]"}>
+            <strong className={fprNum > 3 ? "text-rose-400" : fprNum > 1 ? "text-amber-400" : "text-[#E8EEEB]"}>
               <AnimatedNumber value={fprNum} decimals={2} suffix="%" />
             </strong>
           </div>
@@ -223,15 +223,15 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
 
         {/* 4. Очередь Review (Review Queue — Compact Card) */}
         <div className="v4-surface-inset rounded-xl px-4 py-3.5 space-y-1 border border-white/[0.05] hover:border-white/[0.15] transition-colors duration-200">
-          <div className="flex items-center justify-between gap-2 text-[13px] text-[#CBD5E1]">
+          <div className="flex items-center justify-between gap-2 text-[13px] text-[#B8C4BF]">
             <span className="whitespace-nowrap">{t.v4h.bizReviewQueue}</span>
             <span className="font-mono text-[13px] text-[#B8C0BC] whitespace-nowrap shrink-0">
               <AnimatedNumber value={reviewQueuePct} decimals={1} suffix="%" />
             </span>
           </div>
-          <div className="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#F1F5F9]">
+          <div className="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#E8EEEB]">
             <AnimatedNumber value={reviewQueueCount} decimals={0} />{" "}
-            <span className="text-[13px] font-medium text-[#CBD5E1]">
+            <span className="text-[13px] font-medium text-[#B8C4BF]">
               {t.v34.sec1OpsUnit}
             </span>
           </div>
@@ -245,7 +245,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
       {/* Smooth CSS Grid Accordion for Expandable Context */}
       <div className={`v4-accordion-grid ${showDetails ? "is-open" : ""}`}>
         <div className="v4-accordion-inner">
-          <div className="v4-surface-inset px-4 py-3.5 text-sm text-[#CBD5E1] space-y-2 leading-relaxed">
+          <div className="v4-surface-inset px-4 py-3.5 text-sm text-[#B8C4BF] space-y-2 leading-relaxed">
             <p>
               <span className="text-[#B8C0BC] font-semibold">{t.v4h.partChecked}: </span>
               {conclusion.whatChecked}
@@ -338,7 +338,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
               <button
                 type="button"
                 onClick={onCancelImprovement}
-                className="btn-subtle rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#CBD5E1] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="btn-subtle rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#B8C4BF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <X className="h-4 w-4" />
                 <span>{t.v4h.btnCancelImprovement}</span>
@@ -375,7 +375,7 @@ export const VigiliaConclusionCard: React.FC<VigiliaConclusionCardProps> = ({
         <button
           type="button"
           onClick={onOpenAnalytics}
-          className="btn-subtle rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#CBD5E1] hover:text-[#F1F5F9] inline-flex items-center gap-2 whitespace-nowrap shrink-0 lg:ml-auto"
+          className="btn-subtle rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#B8C4BF] hover:text-[#E8EEEB] inline-flex items-center gap-2 whitespace-nowrap shrink-0 lg:ml-auto"
         >
           <BarChart3 className="h-4 w-4 text-[#43D17A]" />
           <span>{t.v34.sec2OpenDrawer}</span>

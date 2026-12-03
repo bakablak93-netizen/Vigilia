@@ -130,8 +130,8 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Dataset Generator & Slice Selector */}
-        <div className="lg:col-span-5 space-y-3 rounded-2xl bg-[#202522] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#F4F6F4]">
+        <div className="lg:col-span-5 space-y-3 rounded-2xl bg-[#17221E] p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#E8EEEB]">
             <Database className="h-3.5 w-3.5 text-[#43D17A]" />
             <span>{t.advanced.datasetSection}</span>
           </div>
@@ -237,10 +237,10 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                     key={key}
                     type="button"
                     onClick={() => toggleScenario(key)}
-                    className={`px-2.5 py-1 rounded-lg text-[13px] transition-colors ${
+                    className={`px-2.5 py-1 rounded-2xl text-[13px] transition-colors ${
                       active
                         ? "bg-[#008F36]/25 text-[#43D17A] font-medium"
-                        : "bg-[#171A18] text-[#77837C] hover:text-[#F4F6F4]"
+                        : "bg-[#121A17] text-[#7E8E88] hover:text-[#E8EEEB]"
                     }`}
                   >
                     {scenarioLabel(key)}
@@ -268,14 +268,14 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
         </div>
 
         {/* Defense Engine Rule Editor */}
-        <div className="lg:col-span-7 space-y-3 rounded-2xl bg-[#202522] p-4">
+        <div className="lg:col-span-7 space-y-3 rounded-2xl bg-[#17221E] p-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#F4F6F4]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#E8EEEB]">
               <Shield className="h-3.5 w-3.5 text-[#43D17A]" />
               <span>{t.advanced.rulesSection}</span>
             </div>
             {selectedDefense && (
-              <span className="font-mono text-[13px] text-[#77837C]">
+              <span className="font-mono text-[13px] text-[#7E8E88]">
                 {selectedDefense.version}
               </span>
             )}
@@ -312,10 +312,10 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
             {Object.entries(rulesDraft).map(([key, rule]) => (
               <div
                 key={key}
-                className="rounded-xl bg-[#171A18] p-3 space-y-2"
+                className="rounded-xl bg-[#121A17] p-3 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#F4F6F4]">
+                  <span className="text-xs font-semibold text-[#E8EEEB]">
                     {ruleLabel(key)}
                   </span>
                   <button
@@ -324,7 +324,7 @@ export const AdvancedConfigPanel: React.FC<AdvancedConfigPanelProps> = ({
                     className={`px-2.5 py-0.5 rounded-full text-[13px] font-semibold ${
                       rule.enabled
                         ? "bg-[#43D17A]/15 text-[#43D17A]"
-                        : "bg-[#202522] text-[#77837C]"
+                        : "bg-[#17221E] text-[#7E8E88]"
                     }`}
                   >
                     {rule.enabled ? t.advanced.enabled : t.advanced.disabled}

@@ -246,10 +246,10 @@ export const WorkspaceComparisonBlock: React.FC<
               {t.verdicts[verdict as keyof typeof t.verdicts] || verdict}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#F1F5F9]">
+          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
             {baselineVersion} → {candidateVersion}
           </h2>
-          <p className="text-sm text-[#CBD5E1]">{t.v34.evalScopeNote}</p>
+          <p className="text-sm text-[#B8C4BF]">{t.v34.evalScopeNote}</p>
         </div>
 
         <button
@@ -280,7 +280,7 @@ export const WorkspaceComparisonBlock: React.FC<
               : "text-[#E3AD56]";
         return (
           <div className="dp-elevated p-4 sm:p-5 space-y-2.5 text-[15px] leading-relaxed">
-            <p className="text-[15px] font-semibold text-[#F1F5F9] leading-snug">
+            <p className="text-[15px] font-semibold text-[#E8EEEB] leading-snug">
               {story.headline}
             </p>
             <div className="v4-surface-inset px-3.5 py-2.5 space-y-1">
@@ -296,8 +296,8 @@ export const WorkspaceComparisonBlock: React.FC<
       {/* Headline Deltas (elevated KPI wells, concise + stagger) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 v4-stagger">
         <div className="dp-elevated p-4 space-y-1.5" title={t.v34.hintRecallShort}>
-          <div className="text-[13px] text-[#CBD5E1]">Recall</div>
-          <div className="text-lg font-bold tabular-nums text-[#F1F5F9]">
+          <div className="text-[13px] text-[#B8C4BF]">Recall</div>
+          <div className="text-lg font-bold tabular-nums text-[#E8EEEB]">
             <span className={getRecallColorClass(base.recall * 100)}>
               <AnimatedNumber
                 value={base.recall * 100}
@@ -330,8 +330,8 @@ export const WorkspaceComparisonBlock: React.FC<
         </div>
 
         <div className="dp-elevated p-4 space-y-1.5" title={t.v34.hintFprShort}>
-          <div className="text-[13px] text-[#CBD5E1]">FPR</div>
-          <div className="text-lg font-bold tabular-nums text-[#F1F5F9]">
+          <div className="text-[13px] text-[#B8C4BF]">FPR</div>
+          <div className="text-lg font-bold tabular-nums text-[#E8EEEB]">
             <AnimatedNumber
               value={base.false_positive_rate * 100}
               formatter={(v) => `${formatPp(v, 2)}%`}
@@ -343,7 +343,7 @@ export const WorkspaceComparisonBlock: React.FC<
                   ? "text-rose-400"
                   : fprDiffPp < -0.005
                     ? "text-[#43D17A]"
-                    : "text-[#F1F5F9]"
+                    : "text-[#E8EEEB]"
               }
             >
               <AnimatedNumber
@@ -367,8 +367,8 @@ export const WorkspaceComparisonBlock: React.FC<
         </div>
 
         <div className="dp-elevated p-4 space-y-1.5">
-          <div className="text-[13px] text-[#CBD5E1]">Precision</div>
-          <div className="text-lg font-bold tabular-nums text-[#F1F5F9]">
+          <div className="text-[13px] text-[#B8C4BF]">Precision</div>
+          <div className="text-lg font-bold tabular-nums text-[#E8EEEB]">
             <AnimatedNumber
               value={base.precision * 100}
               formatter={(v) => `${formatPp(v)}%`}
@@ -380,7 +380,7 @@ export const WorkspaceComparisonBlock: React.FC<
                   ? "text-rose-400"
                   : precDiffPp > 0.05
                     ? "text-[#43D17A]"
-                    : "text-[#F1F5F9]"
+                    : "text-[#E8EEEB]"
               }
             >
               <AnimatedNumber
@@ -407,14 +407,14 @@ export const WorkspaceComparisonBlock: React.FC<
         </div>
 
         <div className="dp-elevated p-4 space-y-1.5" title={t.v34.hintFnShort}>
-          <div className="text-[13px] text-[#CBD5E1]">{t.v34.extraDetected}</div>
+          <div className="text-[13px] text-[#B8C4BF]">{t.v34.extraDetected}</div>
           <div
             className={`text-lg font-bold tabular-nums ${
               tpDelta > 0
                 ? "text-[#43D17A]"
                 : tpDelta < 0
                   ? "text-rose-400"
-                  : "text-[#F1F5F9]"
+                  : "text-[#E8EEEB]"
             }`}
           >
             {tpDelta >= 0 ? `+${tpDelta}` : tpDelta}
@@ -429,13 +429,13 @@ export const WorkspaceComparisonBlock: React.FC<
       {/* Financial Effect & Review Queue Load (Before vs After) */}
       {hasMoneyMetrics && (
         <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-2.5 border border-white/[0.06]">
-          <div className="text-[15px] font-semibold text-[#F1F5F9]">
+          <div className="text-[15px] font-semibold text-[#E8EEEB]">
             {t.v4h.bizTitle}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm v4-stagger">
-            <div className="rounded-xl bg-[#202522] p-3.5 space-y-1">
+            <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizPreventedAmount}</div>
-              <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+              <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                 <AnimatedNumber value={base.prevented_fraud_amount ?? 0} formatter={formatKzt} /> →{" "}
                 <span className={preventedDelta > 0 ? "text-[#43D17A]" : preventedDelta < 0 ? "text-rose-400" : ""}>
                   <AnimatedNumber value={cand.prevented_fraud_amount ?? 0} formatter={formatKzt} />
@@ -447,9 +447,9 @@ export const WorkspaceComparisonBlock: React.FC<
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#202522] p-3.5 space-y-1">
+            <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizMissedAmount}</div>
-              <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+              <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                 <AnimatedNumber value={base.missed_fraud_amount ?? 0} formatter={formatKzt} /> →{" "}
                 <span className={missedMoneyDelta < 0 ? "text-[#43D17A]" : missedMoneyDelta > 0 ? "text-rose-400" : ""}>
                   <AnimatedNumber value={cand.missed_fraud_amount ?? 0} formatter={formatKzt} />
@@ -461,9 +461,9 @@ export const WorkspaceComparisonBlock: React.FC<
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#202522] p-3.5 space-y-1">
+            <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizFalseDeclineAmount}</div>
-              <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+              <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                 <AnimatedNumber value={base.false_decline_amount ?? 0} formatter={formatKzt} /> →{" "}
                 <span className={falseDeclineDelta > 0 ? "text-rose-400" : falseDeclineDelta < 0 ? "text-[#43D17A]" : ""}>
                   <AnimatedNumber value={cand.false_decline_amount ?? 0} formatter={formatKzt} />
@@ -475,9 +475,9 @@ export const WorkspaceComparisonBlock: React.FC<
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#202522] p-3.5 space-y-1">
+            <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.bizReviewQueue}</div>
-              <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+              <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                 <AnimatedNumber value={base.review_queue_count ?? 0} decimals={0} /> →{" "}
                 <AnimatedNumber value={cand.review_queue_count ?? 0} decimals={0} />
               </div>
@@ -492,16 +492,16 @@ export const WorkspaceComparisonBlock: React.FC<
 
       {/* Balanced Evaluation Summary (Successes + Regressions + Remaining Weaknesses + Guardrails Verdict) */}
       <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-3">
-        <div className="text-[15px] font-semibold text-[#F1F5F9]">
+        <div className="text-[15px] font-semibold text-[#E8EEEB]">
           {t.v34.evalVerdictSummaryTitle}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+          <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
             <div className="font-semibold text-[#43D17A]">
               {t.v34.evalImprovedLabel}
             </div>
             {improvements.length > 0 ? (
-              <ul className="space-y-1 text-sm text-[#F1F5F9]">
+              <ul className="space-y-1 text-sm text-[#E8EEEB]">
                 {improvements.map((line) => (
                   <li key={line}>• {line}</li>
                 ))}
@@ -511,7 +511,7 @@ export const WorkspaceComparisonBlock: React.FC<
             )}
           </div>
 
-          <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+          <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
             <div
               className={`font-semibold ${
                 regressions.length > 0 ? "text-[#F16B6B]" : "text-[#43D17A]"
@@ -532,12 +532,12 @@ export const WorkspaceComparisonBlock: React.FC<
             )}
           </div>
 
-          <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
+          <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
             <div className="font-semibold text-[#E3AD56]">
               {t.v34.evalRemainingLabel}
             </div>
             {remainingLines.length > 0 ? (
-              <ul className="space-y-1 text-sm text-[#CBD5E1]">
+              <ul className="space-y-1 text-sm text-[#B8C4BF]">
                 {remainingLines.map((rw) => (
                   <li key={rw.scenario_type}>
                     • {scenarioLabel(rw.scenario_type)}:{" "}
@@ -557,11 +557,11 @@ export const WorkspaceComparisonBlock: React.FC<
             )}
           </div>
 
-          <div className="rounded-xl bg-[#202522] p-3.5 space-y-1.5">
-            <div className="font-semibold text-[#CBD5E1]">
+          <div className="rounded-xl bg-[#17221E] p-3.5 space-y-1.5">
+            <div className="font-semibold text-[#B8C4BF]">
               {t.v34.evalVerdictReasonLabel}
             </div>
-            <p className="text-sm text-[#F1F5F9] leading-relaxed">
+            <p className="text-sm text-[#E8EEEB] leading-relaxed">
               {tradeoffText ||
                 (t.verdicts[verdict as keyof typeof t.verdicts] || verdict)}
             </p>
@@ -590,7 +590,7 @@ export const WorkspaceComparisonBlock: React.FC<
         <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-3 border border-white/[0.06]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[15px] font-semibold text-[#F1F5F9]">
+              <div className="text-[15px] font-semibold text-[#E8EEEB]">
                 {t.v4h.advShiftTitle}
               </div>
               <p className="text-[13px] text-[#B8C0BC]">
@@ -600,7 +600,7 @@ export const WorkspaceComparisonBlock: React.FC<
             <span
               className={`px-2.5 py-0.5 rounded-full text-[13px] font-semibold ${
                 adversarialShift.status !== "evaluated"
-                  ? "bg-[#202522] text-[#CBD5E1]"
+                  ? "bg-[#17221E] text-[#B8C4BF]"
                   : adversarialShift.passed
                     ? "bg-[#43D17A]/15 text-[#43D17A]"
                     : "bg-[#F16B6B]/15 text-[#F16B6B]"
@@ -618,13 +618,13 @@ export const WorkspaceComparisonBlock: React.FC<
             adversarialShift.candidate_clean_metrics &&
             adversarialShift.candidate_shifted_metrics && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm">
-                <div className="rounded-xl bg-[#202522] p-3">
+                <div className="rounded-xl bg-[#17221E] p-3">
                   <div className="text-[13px] text-[#B8C0BC]">{t.v4h.advShiftCleanRecall}</div>
-                  <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+                  <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                     {(adversarialShift.candidate_clean_metrics.recall * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#202522] p-3">
+                <div className="rounded-xl bg-[#17221E] p-3">
                   <div className="text-[13px] text-[#B8C0BC]">{t.v4h.advShiftShiftedRecall}</div>
                   <div
                     className={`text-base font-mono font-bold tabular-nums ${
@@ -639,13 +639,13 @@ export const WorkspaceComparisonBlock: React.FC<
                     %)
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#202522] p-3">
+                <div className="rounded-xl bg-[#17221E] p-3">
                   <div className="text-[13px] text-[#B8C0BC]">{t.v4h.advShiftShiftedFpr}</div>
                   <div
                     className={`text-base font-mono font-bold tabular-nums ${
                       (adversarialShift.fpr_delta_vs_clean || 0) > 0.015
                         ? "text-[#F16B6B]"
-                        : "text-[#F1F5F9]"
+                        : "text-[#E8EEEB]"
                     }`}
                   >
                     {(adversarialShift.candidate_shifted_metrics.false_positive_rate * 100).toFixed(2)}% (
@@ -654,7 +654,7 @@ export const WorkspaceComparisonBlock: React.FC<
                     %)
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#202522] p-3">
+                <div className="rounded-xl bg-[#17221E] p-3">
                   <div className="text-[13px] text-[#B8C0BC]">{t.v4h.advShiftVsBaseline}</div>
                   <div className="text-base font-mono font-bold text-[#43D17A] tabular-nums">
                     {((adversarialShift.recall_gain_vs_baseline_shifted || 0) * 100 >= 0 ? "+" : "") +
@@ -666,7 +666,7 @@ export const WorkspaceComparisonBlock: React.FC<
             )}
 
           {adversarialShift.reason && (
-            <p className="text-[13px] text-[#CBD5E1]">{adversarialShift.reason}</p>
+            <p className="text-[13px] text-[#B8C4BF]">{adversarialShift.reason}</p>
           )}
         </div>
       )}
@@ -675,26 +675,26 @@ export const WorkspaceComparisonBlock: React.FC<
       {blackBoxPolicy && blackBoxPolicy.routing_supported && blackBoxPolicy.routing_counts && (
         <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-2.5 border border-[#E3AD56]/20">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-semibold text-[#F1F5F9]">{t.v4h.blackBoxScopeBadge}</span>
+            <span className="font-semibold text-[#E8EEEB]">{t.v4h.blackBoxScopeBadge}</span>
             <span className="font-mono text-[13px] text-[#E3AD56]">
               Block ≥ {String(blackBoxPolicy.recommended_block_threshold ?? "—")} · Review ≥{" "}
               {String(blackBoxPolicy.recommended_review_threshold ?? "—")}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2.5 text-sm">
-            <div className="rounded-xl bg-[#202522] p-3">
+            <div className="rounded-xl bg-[#17221E] p-3">
               <div className="text-[13px] text-[#B8C0BC]">{t.v4h.blackBoxZonesAllow}</div>
-              <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+              <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                 {blackBoxPolicy.routing_counts.allow}
               </div>
             </div>
-            <div className="rounded-xl bg-[#202522] p-3">
+            <div className="rounded-xl bg-[#17221E] p-3">
               <div className="text-[13px] text-[#E3AD56]">{t.v4h.blackBoxZonesReview}</div>
               <div className="text-base font-mono font-bold text-[#E3AD56] tabular-nums">
                 {blackBoxPolicy.routing_counts.review}
               </div>
             </div>
-            <div className="rounded-xl bg-[#202522] p-3">
+            <div className="rounded-xl bg-[#17221E] p-3">
               <div className="text-[13px] text-[#43D17A]">{t.v4h.blackBoxZonesBlock}</div>
               <div className="text-base font-mono font-bold text-[#43D17A] tabular-nums">
                 {blackBoxPolicy.routing_counts.block}
@@ -728,7 +728,7 @@ export const WorkspaceComparisonBlock: React.FC<
               <button
                 type="button"
                 onClick={() => setShowAllFixed((v) => !v)}
-                className="text-[13px] text-[#CBD5E1] hover:text-[#F1F5F9]"
+                className="text-[13px] text-[#B8C4BF] hover:text-[#E8EEEB]"
               >
                 {showAllFixed ? t.v34.hideExtraWeaknesses : `${fixedMisses.length}`}
               </button>
@@ -736,12 +736,12 @@ export const WorkspaceComparisonBlock: React.FC<
           </div>
 
           {diffLoading && !diffData ? (
-            <div className="flex items-center gap-2 text-sm text-[#CBD5E1] py-2">
+            <div className="flex items-center gap-2 text-sm text-[#B8C4BF] py-2">
               <Loader2 className="h-4 w-4 animate-spin text-[#43D17A]" />
               <span>{t.result.loadingState}</span>
             </div>
           ) : visibleFixed.length === 0 ? (
-            <div className="rounded-xl bg-[#202522] px-3.5 py-3 text-sm text-[#CBD5E1]">
+            <div className="rounded-xl bg-[#17221E] px-3.5 py-3 text-sm text-[#B8C4BF]">
               {t.v34.fixedMissesEmpty}
             </div>
           ) : (
@@ -753,21 +753,21 @@ export const WorkspaceComparisonBlock: React.FC<
                   onClick={() =>
                     onInspectTransaction(item.transaction_code, evalCandExpId)
                   }
-                  className="w-full rounded-xl bg-[#202522] hover:bg-[#262C28] p-3.5 text-left text-sm transition-colors flex items-start justify-between gap-2"
+                  className="w-full rounded-xl bg-[#17221E] hover:bg-[#262C28] p-3.5 text-left text-sm transition-colors flex items-start justify-between gap-2"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-semibold text-[#F1F5F9]">
+                      <span className="font-mono font-semibold text-[#E8EEEB]">
                         {item.transaction_code}
                       </span>
                       <span className="text-[13px] px-2 py-0.5 rounded-full bg-[#43D17A]/15 text-[#43D17A]">
                         {scenarioLabel(item.scenario_type)}
                       </span>
-                      <span className="text-[13px] text-[#CBD5E1] tabular-nums">
+                      <span className="text-[13px] text-[#B8C4BF] tabular-nums">
                         {formatKzt(item.amount_kzt)}
                       </span>
                     </div>
-                    <div className="text-[13px] text-[#CBD5E1] flex flex-wrap items-center gap-2 font-mono">
+                    <div className="text-[13px] text-[#B8C4BF] flex flex-wrap items-center gap-2 font-mono">
                       <span>0 → 1</span>
                       {item.old_risk_score !== null &&
                         item.new_risk_score !== null && (
@@ -805,7 +805,7 @@ export const WorkspaceComparisonBlock: React.FC<
               <button
                 type="button"
                 onClick={() => setShowAllErrors((v) => !v)}
-                className="text-[13px] text-[#CBD5E1] hover:text-[#F1F5F9]"
+                className="text-[13px] text-[#B8C4BF] hover:text-[#E8EEEB]"
               >
                 {showAllErrors ? t.v34.hideExtraWeaknesses : `${newErrors.length}`}
               </button>
@@ -813,12 +813,12 @@ export const WorkspaceComparisonBlock: React.FC<
           </div>
 
           {diffLoading && !diffData ? (
-            <div className="flex items-center gap-2 text-sm text-[#CBD5E1] py-2">
+            <div className="flex items-center gap-2 text-sm text-[#B8C4BF] py-2">
               <Loader2 className="h-4 w-4 animate-spin text-[#43D17A]" />
               <span>{t.result.loadingState}</span>
             </div>
           ) : visibleErrors.length === 0 ? (
-            <div className="rounded-xl bg-[#202522] px-3.5 py-3 text-sm text-[#43D17A] flex items-center gap-2">
+            <div className="rounded-xl bg-[#17221E] px-3.5 py-3 text-sm text-[#43D17A] flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{t.v34.newErrorsEmpty}</span>
             </div>
@@ -831,11 +831,11 @@ export const WorkspaceComparisonBlock: React.FC<
                   onClick={() =>
                     onInspectTransaction(item.transaction_code, evalCandExpId)
                   }
-                  className="w-full rounded-xl bg-[#202522] hover:bg-[#262C28] p-3.5 text-left text-sm transition-colors flex items-start justify-between gap-2"
+                  className="w-full rounded-xl bg-[#17221E] hover:bg-[#262C28] p-3.5 text-left text-sm transition-colors flex items-start justify-between gap-2"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-semibold text-[#F1F5F9]">
+                      <span className="font-mono font-semibold text-[#E8EEEB]">
                         {item.transaction_code}
                       </span>
                       <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-[#F16B6B]/15 text-[#F16B6B]">
@@ -843,11 +843,11 @@ export const WorkspaceComparisonBlock: React.FC<
                           ? t.v34.newFpBadge
                           : t.v34.newFnBadge}
                       </span>
-                      <span className="text-[13px] text-[#CBD5E1] tabular-nums">
+                      <span className="text-[13px] text-[#B8C4BF] tabular-nums">
                         {formatKzt(item.amount_kzt)}
                       </span>
                     </div>
-                    <div className="text-[13px] text-[#CBD5E1] flex flex-wrap items-center gap-2 font-mono">
+                    <div className="text-[13px] text-[#B8C4BF] flex flex-wrap items-center gap-2 font-mono">
                       <span>
                         {item.old_decision} → {item.new_decision}
                       </span>
@@ -878,8 +878,8 @@ export const WorkspaceComparisonBlock: React.FC<
       {/* Per-Scenario Before vs After + Totals Verification */}
       {scenarioComparison.length > 0 && (
         <div className="rounded-2xl bg-[#1A1E1C] overflow-hidden">
-          <div className="px-5 py-3.5 bg-[#202522] flex flex-wrap items-center justify-between gap-2 text-[15px]">
-            <div className="flex items-center gap-2 font-semibold text-[#F1F5F9]">
+          <div className="px-5 py-3.5 bg-[#17221E] flex flex-wrap items-center justify-between gap-2 text-[15px]">
+            <div className="flex items-center gap-2 font-semibold text-[#E8EEEB]">
               <TrendingUp className="h-4 w-4 text-[#43D17A]" />
               <span>{t.v34.scenarioDeltaTitle}</span>
             </div>
@@ -910,13 +910,13 @@ export const WorkspaceComparisonBlock: React.FC<
                   const fpD = sc.fp_delta ?? 0;
 
                   let statusText: string = t.v34.statusSame;
-                  let statusTone = "text-[#CBD5E1] bg-[#202522]";
+                  let statusTone = "text-[#B8C4BF] bg-[#17221E]";
                   if (
                     (riskCount === 0 || riskCount === null || riskCount === undefined) &&
                     fpD === 0
                   ) {
                     statusText = t.v34.insufficientData;
-                    statusTone = "text-[#B8C0BC] bg-[#202522]";
+                    statusTone = "text-[#B8C0BC] bg-[#17221E]";
                   } else if ((recallDelta > 0.005 || fnD < 0) && fpD <= 0) {
                     statusText = t.v34.statusBetter;
                     statusTone = "text-[#43D17A] bg-[#43D17A]/15";
@@ -933,28 +933,28 @@ export const WorkspaceComparisonBlock: React.FC<
                       ? "text-[#43D17A]"
                       : fnD > 0
                         ? "text-[#F16B6B]"
-                        : "text-[#CBD5E1]";
+                        : "text-[#B8C4BF]";
                   const fpTone =
                     fpD > 0
                       ? "text-[#F16B6B]"
                       : fpD < 0
                         ? "text-[#43D17A]"
-                        : "text-[#CBD5E1]";
+                        : "text-[#B8C4BF]";
 
                   return (
                     <tr key={sc.scenario_type} className="hover:bg-[#232825] transition-colors">
-                      <td className="py-3 px-4 font-medium text-[#F1F5F9]">
+                      <td className="py-3 px-4 font-medium text-[#E8EEEB]">
                         {scenarioLabel(sc.scenario_type)}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[#CBD5E1] tabular-nums">
+                      <td className="py-3 px-3 font-mono text-[#B8C4BF] tabular-nums">
                         {riskCount ?? "—"}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[#CBD5E1] tabular-nums">
+                      <td className="py-3 px-3 font-mono text-[#B8C4BF] tabular-nums">
                         {hasRiskEvents && sc.baseline_recall !== null
                           ? `${(sc.baseline_recall * 100).toFixed(1)}%`
                           : "—"}
                       </td>
-                      <td className="py-3 px-3 font-mono font-semibold text-[#F1F5F9] tabular-nums">
+                      <td className="py-3 px-3 font-mono font-semibold text-[#E8EEEB] tabular-nums">
                         {hasRiskEvents && sc.candidate_recall !== null
                           ? `${(sc.candidate_recall * 100).toFixed(1)}%`
                           : "—"}
@@ -991,15 +991,15 @@ export const WorkspaceComparisonBlock: React.FC<
               </tbody>
               {scenarioAudit?.categories_disjoint && (
                 <tfoot>
-                  <tr className="border-t border-white/[0.08] bg-[#141715] font-semibold text-[#F1F5F9]">
+                  <tr className="border-t border-white/[0.08] bg-[#141715] font-semibold text-[#E8EEEB]">
                     <td className="py-3 px-4">{t.v34.totalsRowLabel}</td>
                     <td className="py-3 px-3 font-mono tabular-nums">
                       {scenarioAudit.overall.actual_risk_events}
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-[#CBD5E1]">
+                    <td className="py-3 px-3 font-mono tabular-nums text-[#B8C4BF]">
                       {formatPp(base.recall * 100)}%
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-[#F1F5F9]">
+                    <td className="py-3 px-3 font-mono tabular-nums text-[#E8EEEB]">
                       {formatPp(cand.recall * 100)}%
                     </td>
                     <td className="py-3 px-3 text-base font-mono tabular-nums text-[#43D17A]">
@@ -1011,7 +1011,7 @@ export const WorkspaceComparisonBlock: React.FC<
                         scenarioAudit.overall.candidate_fp >
                         scenarioAudit.overall.baseline_fp
                           ? "text-[#F16B6B]"
-                          : "text-[#CBD5E1]"
+                          : "text-[#B8C4BF]"
                       }`}
                     >
                       {scenarioAudit.overall.baseline_fp} →{" "}

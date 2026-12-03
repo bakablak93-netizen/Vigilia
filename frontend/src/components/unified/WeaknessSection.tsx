@@ -195,7 +195,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
 
       {/* Compact List of Real Weaknesses */}
       {weaknesses.length === 0 ? (
-        <div className="rounded-lg bg-[#16886E]/10 border border-[#16886E]/30 p-3.5 text-xs text-[#16886E] flex items-center gap-2">
+        <div className="rounded-2xl bg-[#16886E]/10 border border-[#16886E]/30 p-3.5 text-xs text-[#16886E] flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{t.detect.noWeaknesses}</span>
         </div>
@@ -290,7 +290,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                                 setInspectedTx(smp);
                                 setShowWhyError(true);
                               }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#142028] border border-[#E4E9ED] dark:border-[#2A3E4A] hover:border-[#087F70] font-mono text-[13px]"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-2xl bg-white dark:bg-[#142028] border border-[#E4E9ED] dark:border-[#2A3E4A] hover:border-[#087F70] font-mono text-[13px]"
                             >
                               <Eye className="h-3 w-3 text-[#087F70]" />
                               <span>{smp.transaction_code}</span>
@@ -405,7 +405,7 @@ export const WeaknessSection: React.FC<WeaknessSectionProps> = ({
                 {intelligence.analyst.recommendations.map((rec, idx) => (
                   <div
                     key={idx}
-                    className="rounded-lg border border-[#E4E9ED] dark:border-[#233540] p-3 text-xs space-y-1.5"
+                    className="rounded-2xl border border-[#E4E9ED] dark:border-[#233540] p-3 text-xs space-y-1.5"
                   >
                     <div className="font-semibold text-[#087F70]">
                       {ruleLabel(rec.target_rule)}

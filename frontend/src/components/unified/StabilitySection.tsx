@@ -71,11 +71,11 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
   const cmp = activeBenchmark?.comparison_summary_json;
 
   return (
-    <section id="stability" className="rounded-2xl bg-[#171A18] p-5 space-y-5">
+    <section id="stability" className="rounded-[22px] bg-[#121A17] p-5 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-[#43D17A]" />
-          <h2 className="text-base font-bold text-[#F4F6F4]">
+          <h2 className="text-base font-bold text-[#E8EEEB]">
             {t.stability.sectionTitle}
           </h2>
         </div>
@@ -105,19 +105,19 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
         <div className="space-y-4 pt-3 border-t border-white/[0.06]">
           {/* Compact Summary Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#202522]">
-              <div className="text-[#77837C]">{t.stability.runsCount}</div>
-              <div className="text-lg font-bold tabular-nums text-[#F4F6F4] mt-1">
+            <div className="p-3.5 rounded-xl bg-[#17221E]">
+              <div className="text-[#7E8E88]">{t.stability.runsCount}</div>
+              <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
                 {activeBenchmark.completed_runs} / {activeBenchmark.total_runs}
               </div>
               {cmp?.seed_f1_wins !== undefined && (
-                <div className="text-[13px] text-[#A1ABA4] mt-0.5 tabular-nums">
+                <div className="text-[13px] text-[#B8C4BF] mt-0.5 tabular-nums">
                   {t.v33.stabilityWins}: {cmp.seed_f1_wins}/{activeBenchmark.total_runs}
                 </div>
               )}
             </div>
-            <div className="p-3.5 rounded-xl bg-[#202522]">
-              <div className="text-[#77837C]">{t.stability.meanRecall}</div>
+            <div className="p-3.5 rounded-xl bg-[#17221E]">
+              <div className="text-[#7E8E88]">{t.stability.meanRecall}</div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-lg font-bold tabular-nums text-[#43D17A]">
                   {(targetMacro.recall.mean * 100).toFixed(1)}%
@@ -131,10 +131,10 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                 )}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#202522]">
-              <div className="text-[#77837C]">{t.stability.meanFpr}</div>
+            <div className="p-3.5 rounded-xl bg-[#17221E]">
+              <div className="text-[#7E8E88]">{t.stability.meanFpr}</div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="text-lg font-bold tabular-nums text-[#F4F6F4]">
+                <span className="text-lg font-bold tabular-nums text-[#E8EEEB]">
                   {(targetMacro.false_positive_rate.mean * 100).toFixed(2)}%
                 </span>
                 {cmp?.macro_deltas?.false_positive_rate !== undefined && (
@@ -147,16 +147,16 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                 )}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#202522]">
-              <div className="text-[#77837C]">{t.v33.stabilityMinMax}</div>
-              <div className="text-sm font-bold tabular-nums text-[#F4F6F4] mt-1.5">
+            <div className="p-3.5 rounded-xl bg-[#17221E]">
+              <div className="text-[#7E8E88]">{t.v33.stabilityMinMax}</div>
+              <div className="text-sm font-bold tabular-nums text-[#E8EEEB] mt-1.5">
                 {(targetMacro.recall.min * 100).toFixed(1)}% –{" "}
                 {(targetMacro.recall.max * 100).toFixed(1)}%
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#202522]">
-              <div className="text-[#77837C]">{t.stability.varianceLabel}</div>
-              <div className="text-lg font-bold tabular-nums text-[#F4F6F4] mt-1">
+            <div className="p-3.5 rounded-xl bg-[#17221E]">
+              <div className="text-[#7E8E88]">{t.stability.varianceLabel}</div>
+              <div className="text-lg font-bold tabular-nums text-[#E8EEEB] mt-1">
                 ±{(targetMacro.recall.std * 100).toFixed(1)}%
               </div>
             </div>
@@ -171,8 +171,8 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div>
-              <strong className="text-[#F4F6F4]">{t.stability.conclusionLabel}:</strong>{" "}
-              <span className="text-[#A1ABA4]">
+              <strong className="text-[#E8EEEB]">{t.stability.conclusionLabel}:</strong>{" "}
+              <span className="text-[#B8C4BF]">
                 {cmp?.verdict ? verdictLabel(cmp.verdict) : activeBenchmark.status}
               </span>
             </div>
@@ -210,9 +210,9 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
           </div>
 
           {showTable && (
-            <div className="overflow-x-auto rounded-2xl bg-[#202522]">
+            <div className="overflow-x-auto rounded-2xl bg-[#17221E]">
               <table className="w-full text-xs tabular-nums">
-                <thead className="bg-[#101211]/50 text-[#77837C]">
+                <thead className="bg-[#0D1412]/50 text-[#7E8E88]">
                   <tr>
                     <th className="px-4 py-2.5 text-left">{t.stability.seedCol}</th>
                     <th className="px-3 py-2.5 text-right">
@@ -237,13 +237,13 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                 <tbody className="divide-y divide-white/[0.04]">
                   {activeBenchmark.per_seed_results_json.map((row) => (
                     <tr key={row.seed}>
-                      <td className="px-4 py-2.5 font-mono font-semibold text-[#F4F6F4]">
+                      <td className="px-4 py-2.5 font-mono font-semibold text-[#E8EEEB]">
                         {row.seed}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[#A1ABA4]">
+                      <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
                         {(row.baseline.recall * 100).toFixed(1)}%
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[#A1ABA4]">
+                      <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
                         {(row.baseline.false_positive_rate * 100).toFixed(2)}%
                       </td>
                       {row.candidate && row.delta && (
@@ -251,7 +251,7 @@ export const StabilitySection: React.FC<StabilitySectionProps> = ({
                           <td className="px-3 py-2.5 text-right font-bold text-[#43D17A]">
                             {(row.candidate.recall * 100).toFixed(1)}%
                           </td>
-                          <td className="px-3 py-2.5 text-right text-[#F4F6F4]">
+                          <td className="px-3 py-2.5 text-right text-[#E8EEEB]">
                             {(row.candidate.false_positive_rate * 100).toFixed(2)}%
                           </td>
                           <td className="px-4 py-2.5 text-right">

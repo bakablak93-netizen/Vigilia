@@ -35,6 +35,7 @@ import {
   RiskDistributionChart,
   ScenarioDetectionChart,
 } from "../charts/SecurityCharts";
+import { getRecallColorClass } from "../v4/AnimatedNumber";
 import { ConfusionMatrixCard } from "../ConfusionMatrixCard";
 import { ImprovementSection } from "./ImprovementSection";
 import { StabilitySection } from "./StabilitySection";
@@ -192,14 +193,14 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
-      <aside className="relative z-10 w-full max-w-5xl bg-[#080A09] h-full shadow-[-24px_0_64px_rgba(0,0,0,0.75)] flex flex-col">
+      <aside className="relative z-10 w-full max-w-5xl bg-[#0D1412] h-full shadow-[-24px_0_64px_rgba(0,0,0,0.75)] flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 bg-[#0D110F]/90 flex items-center justify-between gap-3 shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
           <div>
-            <h2 className="text-base font-bold text-[#F4F6F4]">
+            <h2 className="text-base font-bold text-[#E8EEEB]">
               {t.focus.analyticsTitle}
             </h2>
-            <p className="text-xs text-[#A1ABA4] mt-0.5">
+            <p className="text-xs text-[#B8C4BF] mt-0.5">
               {experiment
                 ? `#${experiment.id} · ${engineLabel(t, experiment, engines)} (${experiment.defense_version || ""}) · ${experiment.metrics_json.total_transactions} ${t.result.txChecked}`
                 : t.focus.analyticsSubtitle}
@@ -209,23 +210,23 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="p-2 rounded-xl bg-[#202522] text-[#A1ABA4] hover:text-[#F4F6F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846]"
+            className="p-2 rounded-2xl bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tab Bar */}
-        <div className="px-6 py-2.5 bg-[#171A18]/75 flex flex-wrap gap-1.5">
+        <div className="px-6 py-2.5 bg-[#121A17]/75 flex flex-wrap gap-1.5">
           {tabs.map((item) => (
             <button
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B846] ${
                 tab === item.key
-                  ? "bg-[#008F36] text-[#F4F6F4]"
-                  : "bg-[#202522] text-[#A1ABA4] hover:text-[#F4F6F4]"
+                  ? "bg-[#008F36] text-[#E8EEEB]"
+                  : "bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB]"
               }`}
             >
               {item.icon}
@@ -241,33 +242,33 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             <div className="space-y-5">
               {/* Compact Grouped Summary Table (no 15 huge cards) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <div className="lg:col-span-7 rounded-2xl bg-[#171A18] p-5 space-y-4">
+                <div className="lg:col-span-7 rounded-[22px] bg-[#121A17] p-5 space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                     <div>
-                      <div className="text-[#77837C]">Recall</div>
-                      <div className="text-xl font-bold text-[#43D17A] mt-0.5">
+                      <div className="text-[#7E8E88]">Recall</div>
+                      <div className={`font-display text-[22px] font-bold mt-0.5 ${m.actual_risk_events > 0 ? getRecallColorClass(m.recall * 100) : "text-[#7E8E88]"}`}>
                         {m.actual_risk_events > 0
                           ? `${(m.recall * 100).toFixed(1)}%`
                           : "—"}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#77837C]">Precision</div>
-                      <div className="text-xl font-bold text-[#F4F6F4] mt-0.5">
+                      <div className="text-[#7E8E88]">Precision</div>
+                      <div className="font-display text-[22px] font-bold text-[#E8EEEB] mt-0.5">
                         {m.predicted_risk_events > 0
                           ? `${(m.precision * 100).toFixed(1)}%`
                           : "—"}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#77837C]">F1 Score</div>
-                      <div className="text-xl font-bold text-[#F4F6F4] mt-0.5">
+                      <div className="text-[#7E8E88]">F1 Score</div>
+                      <div className="font-display text-[22px] font-bold text-[#E8EEEB] mt-0.5">
                         {(m.f1_score * 100).toFixed(1)}%
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#77837C]">FPR / FNR</div>
-                      <div className="text-sm font-bold text-[#F4F6F4] mt-1.5">
+                      <div className="text-[#7E8E88]">FPR / FNR</div>
+                      <div className="text-sm font-bold text-[#E8EEEB] mt-1.5">
                         {(m.false_positive_rate * 100).toFixed(2)}% /{" "}
                         {(m.false_negative_rate * 100).toFixed(1)}%
                       </div>
@@ -276,34 +277,34 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
                   <div className="pt-3 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs tabular-nums">
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">Total Tx</span>
-                      <strong className="text-[#F4F6F4]">{m.total_transactions}</strong>
+                      <span className="text-[#7E8E88]">Total Tx</span>
+                      <strong className="text-[#E8EEEB]">{m.total_transactions}</strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">{t.v33.overviewCompleted}</span>
-                      <strong className="text-[#F4F6F4]">{completedDecisions}</strong>
+                      <span className="text-[#7E8E88]">{t.v33.overviewCompleted}</span>
+                      <strong className="text-[#E8EEEB]">{completedDecisions}</strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">{t.v33.overviewMissing}</span>
+                      <span className="text-[#7E8E88]">{t.v33.overviewMissing}</span>
                       <strong
                         className={
-                          missingResponses > 0 ? "text-[#E3AD56]" : "text-[#F4F6F4]"
+                          missingResponses > 0 ? "text-[#E3AD56]" : "text-[#E8EEEB]"
                         }
                       >
                         {missingResponses}
                       </strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">{t.result.colRisks}</span>
-                      <strong className="text-[#F4F6F4]">{m.actual_risk_events}</strong>
+                      <span className="text-[#7E8E88]">{t.result.colRisks}</span>
+                      <strong className="text-[#E8EEEB]">{m.actual_risk_events}</strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">{t.v33.overviewLegit}</span>
-                      <strong className="text-[#F4F6F4]">{totalLegit}</strong>
+                      <span className="text-[#7E8E88]">{t.v33.overviewLegit}</span>
+                      <strong className="text-[#E8EEEB]">{totalLegit}</strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#77837C]">{t.result.timeLabel}</span>
-                      <strong className="text-[#F4F6F4]">
+                      <span className="text-[#7E8E88]">{t.result.timeLabel}</span>
+                      <strong className="text-[#E8EEEB]">
                         {experiment.processing_time_ms.toFixed(1)} ms
                       </strong>
                     </div>
@@ -316,86 +317,86 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
               </div>
 
               {/* 11. Run Transparency & Metadata */}
-              <div className="rounded-2xl bg-[#171A18] p-5 space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#77837C]">
+              <div className="rounded-[22px] bg-[#121A17] p-5 space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#7E8E88]">
                   {t.v33.runMetaTitle}
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaEngine}</div>
-                    <div className="font-semibold text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaEngine}</div>
+                    <div className="font-semibold text-[#E8EEEB] mt-0.5">
                       {engineLabel(t, experiment, engines)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaVersion}</div>
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaVersion}</div>
                     <div className="font-mono font-semibold text-[#43D17A] mt-0.5">
                       {experiment.defense_version || "—"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaDatasetId}</div>
-                    <div className="font-mono text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaDatasetId}</div>
+                    <div className="font-mono text-[#E8EEEB] mt-0.5">
                       #{experiment.dataset_id} · {meta?.dataset_name || experiment.dataset_name || "—"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaSeed}</div>
-                    <div className="font-mono text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaSeed}</div>
+                    <div className="font-mono text-[#E8EEEB] mt-0.5">
                       {meta?.seed ?? "—"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaCustomers}</div>
-                    <div className="tabular-nums text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaCustomers}</div>
+                    <div className="tabular-nums text-[#E8EEEB] mt-0.5">
                       {meta?.customer_count ?? "—"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaRiskRatio}</div>
-                    <div className="tabular-nums text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaRiskRatio}</div>
+                    <div className="tabular-nums text-[#E8EEEB] mt-0.5">
                       {meta?.risk_ratio != null
                         ? `${(meta.risk_ratio * 100).toFixed(1)}%`
                         : "—"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaSplit}</div>
-                    <div className="font-mono text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaSplit}</div>
+                    <div className="font-mono text-[#E8EEEB] mt-0.5">
                       {experiment.split_name}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaDate}</div>
-                    <div className="text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaDate}</div>
+                    <div className="text-[#E8EEEB] mt-0.5">
                       {new Date(experiment.created_at).toLocaleString()}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaConnType}</div>
-                    <div className="font-mono text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaConnType}</div>
+                    <div className="font-mono text-[#E8EEEB] mt-0.5">
                       {experiment.adapter_type || "internal"}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#202522]">
-                    <div className="text-[#77837C]">{t.v33.metaMode}</div>
-                    <div className="font-mono text-[#F4F6F4] mt-0.5">
+                  <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                    <div className="text-[#7E8E88]">{t.v33.metaMode}</div>
+                    <div className="font-mono text-[#E8EEEB] mt-0.5">
                       {experiment.diagnostic_mode || "white_box"}
                       {meta?.supports_config ? " · Configurable" : " · Non-configurable"}
                     </div>
                   </div>
                   {isExternalExp && (
                     <>
-                      <div className="p-2.5 rounded-xl bg-[#202522]">
-                        <div className="text-[#77837C]">{t.v33.metaBatches}</div>
-                        <div className="font-mono text-[#F4F6F4] mt-0.5">
+                      <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                        <div className="text-[#7E8E88]">{t.v33.metaBatches}</div>
+                        <div className="font-mono text-[#E8EEEB] mt-0.5">
                           {comp.batch_count != null ? Number(comp.batch_count) : "—"} /{" "}
                           {comp.failed_requests != null ? Number(comp.failed_requests) : "—"}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-[#202522]">
-                        <div className="text-[#77837C]">{t.v33.metaCompleteness}</div>
-                        <div className="font-mono text-[#F4F6F4] mt-0.5">
+                      <div className="p-2.5 rounded-[22px] bg-[#121A17]">
+                        <div className="text-[#7E8E88]">{t.v33.metaCompleteness}</div>
+                        <div className="font-mono text-[#E8EEEB] mt-0.5">
                           {comp.completeness_ratio != null
                             ? `${(Number(comp.completeness_ratio) * 100).toFixed(1)}%`
                             : "—"}
@@ -444,10 +445,10 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             <div className="space-y-5">
               <ScenarioDetectionChart scenarios={experiment.scenario_metrics_json} />
 
-              <div className="rounded-2xl bg-[#171A18] overflow-hidden">
+              <div className="rounded-[22px] bg-[#121A17] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs tabular-nums">
-                    <thead className="bg-[#202522] text-[#77837C]">
+                    <thead className="bg-[#17221E] text-[#7E8E88]">
                       <tr>
                         <th className="px-4 py-3 text-left">{t.result.colScenario}</th>
                         <th className="px-3 py-3 text-right">{t.result.colTotal}</th>
@@ -460,14 +461,14 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                     </thead>
                     <tbody className="divide-y divide-white/[0.04]">
                       {experiment.scenario_metrics_json.map((s) => (
-                        <tr key={s.scenario_type} className="hover:bg-[#202522]/60">
-                          <td className="px-4 py-2.5 font-medium text-[#F4F6F4]">
+                        <tr key={s.scenario_type} className="hover:bg-[#17221E]/60">
+                          <td className="px-4 py-2.5 font-medium text-[#E8EEEB]">
                             {scenarioLabel(s.scenario_type)}
                           </td>
-                          <td className="px-3 py-2.5 text-right text-[#A1ABA4]">
+                          <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
                             {s.total_transactions}
                           </td>
-                          <td className="px-3 py-2.5 text-right text-[#A1ABA4]">
+                          <td className="px-3 py-2.5 text-right text-[#B8C4BF]">
                             {s.actual_risk_events}
                           </td>
                           <td className="px-3 py-2.5 text-right text-[#43D17A] font-semibold">
@@ -479,7 +480,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                           <td className="px-3 py-2.5 text-right text-[#F16B6B] font-semibold">
                             {s.false_positives}
                           </td>
-                          <td className="px-4 py-2.5 text-right font-bold text-[#F4F6F4]">
+                          <td className="px-4 py-2.5 text-right font-bold text-[#E8EEEB]">
                             {s.actual_risk_events > 0
                               ? `${(s.recall * 100).toFixed(1)}%`
                               : "—"}
@@ -499,9 +500,9 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
               <ErrorCompositionChart scenarios={experiment.scenario_metrics_json} />
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-[#171A18] p-5 space-y-3">
+                <div className="rounded-[22px] bg-[#121A17] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#F4F6F4]">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#E8EEEB]">
                       <ShieldAlert className="h-4 w-4 text-[#E3AD56]" />
                       <span>{t.detect.fnTitle}</span>
                     </div>
@@ -510,27 +511,27 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                     </span>
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between p-2.5 rounded-xl bg-[#202522]">
-                      <span className="text-[#A1ABA4]">{t.detect.nearThreshold}</span>
-                      <strong className="tabular-nums text-[#F4F6F4]">
+                    <div className="flex justify-between p-2.5 rounded-[22px] bg-[#121A17]">
+                      <span className="text-[#B8C4BF]">{t.detect.nearThreshold}</span>
+                      <strong className="tabular-nums text-[#E8EEEB]">
                         {
                           intelligence.false_negative_analysis.miss_categories
                             .near_threshold_misses.count
                         }
                       </strong>
                     </div>
-                    <div className="flex justify-between p-2.5 rounded-xl bg-[#202522]">
-                      <span className="text-[#A1ABA4]">{t.detect.singleRule}</span>
-                      <strong className="tabular-nums text-[#F4F6F4]">
+                    <div className="flex justify-between p-2.5 rounded-[22px] bg-[#121A17]">
+                      <span className="text-[#B8C4BF]">{t.detect.singleRule}</span>
+                      <strong className="tabular-nums text-[#E8EEEB]">
                         {
                           intelligence.false_negative_analysis.miss_categories
                             .partial_single_rule_misses.count
                         }
                       </strong>
                     </div>
-                    <div className="flex justify-between p-2.5 rounded-xl bg-[#202522]">
-                      <span className="text-[#A1ABA4]">{t.detect.zeroScore}</span>
-                      <strong className="tabular-nums text-[#F4F6F4]">
+                    <div className="flex justify-between p-2.5 rounded-[22px] bg-[#121A17]">
+                      <span className="text-[#B8C4BF]">{t.detect.zeroScore}</span>
+                      <strong className="tabular-nums text-[#E8EEEB]">
                         {
                           intelligence.false_negative_analysis.miss_categories
                             .untriggered_blind_spots.count
@@ -540,9 +541,9 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-[#171A18] p-5 space-y-3">
+                <div className="rounded-[22px] bg-[#121A17] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#F4F6F4]">
+                    <span className="text-xs font-bold text-[#E8EEEB]">
                       {t.detect.fpTitle}
                     </span>
                     <span className="font-mono text-xs font-semibold text-[#F16B6B]">
@@ -554,7 +555,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                     </span>
                   </div>
                   {intelligence.false_positive_analysis.participating_rules.length === 0 ? (
-                    <div className="p-3 rounded-xl bg-[#202522] text-xs text-[#43D17A]">
+                    <div className="p-3 rounded-[22px] bg-[#121A17] text-xs text-[#43D17A]">
                       {t.detect.noFalseBlocks}
                     </div>
                   ) : (
@@ -562,9 +563,9 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                       {intelligence.false_positive_analysis.participating_rules.map((pr) => (
                         <div
                           key={pr.rule}
-                          className="flex justify-between items-center p-2.5 rounded-xl bg-[#202522]"
+                          className="flex justify-between items-center p-2.5 rounded-[22px] bg-[#121A17]"
                         >
-                          <span className="text-[#F4F6F4]">{ruleLabel(pr.rule)}</span>
+                          <span className="text-[#E8EEEB]">{ruleLabel(pr.rule)}</span>
                           <span className="font-mono font-semibold text-[#F16B6B]">
                             {pr.fp_count}
                             {pr.avg_contribution > 0 ? ` (+${pr.avg_contribution})` : ""}
@@ -580,8 +581,8 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
               {intelligence.transaction_inspector_samples.some(
                 (s) => s.outcome === "FN" || s.outcome === "FP"
               ) && (
-                <div className="rounded-2xl bg-[#171A18] p-5 space-y-3">
-                  <div className="text-xs font-semibold text-[#A1ABA4]">
+                <div className="rounded-[22px] bg-[#121A17] p-5 space-y-3">
+                  <div className="text-xs font-semibold text-[#B8C4BF]">
                     {t.ext.failedCasesTitle}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -596,7 +597,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                             setInspectorJumpCode(smp.transaction_code);
                             setTab("inspector");
                           }}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-colors ${
+                          className={`px-3 py-1.5 rounded-2xl text-xs font-mono transition-colors ${
                             smp.outcome === "FN"
                               ? "bg-[#E3AD56]/15 text-[#E3AD56] hover:bg-[#E3AD56]/25"
                               : "bg-[#F16B6B]/15 text-[#F16B6B] hover:bg-[#F16B6B]/25"
@@ -651,21 +652,21 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
               )}
 
               {isExternalExp && activeExternalEvolution ? (
-                <div className="rounded-2xl bg-[#171A18] p-5 space-y-4">
+                <div className="rounded-[22px] bg-[#121A17] p-5 space-y-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#F4F6F4]">
+                    <h3 className="text-sm font-bold text-[#E8EEEB]">
                       {activeExternalEvolution.baseline_label} →{" "}
                       {activeExternalEvolution.candidate_label || "—"}
                     </h3>
-                    <p className="text-xs text-[#A1ABA4] mt-1">
+                    <p className="text-xs text-[#B8C4BF] mt-1">
                       {activeExternalEvolution.tradeoff_assessment}
                     </p>
                   </div>
 
                   {activeExternalEvolution.candidates_json.length > 0 && (
-                    <div className="overflow-x-auto rounded-xl bg-[#202522]">
+                    <div className="overflow-x-auto rounded-[22px] bg-[#121A17]">
                       <table className="w-full text-xs tabular-nums">
-                        <thead className="bg-[#101211]/50 text-[#77837C]">
+                        <thead className="bg-[#0D1412]/50 text-[#7E8E88]">
                           <tr>
                             <th className="px-3 py-2.5 text-left">#</th>
                             <th className="px-3 py-2.5 text-left">{t.result.colScenario}</th>
@@ -677,10 +678,10 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                         <tbody className="divide-y divide-white/[0.04]">
                           {activeExternalEvolution.candidates_json.map((cand) => (
                             <tr key={cand.key}>
-                              <td className="px-3 py-2 font-mono font-bold text-[#F4F6F4]">
+                              <td className="px-3 py-2 font-mono font-bold text-[#E8EEEB]">
                                 {cand.key}
                               </td>
-                              <td className="px-3 py-2 text-[#A1ABA4]">
+                              <td className="px-3 py-2 text-[#B8C4BF]">
                                 {candidateName(
                                   t,
                                   activeExternalEvolution.mode === "black_box_manual" ? "blackbox" : "external",
@@ -691,10 +692,10 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                               <td className="px-3 py-2 text-right font-semibold text-[#43D17A]">
                                 {(cand.validation_metrics.recall * 100).toFixed(1)}%
                               </td>
-                              <td className="px-3 py-2 text-right text-[#F4F6F4]">
+                              <td className="px-3 py-2 text-right text-[#E8EEEB]">
                                 {(cand.validation_metrics.false_positive_rate * 100).toFixed(2)}%
                               </td>
-                              <td className="px-3 py-2 text-right font-semibold text-[#F4F6F4]">
+                              <td className="px-3 py-2 text-right font-semibold text-[#E8EEEB]">
                                 {(cand.validation_metrics.f1_score * 100).toFixed(1)}%
                               </td>
                             </tr>
@@ -706,7 +707,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
                   {Object.keys(activeExternalEvolution.proposed_config_json || {}).length > 0 && (
                     <div className="space-y-2">
-                      <div className="text-xs font-bold text-[#F4F6F4]">
+                      <div className="text-xs font-bold text-[#E8EEEB]">
                         {t.improve.changedParamsTitle}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -714,7 +715,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                           ([k, v]) => (
                             <div
                               key={k}
-                              className="rounded-xl bg-[#202522] px-3 py-2 flex justify-between font-mono text-[#A1ABA4]"
+                              className="rounded-[22px] bg-[#121A17] px-3 py-2 flex justify-between font-mono text-[#B8C4BF]"
                             >
                               <span>{k}</span>
                               <span>
@@ -743,33 +744,33 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
               )}
 
               {!isExternalExp && defenseConfig && (
-                <div className="rounded-2xl bg-[#171A18] p-5 space-y-3">
+                <div className="rounded-[22px] bg-[#121A17] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#F4F6F4]">
+                    <h3 className="text-sm font-bold text-[#E8EEEB]">
                       {t.focus.activeRulesTitle} ({defenseConfig.version})
                     </h3>
-                    <span className="text-xs font-mono text-[#A1ABA4]">
+                    <span className="text-xs font-mono text-[#B8C4BF]">
                       {t.focus.decisionThresholdLabel}: {defenseConfig.decision_threshold}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                     {Object.entries(defenseConfig.rules_config_json).map(([key, cfg]) => (
-                      <div key={key} className="rounded-xl bg-[#202522] p-3 space-y-1">
+                      <div key={key} className="rounded-[22px] bg-[#121A17] p-3 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#F4F6F4]">
+                          <span className="font-semibold text-[#E8EEEB]">
                             {ruleLabel(key)}
                           </span>
                           <span
                             className={`text-[13px] font-semibold px-2 py-0.5 rounded-full ${
                               cfg.enabled
                                 ? "bg-[#43D17A]/15 text-[#43D17A]"
-                                : "bg-[#171A18] text-[#77837C]"
+                                : "bg-[#121A17] text-[#7E8E88]"
                             }`}
                           >
                             {cfg.enabled ? t.advanced.enabled : t.advanced.disabled}
                           </span>
                         </div>
-                        <div className="text-[13px] font-mono text-[#A1ABA4] flex flex-wrap gap-3">
+                        <div className="text-[13px] font-mono text-[#B8C4BF] flex flex-wrap gap-3">
                           <span>
                             {t.advanced.thresholdHint}: {cfg.threshold}
                           </span>
@@ -792,17 +793,17 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
           {/* ENGINE COMPARISON */}
           {tab === "compare" && (
-            <div className="rounded-2xl bg-[#171A18] p-5 space-y-4">
+            <div className="rounded-[22px] bg-[#121A17] p-5 space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-[#F4F6F4]">{t.ext.compareTitle}</h3>
-                <p className="text-xs text-[#A1ABA4] mt-0.5">
+                <h3 className="text-sm font-bold text-[#E8EEEB]">{t.ext.compareTitle}</h3>
+                <p className="text-xs text-[#B8C4BF] mt-0.5">
                   {t.ext.compareTradeoffNote}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#77837C] mb-1">
+                  <label className="block text-xs text-[#7E8E88] mb-1">
                     {t.ext.compareLeftLabel}
                   </label>
                   <select
@@ -818,7 +819,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-[#77837C] mb-1">
+                  <label className="block text-xs text-[#7E8E88] mb-1">
                     {t.ext.compareRightLabel}
                   </label>
                   <select
@@ -873,11 +874,11 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                       comparisonResult.comparison_json.left,
                       comparisonResult.comparison_json.right,
                     ].map((side, idx) => (
-                      <div key={idx} className="rounded-xl bg-[#202522] p-4 space-y-2">
-                        <div className="font-bold text-sm text-[#F4F6F4]">
+                      <div key={idx} className="rounded-[22px] bg-[#121A17] p-4 space-y-2">
+                        <div className="font-bold text-sm text-[#E8EEEB]">
                           {side.engine_name} ({side.version})
                         </div>
-                        <div className="grid grid-cols-2 gap-2 tabular-nums text-[#A1ABA4]">
+                        <div className="grid grid-cols-2 gap-2 tabular-nums text-[#B8C4BF]">
                           <div>
                             Recall:{" "}
                             <strong className="text-[#43D17A]">
@@ -886,24 +887,24 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                           </div>
                           <div>
                             Precision:{" "}
-                            <strong className="text-[#F4F6F4]">
+                            <strong className="text-[#E8EEEB]">
                               {(side.metrics.precision * 100).toFixed(1)}%
                             </strong>
                           </div>
                           <div>
                             F1:{" "}
-                            <strong className="text-[#F4F6F4]">
+                            <strong className="text-[#E8EEEB]">
                               {(side.metrics.f1_score * 100).toFixed(1)}%
                             </strong>
                           </div>
                           <div>
                             FPR:{" "}
-                            <strong className="text-[#F4F6F4]">
+                            <strong className="text-[#E8EEEB]">
                               {(side.metrics.false_positive_rate * 100).toFixed(2)}%
                             </strong>
                           </div>
                           <div>
-                            TP: <strong className="text-[#F4F6F4]">{side.metrics.true_positives}</strong> · FN:{" "}
+                            TP: <strong className="text-[#E8EEEB]">{side.metrics.true_positives}</strong> · FN:{" "}
                             <strong className="text-[#E3AD56]">
                               {side.metrics.false_negatives}
                             </strong>
@@ -919,7 +920,7 @@ export const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                     ))}
                   </div>
 
-                  <p className="text-xs text-[#A1ABA4]">{comparisonResult.summary_text}</p>
+                  <p className="text-xs text-[#B8C4BF]">{comparisonResult.summary_text}</p>
                 </div>
               )}
             </div>

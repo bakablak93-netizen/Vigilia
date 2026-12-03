@@ -32,11 +32,11 @@ const TOOLTIP_STYLE: React.CSSProperties = {
   borderRadius: "14px",
   boxShadow:
     "inset 0 1px 0 rgba(255,255,255,0.08), 0 16px 36px rgba(0,0,0,0.68)",
-  color: "#F4F6F4",
+  color: "#E8EEEB",
   fontSize: "12px",
 };
 
-const AXIS_TICK = { fill: "#A1ABA4", fontSize: 11 };
+const AXIS_TICK = { fill: "#B8C4BF", fontSize: 11 };
 const GRID_STROKE = "rgba(255,255,255,0.06)";
 
 /* -------------------------------------------------------------------------- */
@@ -66,7 +66,7 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-[#A1ABA4]">
+        <span className="font-semibold text-[#B8C4BF]">
           {t.v33.detectionOverviewTitle}
         </span>
         <div className="flex items-center gap-4 tabular-nums">
@@ -86,7 +86,7 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
       </div>
 
       {actualRisks > 0 ? (
-        <div className="h-4 w-full rounded-full bg-[#202522] overflow-hidden flex">
+        <div className="h-4 w-full rounded-full bg-[#17221E] overflow-hidden flex">
           {tp > 0 && (
             <div
               className="h-full bg-[#00B846] transition-all duration-300"
@@ -103,14 +103,14 @@ export const DetectionOverviewChart: React.FC<DetectionOverviewChartProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-xl bg-[#202522] px-4 py-2.5 text-xs text-[#A1ABA4]">
+        <div className="rounded-xl bg-[#17221E] px-4 py-2.5 text-xs text-[#B8C4BF]">
           {t.focus.noRisksInSample}
         </div>
       )}
 
       {/* Separate denominator block for False Positives */}
-      <div className="rounded-xl bg-[#202522] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-        <span className="text-[#A1ABA4]">{t.v33.fpSeparateNote}</span>
+      <div className="rounded-xl bg-[#17221E] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+        <span className="text-[#B8C4BF]">{t.v33.fpSeparateNote}</span>
         <span
           className={`font-semibold ${
             fp > 0 ? "text-[#F16B6B]" : "text-[#43D17A]"
@@ -150,7 +150,7 @@ export const ScenarioDetectionChart: React.FC<ScenarioDetectionChartProps> = ({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-xl bg-[#202522] p-6 text-center text-xs text-[#77837C]">
+      <div className="rounded-xl bg-[#17221E] p-6 text-center text-xs text-[#7E8E88]">
         {t.focus.noProblemsNote}
       </div>
     );
@@ -158,7 +158,7 @@ export const ScenarioDetectionChart: React.FC<ScenarioDetectionChartProps> = ({
 
   return (
     <div className="dp-elevated p-4 space-y-3">
-      <div className="text-xs font-semibold text-[#F4F6F4]">
+      <div className="text-xs font-semibold text-[#E8EEEB]">
         {t.v33.chartScenarioTitle}
       </div>
       <div className="h-64 w-full">
@@ -177,7 +177,7 @@ export const ScenarioDetectionChart: React.FC<ScenarioDetectionChartProps> = ({
               tick={AXIS_TICK}
             />
             <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Legend wrapperStyle={{ fontSize: "11px", color: "#A1ABA4" }} />
+            <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar
               dataKey="detected"
               name={t.v33.tpLegend}
@@ -222,7 +222,7 @@ export const ErrorCompositionChart: React.FC<ErrorCompositionChartProps> = ({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-2xl bg-[#202522] p-6 text-center text-xs text-[#43D17A]">
+      <div className="rounded-2xl bg-[#17221E] p-6 text-center text-xs text-[#43D17A]">
         {t.detect.noWeaknesses}
       </div>
     );
@@ -230,7 +230,7 @@ export const ErrorCompositionChart: React.FC<ErrorCompositionChartProps> = ({
 
   return (
     <div className="dp-elevated p-4 space-y-3">
-      <div className="text-xs font-semibold text-[#F4F6F4]">
+      <div className="text-xs font-semibold text-[#E8EEEB]">
         {t.v33.chartErrorTitle}
       </div>
       <div className="h-60 w-full">
@@ -243,7 +243,7 @@ export const ErrorCompositionChart: React.FC<ErrorCompositionChartProps> = ({
             <XAxis dataKey="name" tick={AXIS_TICK} />
             <YAxis tick={AXIS_TICK} allowDecimals={false} />
             <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Legend wrapperStyle={{ fontSize: "11px", color: "#A1ABA4" }} />
+            <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar
               dataKey="fn"
               name={t.result.fnTitle}
@@ -282,11 +282,11 @@ export const RiskDistributionChart: React.FC<RiskDistributionChartProps> = ({
 
   if (!available || buckets.length === 0) {
     return (
-      <div className="rounded-2xl bg-[#202522] p-8 text-center space-y-2">
-        <div className="text-sm font-semibold text-[#F4F6F4]">
+      <div className="rounded-2xl bg-[#17221E] p-8 text-center space-y-2">
+        <div className="text-sm font-semibold text-[#E8EEEB]">
           {t.v33.chartRiskDistTitle}
         </div>
-        <div className="text-xs text-[#A1ABA4]">
+        <div className="text-xs text-[#B8C4BF]">
           {t.v33.chartRiskDistUnavailable}
         </div>
       </div>
@@ -296,17 +296,17 @@ export const RiskDistributionChart: React.FC<RiskDistributionChartProps> = ({
   return (
     <div className="dp-elevated p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#F4F6F4]">
+        <div className="text-xs font-semibold text-[#E8EEEB]">
           {t.v33.chartRiskDistTitle}
         </div>
-        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[13px]">
+        <div className="flex gap-1 rounded-xl bg-[#121A17] p-0.5 text-[13px]">
           <button
             type="button"
             onClick={() => setView("truth")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-2xl font-medium transition-colors ${
               view === "truth"
-                ? "bg-[#008F36] text-[#F4F6F4]"
-                : "text-[#77837C] hover:text-[#F4F6F4]"
+                ? "bg-[#008F36] text-[#E8EEEB]"
+                : "text-[#7E8E88] hover:text-[#E8EEEB]"
             }`}
           >
             {t.v33.distLegit} / {t.v33.distRisky}
@@ -314,10 +314,10 @@ export const RiskDistributionChart: React.FC<RiskDistributionChartProps> = ({
           <button
             type="button"
             onClick={() => setView("outcome")}
-            className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-2xl font-medium transition-colors ${
               view === "outcome"
-                ? "bg-[#008F36] text-[#F4F6F4]"
-                : "text-[#77837C] hover:text-[#F4F6F4]"
+                ? "bg-[#008F36] text-[#E8EEEB]"
+                : "text-[#7E8E88] hover:text-[#E8EEEB]"
             }`}
           >
             {t.v33.distDetected} / {t.v33.distMissed}
@@ -335,7 +335,7 @@ export const RiskDistributionChart: React.FC<RiskDistributionChartProps> = ({
             <XAxis dataKey="range" tick={AXIS_TICK} />
             <YAxis tick={AXIS_TICK} allowDecimals={false} />
             <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Legend wrapperStyle={{ fontSize: "11px", color: "#A1ABA4" }} />
+            <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             {view === "truth" ? (
               <>
                 <Bar
@@ -417,12 +417,12 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
   const fprIncreased = fprAfter > fprBefore + 0.005;
 
   return (
-    <div className="rounded-2xl bg-[#202522] p-4 space-y-4">
+    <div className="rounded-2xl bg-[#17221E] p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#F4F6F4]">
+        <span className="text-xs font-semibold text-[#E8EEEB]">
           {t.v33.chartDefenseCmpTitle}
         </span>
-        <span className="text-[13px] font-mono text-[#A1ABA4] tabular-nums">
+        <span className="text-[13px] font-mono text-[#B8C4BF] tabular-nums">
           FPR: {fprBefore.toFixed(2)}% →{" "}
           <strong className={fprIncreased ? "text-[#F16B6B]" : "text-[#43D17A]"}>
             {fprAfter.toFixed(2)}%
@@ -443,7 +443,7 @@ export const DefenseComparisonChart: React.FC<DefenseComparisonChartProps> = ({
               contentStyle={TOOLTIP_STYLE}
               formatter={(value: number) => `${value.toFixed(1)}%`}
             />
-            <Legend wrapperStyle={{ fontSize: "11px", color: "#A1ABA4" }} />
+            <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar
               dataKey="before"
               name={baselineLabel}
@@ -500,10 +500,10 @@ export const StabilityComparisonChart: React.FC<StabilityComparisonChartProps> =
   return (
     <div className="dp-elevated p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-semibold text-[#F4F6F4]">
+        <div className="text-xs font-semibold text-[#E8EEEB]">
           {t.v33.chartStabilityTitle}
         </div>
-        <div className="flex gap-1 rounded-xl bg-[#171A18] p-0.5 text-[13px]">
+        <div className="flex gap-1 rounded-xl bg-[#121A17] p-0.5 text-[13px]">
           {(
             [
               ["recall", t.v33.stabilityMetricRecall],
@@ -515,10 +515,10 @@ export const StabilityComparisonChart: React.FC<StabilityComparisonChartProps> =
               key={k}
               type="button"
               onClick={() => setMetric(k)}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded-2xl font-medium transition-colors ${
                 metric === k
-                  ? "bg-[#008F36] text-[#F4F6F4]"
-                  : "text-[#77837C] hover:text-[#F4F6F4]"
+                  ? "bg-[#008F36] text-[#E8EEEB]"
+                  : "text-[#7E8E88] hover:text-[#E8EEEB]"
               }`}
             >
               {lbl}
@@ -537,7 +537,7 @@ export const StabilityComparisonChart: React.FC<StabilityComparisonChartProps> =
               contentStyle={TOOLTIP_STYLE}
               formatter={(value: number) => `${value.toFixed(decimals)}%`}
             />
-            <Legend wrapperStyle={{ fontSize: "11px", color: "#A1ABA4" }} />
+            <Legend wrapperStyle={{ fontSize: "11px", color: "#B8C4BF" }} />
             <Bar
               dataKey="baseline"
               name={baselineLabel}

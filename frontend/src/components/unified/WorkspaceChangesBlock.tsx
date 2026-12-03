@@ -333,7 +333,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
               {t.v4h.improvePanelTitle}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#F1F5F9]">
+          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#E8EEEB]">
             {isBlackBox ? t.v34.blackboxTitle : t.v4h.improvePanelTitle}
           </h2>
         </div>
@@ -382,7 +382,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
             <button
               type="button"
               onClick={onCancelImprovement}
-              className="btn-subtle rounded-xl px-4 py-2 text-sm text-[#CBD5E1]"
+              className="btn-subtle rounded-xl px-4 py-2 text-sm text-[#B8C4BF]"
             >
               {t.v4h.btnCancelImprovement}
             </button>
@@ -393,7 +393,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
       {/* Retry state if analysis returned no result or errored */}
       {!analyzing && !evolutionRun && !externalEvolution && onAnalyzeManual && (
         <div className="dp-elevated p-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
+          <p className="text-[15px] text-[#B8C4BF] leading-relaxed">
             {isBlackBox ? t.v4h.stageADescBlackBox : t.v4h.stageADesc}
           </p>
           <button
@@ -408,10 +408,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
       )}
 
       {analyzing && (
-        <div className="rounded-2xl bg-[#202522] p-5 space-y-3 text-[15px] text-[#CBD5E1]">
+        <div className="rounded-2xl bg-[#17221E] p-5 space-y-3 text-[15px] text-[#B8C4BF]">
           <div className="flex items-center gap-3">
             <Loader2 className="h-5 w-5 animate-spin text-[#43D17A] shrink-0" />
-            <span className="font-medium text-[#F1F5F9]">{t.v34.analyzingSubtitle}</span>
+            <span className="font-medium text-[#E8EEEB]">{t.v34.analyzingSubtitle}</span>
           </div>
           <div className="v4-shimmer-track">
             <div className="v4-shimmer-bar" />
@@ -433,7 +433,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
         return (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#202522] p-4 space-y-2.5">
+          <div className="rounded-2xl bg-[#17221E] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#E3AD56]">
                 <AlertTriangle className="h-4 w-4" />
@@ -445,7 +445,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                   : t.v34.blackboxStatus}
               </span>
             </div>
-            <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
+            <p className="text-[15px] text-[#B8C4BF] leading-relaxed">
               {t.v4h.blackBoxScopeNote}
             </p>
           </div>
@@ -453,7 +453,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
           {canTuneThreshold && selBbCand ? (
             <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-3 border border-[#43D17A]/20">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[15px] font-semibold text-[#F1F5F9]">
+                <div className="text-[15px] font-semibold text-[#E8EEEB]">
                   {selBbCand.name}
                 </div>
                 <span className="text-[13px] font-mono text-[#43D17A]">
@@ -472,8 +472,8 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         onClick={() => onSelectCandidateKey(cand.key)}
                         className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                           isSel
-                            ? "bg-[#00B846] text-[#F1F5F9]"
-                            : "bg-[#202522] text-[#CBD5E1] hover:text-[#F1F5F9]"
+                            ? "bg-[#00B846] text-[#E8EEEB]"
+                            : "bg-[#17221E] text-[#B8C4BF] hover:text-[#E8EEEB]"
                         }`}
                       >
                         {cand.key}: {cand.name}
@@ -485,19 +485,19 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
               {bbPolicy?.routing_counts && (
                 <div className="grid grid-cols-3 gap-2.5 text-sm">
-                  <div className="rounded-xl bg-[#202522] p-3">
+                  <div className="rounded-xl bg-[#17221E] p-3">
                     <div className="text-[13px] text-[#B8C0BC]">{t.v4h.blackBoxZonesAllow}</div>
-                    <div className="text-base font-mono font-bold text-[#F1F5F9] tabular-nums">
+                    <div className="text-base font-mono font-bold text-[#E8EEEB] tabular-nums">
                       {bbPolicy.routing_counts.allow}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#202522] p-3">
+                  <div className="rounded-xl bg-[#17221E] p-3">
                     <div className="text-[13px] text-[#E3AD56]">{t.v4h.blackBoxZonesReview}</div>
                     <div className="text-base font-mono font-bold text-[#E3AD56] tabular-nums">
                       {bbPolicy.routing_counts.review}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#202522] p-3">
+                  <div className="rounded-xl bg-[#17221E] p-3">
                     <div className="text-[13px] text-[#43D17A]">{t.v4h.blackBoxZonesBlock}</div>
                     <div className="text-base font-mono font-bold text-[#43D17A] tabular-nums">
                       {bbPolicy.routing_counts.block}
@@ -529,14 +529,14 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
               )}
             </div>
           ) : (
-            <div className="rounded-2xl bg-[#1A1E1C] px-4 py-3 text-[15px] text-[#CBD5E1]">
+            <div className="rounded-2xl bg-[#1A1E1C] px-4 py-3 text-[15px] text-[#B8C4BF]">
               {t.v4h.blackBoxNoScoresNote}
             </div>
           )}
 
           {externalEvolution.recommendations_json.length > 0 && (
             <div className="space-y-2.5">
-              <div className="text-[15px] font-semibold text-[#F1F5F9]">
+              <div className="text-[15px] font-semibold text-[#E8EEEB]">
                 {t.v4h.blackBoxVendorRecsBadge}
               </div>
               {externalEvolution.recommendations_json.map((rec, idx) => (
@@ -545,12 +545,12 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                   className="rounded-2xl bg-[#1A1E1C] p-4 space-y-1.5 text-[15px]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#F1F5F9]">{rec.title}</span>
-                    <span className="text-[13px] px-2.5 py-0.5 rounded-full bg-[#202522] text-[#E3AD56]">
+                    <span className="font-semibold text-[#E8EEEB]">{rec.title}</span>
+                    <span className="text-[13px] px-2.5 py-0.5 rounded-full bg-[#17221E] text-[#E3AD56]">
                       {t.v34.hypothesisCause}
                     </span>
                   </div>
-                  <p className="text-[#CBD5E1] leading-relaxed">{rec.explanation}</p>
+                  <p className="text-[#B8C4BF] leading-relaxed">{rec.explanation}</p>
                   {rec.expected_impact && (
                     <p className="text-[#43D17A] text-sm pt-0.5">
                       → {rec.expected_impact}
@@ -564,7 +564,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
           {externalEvolution.comparison_json?.failed_transactions &&
             externalEvolution.comparison_json.failed_transactions.length > 0 && (
               <div className="rounded-2xl bg-[#1A1E1C] p-4 space-y-2.5">
-                <div className="text-[15px] font-semibold text-[#CBD5E1]">
+                <div className="text-[15px] font-semibold text-[#B8C4BF]">
                   {t.v34.blackboxConfirmingOps}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -575,10 +575,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         key={ft.transaction_code}
                         type="button"
                         onClick={() => onInspectTransaction(ft.transaction_code)}
-                        className="rounded-xl bg-[#202522] hover:bg-[#262C28] px-3.5 py-2.5 text-left text-sm transition-colors flex items-center justify-between gap-2"
+                        className="rounded-xl bg-[#17221E] hover:bg-[#262C28] px-3.5 py-2.5 text-left text-sm transition-colors flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="font-mono font-semibold text-[#F1F5F9] truncate">
+                          <div className="font-mono font-semibold text-[#E8EEEB] truncate">
                             {ft.transaction_code}
                           </div>
                           <div className="text-[13px] text-[#B8C0BC] truncate">
@@ -600,9 +600,9 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
               </div>
             )}
 
-          <div className="rounded-2xl bg-[#202522] p-4 space-y-4">
+          <div className="rounded-2xl bg-[#17221E] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[15px] font-semibold text-[#F1F5F9]">
+              <span className="text-[15px] font-semibold text-[#E8EEEB]">
                 {t.ext.retestUploadTitle}
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -708,13 +708,13 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
           {/* Clean Summary Line: Что VIGILIA предлагает сделать (no nested gray cards-in-cards) */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
-              <span className="font-semibold text-[#F1F5F9]">
+              <span className="font-semibold text-[#E8EEEB]">
                 {t.v4h.whatProposePlain}:
               </span>
               {affectedMechanisms.map((mech) => (
                 <span
                   key={mech.key}
-                  className="inline-flex items-center gap-1.5 text-[#CBD5E1]"
+                  className="inline-flex items-center gap-1.5 text-[#B8C4BF]"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[#43D17A]" />
                   <span>{mech.label}</span>
@@ -734,9 +734,9 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
           {/* Table of ONLY Changed Parameters (Конкретные изменения — Top 5 by default, clean 55 -> 50 column) */}
           <div className="rounded-2xl bg-[#1A1E1C] overflow-hidden border border-white/[0.06]">
-            <div className="px-5 py-3.5 bg-[#202522] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-3.5 bg-[#17221E] flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
-                <span className="text-[15px] font-semibold text-[#F1F5F9]">
+                <span className="text-[15px] font-semibold text-[#E8EEEB]">
                   {t.v4h.concreteChangesTitle} ({changedRows.length})
                 </span>
                 <p className="text-[13px] text-[#B8C0BC]">
@@ -747,7 +747,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowFullConfig((v) => !v)}
-                  className="text-sm font-medium text-[#CBD5E1] hover:text-[#F1F5F9] inline-flex items-center gap-1.5"
+                  className="text-sm font-medium text-[#B8C4BF] hover:text-[#E8EEEB] inline-flex items-center gap-1.5"
                 >
                   <span>
                     {showFullConfig
@@ -764,7 +764,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
             </div>
 
             {changedRows.length === 0 ? (
-              <div className="p-5 text-[15px] text-[#CBD5E1]">
+              <div className="p-5 text-[15px] text-[#B8C4BF]">
                 {t.focus.noProblemsNote}
               </div>
             ) : (
@@ -787,7 +787,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         className="w-full text-left px-5 py-4 hover:bg-[#232825] transition-colors grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center"
                       >
                         <div className="sm:col-span-4 space-y-0.5 min-w-0">
-                          <div className="text-[15px] font-semibold text-[#F1F5F9] leading-snug">
+                          <div className="text-[15px] font-semibold text-[#E8EEEB] leading-snug">
                             {row.humanName}
                           </div>
                           <div className="text-[13px] text-[#B8C0BC] truncate">
@@ -796,14 +796,14 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         </div>
 
                         <div className="sm:col-span-3 text-base font-semibold font-mono tabular-nums whitespace-nowrap flex items-center gap-2">
-                          <span className="text-[#CBD5E1]">{row.oldVal}</span>
+                          <span className="text-[#B8C4BF]">{row.oldVal}</span>
                           <span className="text-[#43D17A]">→</span>
-                          <span className="text-[#43D17A] font-bold px-2 py-0.5 rounded-lg bg-[#43D17A]/12">
+                          <span className="text-[#43D17A] font-bold px-2 py-0.5 rounded-2xl bg-[#43D17A]/12">
                             {row.newVal}
                           </span>
                         </div>
 
-                        <div className="sm:col-span-4 text-[15px] text-[#CBD5E1] leading-relaxed">
+                        <div className="sm:col-span-4 text-[15px] text-[#B8C4BF] leading-relaxed">
                           <div className="line-clamp-2">{row.hypothesis}</div>
                         </div>
 
@@ -821,7 +821,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         <div className="v4-accordion-inner">
                           <div className="px-5 py-4 bg-[#141715] border-t border-white/[0.05] space-y-3">
                             <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-                              <span className="font-mono px-2.5 py-1 rounded-lg bg-[#1D221F] text-[#CBD5E1]">
+                              <span className="font-mono px-2.5 py-1 rounded-2xl bg-[#1D221F] text-[#B8C4BF]">
                                 {row.param}
                               </span>
                               {row.linkedWeakness && (
@@ -836,13 +836,13 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                                 <div className="text-[13px] font-semibold text-[#B8C0BC]">
                                   {t.v34.paramPurposeLabel}
                                 </div>
-                                <p className="text-[#F1F5F9]">{row.purpose}</p>
+                                <p className="text-[#E8EEEB]">{row.purpose}</p>
                               </div>
                               <div className="rounded-xl bg-[#1D221F] p-3.5 space-y-1">
                                 <div className="text-[13px] font-semibold text-[#B8C0BC]">
                                   {t.v34.paramHypothesisLabel}
                                 </div>
-                                <p className="text-[#F1F5F9]">{row.hypothesis}</p>
+                                <p className="text-[#E8EEEB]">{row.hypothesis}</p>
                               </div>
                               <div className="rounded-xl bg-[#1D221F] p-3.5 space-y-1">
                                 <div className="text-[13px] font-semibold text-[#B8C0BC]">
@@ -860,10 +860,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                               </div>
                             </div>
 
-                            <div className="rounded-xl bg-[#1D221F] px-3.5 py-2.5 text-[13px] text-[#CBD5E1] flex items-start gap-2">
+                            <div className="rounded-xl bg-[#1D221F] px-3.5 py-2.5 text-[13px] text-[#B8C4BF] flex items-start gap-2">
                               <Info className="h-4 w-4 text-[#43D17A] shrink-0 mt-0.5" />
                               <span>
-                                <strong className="text-[#F1F5F9]">
+                                <strong className="text-[#E8EEEB]">
                                   {t.v34.paramAttributionLabel}:{" "}
                                 </strong>
                                 {row.attributionMode === "isolated_single_rule_ablation"
@@ -917,10 +917,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                         >
                       ).map(([rk, cfg]) => (
                         <div key={rk} className="rounded-xl bg-[#1D211F] p-3 space-y-1">
-                          <div className="font-semibold text-[#F1F5F9]">
+                          <div className="font-semibold text-[#E8EEEB]">
                             {ruleLabel(rk)}
                           </div>
-                          <div className="text-[#CBD5E1] font-mono tabular-nums">
+                          <div className="text-[#B8C4BF] font-mono tabular-nums">
                             weight: {cfg.weight} · enabled:{" "}
                             {cfg.enabled ? "true" : "false"}
                             {cfg.threshold !== undefined ? ` · thr: ${cfg.threshold}` : ""}
@@ -938,10 +938,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
           <div id="sec-verify" className="dp-elevated p-5 space-y-3.5 scroll-mt-20">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1 max-w-2xl">
-                <div className="text-[15px] font-semibold text-[#F1F5F9]">
+                <div className="text-[15px] font-semibold text-[#E8EEEB]">
                   {t.v4h.whyChangesTitle}
                 </div>
-                <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
+                <p className="text-[15px] text-[#B8C4BF] leading-relaxed">
                   <strong className="text-[#43D17A]">
                     {t.v34.whyCandSelectedPrefix}:{" "}
                     {activeCandInfo?.name ||
@@ -972,8 +972,8 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
             {/* Compact Validation Snapshot: Unfixed Weaknesses + Guardrails */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl bg-[#171A18] p-3.5 space-y-1.5">
-                <div className="text-[13px] font-semibold text-[#CBD5E1]">
+              <div className="rounded-xl bg-[#121A17] p-3.5 space-y-1.5">
+                <div className="text-[13px] font-semibold text-[#B8C4BF]">
                   {t.v34.whyUnfixedLabel}
                 </div>
                 {validationUnfixed.length === 0 ? (
@@ -997,12 +997,12 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                 )}
               </div>
 
-              <div className="rounded-xl bg-[#171A18] p-3.5 space-y-1.5">
-                <div className="text-[13px] font-semibold text-[#CBD5E1]">
+              <div className="rounded-xl bg-[#121A17] p-3.5 space-y-1.5">
+                <div className="text-[13px] font-semibold text-[#B8C4BF]">
                   {t.v34.guardrailsListTitle}
                 </div>
                 {guardrails ? (
-                  <div className="text-[13px] font-mono text-[#CBD5E1] flex flex-wrap gap-x-3 gap-y-1">
+                  <div className="text-[13px] font-mono text-[#B8C4BF] flex flex-wrap gap-x-3 gap-y-1">
                     <span>max_fpr ≤ {(guardrails.max_fpr * 100).toFixed(1)}%</span>
                     <span>max_fp_inc ≤ {guardrails.max_fp_increase}</span>
                     <span>
@@ -1041,7 +1041,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                   </div>
 
                   {/* All Candidates Validation Comparison Table */}
-                  <div className="overflow-x-auto rounded-xl bg-[#171A18]">
+                  <div className="overflow-x-auto rounded-xl bg-[#121A17]">
                     <table className="w-full text-left text-sm">
                       <thead>
                         <tr className="text-[#B8C0BC] border-b border-white/[0.06] text-[13px]">
@@ -1077,7 +1077,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                                   : "hover:bg-[#1F2521]"
                               }`}
                             >
-                              <td className="py-2.5 px-3.5 font-medium text-[#F1F5F9] flex items-center gap-1.5">
+                              <td className="py-2.5 px-3.5 font-medium text-[#E8EEEB] flex items-center gap-1.5">
                                 {isSel && (
                                   <CheckCircle2 className="h-4 w-4 text-[#43D17A] shrink-0" />
                                 )}
@@ -1085,19 +1085,19 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
                                   {cand.key}: {cand.name}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#F1F5F9]">
+                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#E8EEEB]">
                                 {(vm.recall * 100).toFixed(1)}%
                               </td>
-                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#CBD5E1]">
+                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#B8C4BF]">
                                 {(vm.precision * 100).toFixed(1)}%
                               </td>
-                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#CBD5E1]">
+                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#B8C4BF]">
                                 {(vm.false_positive_rate * 100).toFixed(2)}%
                               </td>
-                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#CBD5E1]">
+                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#B8C4BF]">
                                 {(vm.f1_score * 100).toFixed(1)}%
                               </td>
-                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#CBD5E1]">
+                              <td className="py-2.5 px-3 font-mono tabular-nums text-[#B8C4BF]">
                                 {vm.false_negatives} / {vm.false_positives}
                               </td>
                               <td className="py-2.5 px-3.5">
@@ -1120,7 +1120,7 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
 
                   {(evolutionRun?.tradeoff_assessment ||
                     activeCandInfo?.validation_assessment) && (
-                    <p className="text-[13px] text-[#CBD5E1]">
+                    <p className="text-[13px] text-[#B8C4BF]">
                       {activeCandInfo?.validation_assessment ||
                         evolutionRun?.tradeoff_assessment}
                     </p>
@@ -1134,10 +1134,10 @@ export const WorkspaceChangesBlock: React.FC<WorkspaceChangesBlockProps> = ({
           <div className="v4-surface-inset px-4 py-3.5 flex items-start gap-3 text-sm">
             <Info className="h-4 w-4 text-[#E3AD56] shrink-0 mt-1" />
             <div className="space-y-1">
-              <div className="font-semibold text-[#F1F5F9]">
+              <div className="font-semibold text-[#E8EEEB]">
                 {t.v4h.verifyGuardTitle}
               </div>
-              <p className="text-[#CBD5E1] leading-relaxed">
+              <p className="text-[#B8C4BF] leading-relaxed">
                 {t.v4h.verifyGuardText}
               </p>
             </div>
