@@ -543,6 +543,7 @@ export interface EvolutionRun {
     candidate_version?: string;
     selected_candidate_key?: string;
     selected_candidate_name?: string;
+    recommended_candidate_key?: string | null;
     guardrail_report?: {
       guardrails: GuardrailsConfig;
       checks: Record<string, boolean | null>;
@@ -902,6 +903,7 @@ export interface ExternalEvolutionRun {
     candidate_version?: string;
     selected_candidate_key?: string;
     selected_candidate_name?: string;
+    recommended_candidate_key?: string | null;
     final_baseline_experiment_id?: number;
     final_candidate_experiment_id?: number;
     validation_split?: EvolutionComparisonSlice;

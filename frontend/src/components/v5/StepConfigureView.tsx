@@ -30,6 +30,7 @@ import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, scopeOfExperiment } from "../../utils/sliceScope";
 import { recText } from "../../utils/recText";
 import { candidateName } from "../../utils/engineNames";
+import { candidateMark } from "../../utils/candidateMark";
 import { HintTip } from "../v4/HintTip";
 
 interface StepConfigureViewProps {
@@ -544,6 +545,14 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
               <div className="flex flex-wrap gap-2">
                 {candidates.map((cand) => {
                   const isSel = cand.key === activeCandKey;
+                  const mark = candidateMark(cand.key, {
+                    candidates,
+                    recommendedKey: (evolutionRun ?? externalEvolution)?.comparison_json?.recommended_candidate_key,
+                    selectedKey: evolutionRun
+                      ? evolutionRun.selected_candidate_key
+                      : externalEvolution?.comparison_json?.selected_candidate_key,
+                    verdict: (evolutionRun ?? externalEvolution)?.verdict,
+                  });
                   return (
                     <button
                       key={cand.key}
@@ -551,7 +560,9 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                       onClick={() => onSelectCandidateKey(cand.key)}
                       className={`px-3.5 py-2 rounded-xl text-sm font-medium inline-flex items-center gap-2 transition-all ${
                         isSel
-                          ? "bg-[#16A34A] text-white"
+                          ? mark === "rejected"
+                            ? "bg-[#C2414B]/25 text-[#F07178] ring-1 ring-[#F07178]/60"
+                            : "bg-[#16A34A] text-white"
                           : "bg-[#17221E] text-[#7E8E88] hover:text-[#E8EEEB]"
                       }`}
                     >
@@ -560,6 +571,16 @@ export const StepConfigureView: React.FC<StepConfigureViewProps> = ({
                         {candidateName(t, evolutionRun ? "internal" : "external", cand.key, cand.name)} ({t.slice.autoBlockShare}{" "}
                         {(cand.validation_metrics.recall * 100).toFixed(1)}%)
                       </span>
+                      {mark === "recommended" && (
+                        <span className="px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#22C55E]/[0.14] text-[#4ADE80]">
+                          {t.v34.candRecommended}
+                        </span>
+                      )}
+                      {mark === "rejected" && (
+                        <span className="px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#F07178]/[0.14] text-[#F07178]">
+                          {t.v34.candRejected}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

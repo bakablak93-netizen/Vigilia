@@ -356,7 +356,7 @@ def _build_candidate_variants(
         },
         {
             "key": "D",
-            "name": "Candidate D — Balanced Multi-Factor (Recommended)",
+            "name": "Candidate D — Balanced Multi-Factor",
             "strategy": "combined_guarded",
             "description": "Combines targeted threshold, window, and weight adjustments subject to precision and FPR guardrails.",
             "rules_config": cand_d,
@@ -935,6 +935,9 @@ def analyze_for_evolution(
             "analysis_mode": analyst["analysis_mode"],
             "selected_candidate_key": selected_cand["key"],
             "selected_candidate_name": selected_cand["name"],
+            # The backend's own pick. selected_candidate_key is overwritten by whatever the user
+            # validates; this one is kept so the UI can mark the real recommendation afterwards.
+            "recommended_candidate_key": selected_cand["key"],
         },
         tradeoff_assessment=(
             f"Selected {selected_cand['name']} on validation split "
