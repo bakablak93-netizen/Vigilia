@@ -18,7 +18,8 @@ import type {
 import { buildVigiliaConclusion, buildWeaknessPlainStory } from "../../utils/humanExplain";
 import type { AnalyticsTab } from "../unified/AnalyticsDrawer";
 import type { RankedWeaknessItem } from "../unified/WorkspaceResultsBlock";
-import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
+// Numbers are rendered at their final values; only the bars move (no count-up from 0).
+import { getRecallColorClass } from "../v4/AnimatedNumber";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 import { useEngines } from "../../hooks/useEngines";
@@ -148,7 +149,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
               <div key={tile.label} className={`rounded-[22px] px-6 py-5 short:px-5 short:py-3 ${tile.tone}`}>
                 <div className="v-lbl">{tile.label}</div>
                 <div className="font-display text-[28px] short:text-[24px] font-bold tabular-nums leading-tight mt-1 short:mt-0.5 whitespace-nowrap">
-                  <AnimatedNumber value={tile.amount} formatter={formatKzt} />
+                  {formatKzt(tile.amount)}
                 </div>
                 <div className="v-lbl tabular-nums mt-0.5">
                   {tile.count} / {m.actual_risk_events} {t.slice.riskyUnit}
@@ -163,7 +164,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             <span>
               {t.slice.falseDeclines}:{" "}
               <strong className="text-[#E8EEEB]">
-                <AnimatedNumber value={falseDeclineAmount} formatter={formatKzt} />
+                {formatKzt(falseDeclineAmount)}
               </strong>{" "}
               ({m.false_positives})
             </span>
@@ -183,7 +184,7 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             <span className="v-k">{t.slice.autoBlockedBar}</span>
             <span className="font-display font-bold tabular-nums text-[44px] short:text-[40px] leading-none whitespace-nowrap">
               <span className={getRecallColorClass(recallPct)}>
-                <AnimatedNumber value={recallPct} decimals={1} suffix="%" />
+                {`${recallPct.toFixed(1)}%`}
               </span>
               <span className="text-[#5E6E68] mx-2 text-[20px]">·</span>
               <span className="text-[#7E8E88] text-[20px]">
