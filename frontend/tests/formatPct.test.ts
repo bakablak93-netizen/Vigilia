@@ -46,3 +46,10 @@ test("no hand-made percentages on live screens", () => {
     assert.doesNotMatch(src, /toFixed\([^)]*\)(\.replace\([^)]*\))?\}\s?%/, f);
   }
 });
+
+test("step 3 scenario bars use formatPct, not whole-number rounding", () => {
+  const src = readFileSync(new URL("../src/components/v5/StepComparisonView.tsx", import.meta.url), "utf8");
+  const label = src.slice(src.indexOf('data-testid="scenario-pct"'), src.indexOf('data-testid="scenario-pct"') + 600);
+  assert.match(label, /\{formatPct\(b, lang, 1\)\}<ArrowGlyph \/>\{formatPct\(c, lang, 1\)\}/);
+  assert.doesNotMatch(src, /Math\.round\([^)]*\)\}%/);
+});

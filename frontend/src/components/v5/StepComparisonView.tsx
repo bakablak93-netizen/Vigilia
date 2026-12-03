@@ -1026,8 +1026,11 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       style={{ width: grownWidth(diff, barsGrown) }}
                     />
                   </div>
-                  <span className="font-display w-[88px] short:w-[80px] shrink-0 text-right text-[14px] short:text-[13px] text-[#E8EEEB] tabular-nums whitespace-nowrap">
-                    {Math.round(b)}<ArrowGlyph />{Math.round(c)}%
+                  <span
+                    data-testid="scenario-pct"
+                    className="font-display w-[130px] shrink-0 text-right text-[14px] short:text-[13px] text-[#E8EEEB] tabular-nums whitespace-nowrap"
+                  >
+                    {formatPct(b, lang, 1)}<ArrowGlyph />{formatPct(c, lang, 1)}
                   </span>
                 </div>
               );
