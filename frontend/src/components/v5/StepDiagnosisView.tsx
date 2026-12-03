@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -22,6 +22,8 @@ import { AnimatedNumber, getRecallColorClass } from "../v4/AnimatedNumber";
 import { StepProgressChecklist } from "./StepProgressChecklist";
 import { fillTemplate, formatScope, routingMoney, scopeOfExperiment } from "../../utils/sliceScope";
 import { useEngines } from "../../hooks/useEngines";
+import { useGrowIn } from "../../hooks/useGrowIn";
+import { grownWidth } from "../../utils/barGrow";
 import { HintTip } from "../v4/HintTip";
 import { engineLabel } from "../../utils/engineNames";
 import { ArrowGlyph, GlyphText } from "../v4/Glyph";
@@ -53,7 +55,6 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
 }) => {
   const { t, lang, scenarioLabel, ruleLabel, formatKzt } = useLab();
   const engines = useEngines();
-  const [barWidth, setBarWidth] = useState(0);
   const [showAnalystDetails, setShowAnalystDetails] = useState(false);
   const [expandedWeaknessId, setExpandedWeaknessId] = useState<string | null>(null);
 
@@ -71,13 +72,8 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
 
   const conclusion = buildVigiliaConclusion(experiment, scenarioLabel, lang);
 
-  useEffect(() => {
-    setBarWidth(0);
-    const id = window.requestAnimationFrame(() => {
-      window.setTimeout(() => setBarWidth(Math.min(100, Math.max(0, recallPct))), 60);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [experiment.id, recallPct]);
+  // Demo motion: the routing bar fills from 0 the first time this result is shown.
+  const barsGrown = useGrowIn(experiment.id);
 
   if (analyzing) {
     return (
@@ -196,18 +192,9 @@ export const StepDiagnosisView: React.FC<StepDiagnosisViewProps> = ({
             </span>
           </div>
           <div className="v-track flex">
-            <div
-              className="h-full bg-[#22C55E] transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{ width: `${barWidth}%` }}
-            />
-            <div
-              className="h-full bg-[#F59E0B]/70"
-              style={{ width: `${barWidth > 0 ? reviewPct : 0}%` }}
-            />
-            <div
-              className="h-full bg-[#EF4444]/60"
-              style={{ width: `${barWidth > 0 ? allowedPct : 0}%` }}
-            />
+            <div className="h-full bg-[#22C55E] v-grow" style={{ width: grownWidth(recallPct, barsGrown) }} />
+            <div className="h-full bg-[#F59E0B]/70 v-grow" style={{ width: grownWidth(reviewPct, barsGrown) }} />
+            <div className="h-full bg-[#EF4444]/60 v-grow" style={{ width: grownWidth(allowedPct, barsGrown) }} />
           </div>
         </div>
 

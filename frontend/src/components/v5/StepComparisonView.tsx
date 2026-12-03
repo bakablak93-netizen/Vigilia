@@ -25,6 +25,8 @@ import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import { summaryTexts } from "../../utils/summaryTexts";
 import { verdictCaveats } from "../../utils/verdictCaveats";
+import { grownWidth } from "../../utils/barGrow";
+import { useGrowIn } from "../../hooks/useGrowIn";
 import type {
   EvolutionRun,
   ExperimentSummary,
@@ -74,7 +76,6 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
-  const [barsMounted, setBarsMounted] = useState(false);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
   const [inspectedAttackTx, setInspectedAttackTx] = useState<TransactionInspectorItem | null>(null);
   const [inspectLoading, setInspectLoading] = useState(false);
@@ -164,14 +165,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     externalEvolution?.candidate_experiment_id ??
     null;
 
-  // Animate progress bars from 0% on screen entry
-  useEffect(() => {
-    setBarsMounted(false);
-    const id = window.requestAnimationFrame(() => {
-      window.setTimeout(() => setBarsMounted(true), 80);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [evalCandExpId]);
+  // Demo motion: detection and scenario bars fill from 0 the first time this result is shown.
+  const barsGrown = useGrowIn(evalCandExpId);
 
   // Pick real missed->caught attack samples for the Live Attack simulator dropdown
   const liveSamples: LiveAttackSample[] = useMemo(() => {
@@ -583,8 +578,8 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         </div>
         <div className="v-track">
           <div
-            className={`h-full rounded-[6px] ${tone.bar} transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
-            style={{ width: barsMounted ? `${Math.min(100, pct)}%` : "0%" }}
+            className={`h-full rounded-[6px] ${tone.bar} v-grow`}
+            style={{ width: grownWidth(pct, barsGrown) }}
           />
         </div>
         <div className="grid grid-cols-2 gap-x-3.5 gap-y-4 short:gap-y-2">
@@ -1004,10 +999,10 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                     {scenarioShort(sc.scenario_type)}
                   </span>
                   <div className="v-track flex-1 flex">
-                    <div className="h-full bg-[#3A4844]" style={{ width: barsMounted ? `${grey}%` : "0%", transition: "width 800ms" }} />
+                    <div className="h-full bg-[#3A4844] v-grow" style={{ width: grownWidth(grey, barsGrown) }} />
                     <div
-                      className={`h-full ${up ? (goodVerdict ? "bg-[#22C55E]" : "bg-[#8A9A94]") : "bg-[#E5484D]"}`}
-                      style={{ width: barsMounted ? `${diff}%` : "0%", transition: "width 800ms" }}
+                      className={`h-full v-grow ${up ? (goodVerdict ? "bg-[#22C55E]" : "bg-[#8A9A94]") : "bg-[#E5484D]"}`}
+                      style={{ width: grownWidth(diff, barsGrown) }}
                     />
                   </div>
                   <span className="font-display w-[88px] short:w-[80px] shrink-0 text-right text-[14px] short:text-[13px] text-[#E8EEEB] tabular-nums whitespace-nowrap">

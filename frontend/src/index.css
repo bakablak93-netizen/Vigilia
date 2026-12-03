@@ -361,6 +361,11 @@
   animation: vReplayPop 0.35s ease-out 0.9s both;
 }
 
+/* Bars that fill from 0 to their real value when a result is first shown (utils/barGrow, hooks/useGrowIn). */
+.v-grow {
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes vReplayDraw {
   to {
     stroke-dashoffset: 0;
@@ -393,6 +398,7 @@
     stroke-dashoffset: 0;
   }
   .v4-accordion-grid,
+  .v-grow,
   .btn-primary:hover:not(:disabled),
   .btn-subtle:hover:not(:disabled),
   .v4-surface,

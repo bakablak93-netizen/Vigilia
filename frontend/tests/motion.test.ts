@@ -29,3 +29,19 @@ test("step switch 1 -> 2 -> 3 is a 200-300 ms fade/slide", () => {
 test("step switch is off for prefers-reduced-motion", () => {
   assert.match(reducedBlock, /\.v5-step-enter/);
 });
+
+import { grownWidth } from "../src/utils/barGrow.ts";
+
+test("bars grow to exactly the real value and start from 0", () => {
+  assert.equal(grownWidth(38.888888, true), "38.888888%");
+  assert.equal(grownWidth(38.888888, false), "0%");
+  assert.equal(grownWidth(0, true), "0%");
+  assert.equal(grownWidth(120, true), "100%");
+  assert.equal(grownWidth(-5, true), "0%");
+  assert.equal(grownWidth(Number.NaN, true), "0%");
+});
+
+test("bar fill is a width transition and is off for prefers-reduced-motion", () => {
+  assert.match(rule(".v-grow"), /transition:\s*width\s+\d+ms/);
+  assert.match(reducedBlock, /\.v-grow/);
+});
