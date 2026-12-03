@@ -52,7 +52,7 @@ def export_report(
             media_type="text/html; charset=utf-8",
         )
 
-    report = build_experiment_report(db, exp)
+    report = build_experiment_report(db, exp, lang)
     return Response(
         content=json.dumps(report, indent=2, ensure_ascii=False),
         media_type="application/json; charset=utf-8",

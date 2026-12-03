@@ -1,6 +1,7 @@
 """Every before/after comparison states the slice it was computed on (split + operation count)."""
 
 from pathlib import Path
+import re
 import sys
 from unittest.mock import patch
 
@@ -62,6 +63,18 @@ def client(tmp_path: Path):
         yield tc
     app.dependency_overrides.clear()
     test_engine.dispose()
+
+
+INTERNAL_NAME = re.compile(r"\[(?:Evo|Retest|Compare|Demo)[^\]]*\]")
+
+
+def _assert_no_internal_names(client: TestClient, experiment_id: int) -> None:
+    """No "[Evo-...]" / "[Retest]" run name anywhere in the JSON or HTML report, in any language."""
+    for lang in ("ru", "kk", "en"):
+        for fmt in ("json", "html"):
+            body = client.get(f"/api/reports/{experiment_id}/export?format={fmt}&lang={lang}").text
+            found = INTERNAL_NAME.findall(body)
+            assert not found, (experiment_id, lang, fmt, found[:3])
 
 
 def test_internal_evolution_labels_slices_and_full_candidate_matches(client: TestClient):
@@ -128,6 +141,8 @@ def test_internal_evolution_labels_slices_and_full_candidate_matches(client: Tes
     assert report["batch_dependence"] is None
     assert "Зависимость от состава пакета" not in final_html
     assert client.get(f"/api/reports/{exp['id']}").json()["verdict"] is None
+    _assert_no_internal_names(client, val["final_candidate_experiment_id"])
+    _assert_no_internal_names(client, val["final_baseline_experiment_id"])
 
 
 @pytest.fixture
@@ -247,6 +262,12 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
             f"решение меняется у {bd['decision_changed']} из {bd['compared']} операций, балл риска — у {bd['score_changed']}."
             in html_rt
         )
+    # Internal run names never reach a report; the retest gets a human name.
+    assert rep["report_metadata"]["experiment_name"] == (
+        "External Antifraud B (чёрный ящик), обновлённая версия · retest на контрольном срезе"
+    )
+    _assert_no_internal_names(client, rc["final_candidate_experiment_id"])
+    _assert_no_internal_names(client, rt.json()["candidate_experiment_id"])
     # The step-1 report is not the "after" side of anything: no verdict, no batch dependence.
     rep1 = client.get(f"/api/reports/{exp['id']}/export?format=json").json()
     assert rep1["verdict"] is None and rep1["batch_dependence"] is None
@@ -269,6 +290,8 @@ def test_blackbox_retest_and_threshold_state_their_slice(client: TestClient, liv
     assert tc["batch_dependence"]["baseline"]["compared"] == tc["comparison_scope"]["transaction_count"]
     assert tc["batch_dependence"]["candidate"]["compared"] == tc["comparison_scope"]["transaction_count"]
     _assert_routing_split(tc["full_dataset"]["candidate"])
+    _assert_no_internal_names(client, tc["final_candidate_experiment_id"])
+    _assert_no_internal_names(client, tc["final_baseline_experiment_id"])
     # Threshold check auto-blocks well under half of the risky operations: the report must not call it robust.
     if t1.json()["comparison_json"]["evaluation_split"]["candidate"]["recall"] < 0.5:
         html_t1 = client.get(f"/api/reports/{tc['final_candidate_experiment_id']}/export?format=html").text

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..config import APP_TITLE, APP_VERSION
 from .rec_texts import SCENARIO_NAMES, localized, rule_name
+from .run_names import report_run_name
 from ..models import (
     BenchmarkRun,
     Dataset,
@@ -196,7 +197,7 @@ def _caveat_line_ru(c: Dict[str, Any]) -> str:
     return " · ".join(parts)
 
 
-def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, Any]:
+def build_experiment_report(db: Session, experiment: Experiment, lang: str = "ru") -> Dict[str, Any]:
     dataset = db.query(Dataset).filter(Dataset.id == experiment.dataset_id).first()
     defense = (
         db.query(DefenseConfiguration)
@@ -340,7 +341,8 @@ def build_experiment_report(db: Session, experiment: Experiment) -> Dict[str, An
         "report_metadata": {
             "platform": APP_TITLE,
             "experiment_id": experiment.id,
-            "experiment_name": experiment.name,
+            # Never the internal run name ("[Evo-Retest] ..."): what the run is, in the report language.
+            "experiment_name": report_run_name(experiment.name, experiment.split_name, lang),
             "created_at": experiment.created_at.isoformat(),
             "disclaimer": (
                 "Generated from isolated synthetic Virtual Bank Simulator data. "
@@ -529,7 +531,7 @@ REPORT_HEADINGS: Dict[str, Dict[str, str]] = {
 
 def build_printable_html_report(db: Session, experiment: Experiment, lang: str = "ru") -> str:
     heading = REPORT_HEADINGS.get(lang, REPORT_HEADINGS["ru"])
-    rep = build_experiment_report(db, experiment)
+    rep = build_experiment_report(db, experiment, lang)
     m = rep["metrics"]
     biz = rep.get("business_metrics") or {}
     biz_deltas = biz.get("deltas") or {}
@@ -719,7 +721,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <title>{heading["report"]} VIGILIA #{experiment.id} — {html.escape(experiment.name)}</title>
+  <title>{heading["report"]} VIGILIA #{experiment.id} — {html.escape(rep["report_metadata"]["experiment_name"])}</title>
   <!-- Same local fonts as the app (served by the backend at /vendor), no internet needed. -->
   <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
   <style>
@@ -753,7 +755,7 @@ def build_printable_html_report(db: Session, experiment: Experiment, lang: str =
   <div class="header">
     <div>
       <h1>VIGILIA {html.escape(APP_VERSION)} — {html.escape(heading["tagline"])}</h1>
-      <div class="meta">Отчёт по проверке #{experiment.id}: {html.escape(experiment.name)}</div>
+      <div class="meta">Отчёт по проверке #{experiment.id}: {html.escape(rep["report_metadata"]["experiment_name"])}</div>
       <div class="meta"><strong>Срез: {html.escape(slice_label)}</strong> — все цифры отчёта посчитаны на нём.</div>
     </div>
     <div class="meta" style="text-align:right;">
