@@ -25,7 +25,7 @@ import { useLab } from "../../context/LabContext";
 import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import { summaryTexts } from "../../utils/summaryTexts";
-import { verdictCaveats, verdictHeadline } from "../../utils/verdictCaveats";
+import { verdictCaveats, verdictChipText, verdictHeadline } from "../../utils/verdictCaveats";
 import { grownWidth } from "../../utils/barGrow";
 import { useGrowIn } from "../../hooks/useGrowIn";
 import type {
@@ -73,7 +73,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   diffData,
   onBackToStart,
 }) => {
-  const { t, lang, scenarioLabel, ruleLabel, formatKzt, verdictLabel } = useLab();
+  const { t, lang, scenarioLabel, ruleLabel, formatKzt } = useLab();
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
@@ -625,9 +625,9 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       {/* ---------------------------------------------------------------- summary row */}
       <section
         aria-label={t.s3.summaryTitle}
-        className="v4-surface flex flex-wrap items-center justify-between gap-x-6 short:gap-x-7 gap-y-4 px-7 py-8 short:px-6 short:py-4 [&>*]:shrink-0"
+        className={`v4-surface flex flex-wrap items-center justify-between gap-x-6 short:gap-x-7 gap-y-4 px-7 py-8 short:px-6 ${caveatText ? "short:py-3" : "short:py-4"} [&>*]:shrink-0`}
       >
-        <div className="flex flex-col items-start gap-2 max-w-[300px] short:max-w-[280px]">
+        <div className="flex flex-col items-start gap-1.5 max-w-[300px] short:max-w-[280px]">
         <HintTip
           text={
             <span>
@@ -640,15 +640,17 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         >
           <span
             role="status"
-            className={`font-label inline-flex items-center gap-2 rounded-full px-[18px] py-2.5 text-[16px] short:text-[14px] font-bold uppercase tracking-[0.1em] whitespace-nowrap ${verdictTone.pill}`}
+            className={`font-label inline-flex items-center gap-2 rounded-full px-[18px] py-2.5 font-bold uppercase whitespace-nowrap ${
+              caveats ? "text-[14px] short:text-[13px] tracking-[0.05em]" : "text-[16px] short:text-[14px] tracking-[0.1em]"
+            } ${verdictTone.pill}`}
           >
             <span aria-hidden="true">{verdictTone.mark === "✓" ? <CheckGlyph /> : verdictTone.mark}</span>
-            {(t.s3.verdictShort as Record<string, string>)[verdictKey] || verdictLabel(verdictKey)}
+            {verdictChipText(t, verdictKey, caveats)}
           </span>
         </HintTip>
         {caveatText && (
           // An "improved" that is weaker than the word: both facts next to the verdict, never in green.
-          <p className="font-display text-[13px] short:text-[12px] leading-snug text-[#F5B041] tabular-nums">
+          <p className="font-display text-[13px] short:text-[12px] leading-tight text-[#F5B041] tabular-nums">
             {caveatText}
           </p>
         )}

@@ -48,3 +48,25 @@ test("strong improved and other verdicts keep the backend label", () => {
     assert.equal(verdictHeadline(t, "mixed", verdictCaveats("mixed", 0.2, 900, 100)), t.verdicts.mixed, lang);
   }
 });
+
+import { verdictChipText } from "../src/utils/verdictCaveats.ts";
+
+test("weak improved: the step-3 chip itself says 'formally improved', in every language", () => {
+  const weak = verdictCaveats("improved", 7 / 18, 4568516.54, 3137162.14);
+  const expected = { ru: "Формально улучшено", kk: "Ресми түрде жақсарды", en: "Formally improved" };
+  for (const lang of langs) {
+    const t = translations[lang];
+    assert.equal(verdictChipText(t, "improved", weak), expected[lang], lang);
+    assert.notEqual(verdictChipText(t, "improved", weak), t.s3.verdictShort.improved, lang);
+  }
+});
+
+test("strong improved and other verdicts keep the chip text", () => {
+  const strong = verdictCaveats("improved", 17 / 18, 240895.07, 6147715.43);
+  for (const lang of langs) {
+    const t = translations[lang];
+    assert.equal(verdictChipText(t, "improved", strong), t.s3.verdictShort.improved, lang);
+    assert.equal(verdictChipText(t, "mixed", null), t.s3.verdictShort.mixed, lang);
+    assert.equal(verdictChipText(t, "rejected_regression", null), t.s3.verdictShort.rejected_regression, lang);
+  }
+});

@@ -37,3 +37,16 @@ export function verdictHeadline(
   if (caveats) return t.s3.verdictWeakTitle;
   return t.verdicts[verdict] || verdict;
 }
+
+/**
+ * Text of the large verdict chip on step 3. A weak "improved" carries the caveat in the chip itself
+ * ("Formally improved"); otherwise the short verdict label, falling back to the full one.
+ */
+export function verdictChipText(
+  t: { verdicts: Record<string, string>; s3: { verdictWeakShort: string; verdictShort: Record<string, string> } },
+  verdict: string,
+  caveats: VerdictCaveats | null
+): string {
+  if (caveats) return t.s3.verdictWeakShort;
+  return t.s3.verdictShort[verdict] || t.verdicts[verdict] || verdict;
+}
