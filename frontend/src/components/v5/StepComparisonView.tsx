@@ -266,7 +266,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
     (cmpKind
       ? cmpKind === "vendor_retest"
       : externalEvolution?.comparison_json?.final_baseline_experiment_id === externalEvolution?.baseline_experiment_id);
-  const sumTexts = summaryTexts(t, isVendorRetest);
+  const sumTexts = summaryTexts(t, isVendorRetest ? "retest" : isBlackBoxCmp ? "threshold" : "rules");
   const beforeTitle = isBlackBoxCmp ? t.slice.bbBeforeTitle : t.v5.beforeTradTitle;
   const afterTitle = isBlackBoxCmp
     ? isVendorRetest
