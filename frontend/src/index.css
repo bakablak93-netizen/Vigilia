@@ -267,9 +267,24 @@
 }
 
 .focus-enter,
-.v4-reveal,
-.v5-step-enter {
+.v4-reveal {
   animation: stepScreenEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Step 1 -> 2 -> 3: each step screen mounts anew, so this plays on every switch. Opacity and position only. */
+.v5-step-enter {
+  animation: stepSwitch 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stepSwitch {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .v4-stagger > * {
