@@ -425,6 +425,16 @@ def _load_split_memory_buffers(
     return sanitized_txs, customers_by_code, ground_truth_by_tx_id
 
 
+def adversarial_shift_seed(dataset: Any) -> int:
+    """
+    Seed of the ±10–15% shift stress test: the dataset's own seed, nothing else.
+
+    It used to add the evolution run's database id, so re-running the same candidate on the same
+    dataset drew different noise each time and the stability verdict could flip between runs.
+    """
+    return int(getattr(dataset, "seed", 42) or 42)
+
+
 def apply_adversarial_shift(
     sanitized_txs: Sequence[Dict[str, Any]],
     seed: int = 42,
@@ -1170,7 +1180,7 @@ def validate_and_evaluate_evolution(
         split_name="evaluation",
         scenarios=baseline_exp.scenarios_json,
     )
-    shift_seed = int(getattr(dataset, "seed", 42) or 42) + int(evo_run.id)
+    shift_seed = adversarial_shift_seed(dataset)
     if eval_sanitized:
         shifted_eval_txs = apply_adversarial_shift(eval_sanitized, seed=shift_seed)
         base_shifted_res = _fast_evaluate_rules_on_split(

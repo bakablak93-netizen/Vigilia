@@ -29,6 +29,7 @@ from .defense_evolution import (
     DEFAULT_GUARDRAILS,
     _collect_unfixed_weaknesses,
     _compare_metric_dicts,
+    adversarial_shift_seed,
     apply_adversarial_shift,
     comparison_scope,
     compute_matched_scenario_comparison,
@@ -1473,7 +1474,7 @@ def validate_external_evolution(
         )
 
         # Adversarial Shift Check on perturbed evaluation slice (Black-Box external scores)
-        shift_seed = int(getattr(dataset, "seed", 42) or 42) + int(evo_run.id)
+        shift_seed = adversarial_shift_seed(dataset)
         if eval_txs:
             shifted_ns, shifted_gt = _orm_rows_to_shifted_namespaces(eval_txs, seed=shift_seed)
             shifted_raw_api = connector.analyze_transactions(tx_rows=shifted_ns, profile=engine.active_profile)
@@ -1612,7 +1613,7 @@ def validate_external_evolution(
     dataset, eval_txs, _ = _load_dataset_slice(
         db, baseline_experiment.dataset_id, "evaluation", baseline_experiment.scenarios_json
     )
-    shift_seed = int(getattr(dataset, "seed", 42) or 42) + int(evo_run.id)
+    shift_seed = adversarial_shift_seed(dataset)
     if eval_txs:
         shifted_ns, shifted_gt = _orm_rows_to_shifted_namespaces(eval_txs, seed=shift_seed)
         base_sh_api = connector.analyze_transactions(
@@ -1778,7 +1779,7 @@ def retest_external_blackbox(
             db, base_exp.dataset_id, "evaluation", base_exp.scenarios_json
         )
         if eval_txs:
-            shift_seed = int(getattr(dataset, "seed", 42) or 42) + int(evo_run.id)
+            shift_seed = adversarial_shift_seed(dataset)
             shifted_ns, shifted_gt = _orm_rows_to_shifted_namespaces(eval_txs, seed=shift_seed)
             sh_conn = ExternalHttpConnector(engine.base_url, transport=transport)
             cand_clean_eval_m = cand_exp.metrics_json
