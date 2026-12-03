@@ -837,10 +837,22 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
                       <text x="414" y="99" textAnchor="middle" fontSize="20" fontWeight="700" fill="#E8EEEB" style={{ fontFamily: "var(--v-display)" }}>
                         {scoreText(candScore)}
                       </text>
-                      <text x="414" y="146" textAnchor="middle" fontSize="16" fill="#7E8E88" style={{ fontFamily: "var(--v-display)" }}>
-                        {candTrace?.decision_threshold === null || candTrace?.decision_threshold === undefined
-                          ? t.s3.thresholdNA
-                          : `${t.s3.threshold} ${scoreText(candTrace.decision_threshold)}`}
+                      {/* Two short lines centred under the circle: there are only ~46 viewBox units to its right,
+                          so "threshold n/a" or "шек: дерек жоқ" on one line was cut off by the edge. */}
+                      <text
+                        data-testid="replay-threshold"
+                        x="410"
+                        textAnchor="middle"
+                        fontSize="14"
+                        fill="#7E8E88"
+                        style={{ fontFamily: "var(--v-display)" }}
+                      >
+                        <tspan x="410" y="144">{t.s3.threshold}</tspan>
+                        <tspan x="410" y="162">
+                          {candTrace?.decision_threshold === null || candTrace?.decision_threshold === undefined
+                            ? t.s3.thresholdValueNA
+                            : scoreText(candTrace.decision_threshold)}
+                        </tspan>
                       </text>
                     </>
                   );
