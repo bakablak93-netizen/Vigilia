@@ -24,6 +24,7 @@ import { useLab } from "../../context/LabContext";
 import { afterCardTone } from "../../utils/afterCardTone";
 import { fillTemplate, formatScope, routingMoney, sliceName } from "../../utils/sliceScope";
 import { summaryTexts } from "../../utils/summaryTexts";
+import { verdictCaveats } from "../../utils/verdictCaveats";
 import type {
   EvolutionRun,
   ExperimentSummary,
@@ -439,6 +440,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
       ? `${new Intl.NumberFormat(numLocale, { maximumFractionDigits: 1 }).format(v / 1_000_000)} ${t.s3.mln}`
       : formatKzt(v);
   const sliceLine1 = sliceName(t, scope.split_name);
+  const caveats = verdictCaveats(activeVerdict, candRecallPct / 100, candMoney.falseDeclineAmount, candMoney.blockedAmount);
   const candAutoTone = goodVerdict
     ? "text-[#22C55E] [text-shadow:0_0_16px_rgba(34,197,94,0.5)]"
     : candRecallPct < baseRecallPct - 1e-9
@@ -615,6 +617,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
         aria-label={t.s3.summaryTitle}
         className="v4-surface flex flex-wrap items-center justify-between gap-x-6 short:gap-x-7 gap-y-4 px-7 py-8 short:px-6 short:py-4 [&>*]:shrink-0"
       >
+        <div className="flex flex-col items-start gap-2 max-w-[300px] short:max-w-[280px]">
         <HintTip
           text={
             <span>
@@ -633,6 +636,22 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
             {(t.s3.verdictShort as Record<string, string>)[verdictKey] || verdictLabel(verdictKey)}
           </span>
         </HintTip>
+        {caveats && (
+          // An "improved" that is weaker than the word: both facts next to the verdict, never in green.
+          <p className="font-display text-[13px] short:text-[12px] leading-snug text-[#F5B041] tabular-nums">
+            {[
+              caveats.lowDetection && fillTemplate(t.s3.caveatLowDetection, { pct: pctFmt(candRecallPct) }),
+              caveats.falseExceedsBlocked &&
+                fillTemplate(t.s3.caveatFalseExceeds, {
+                  fb: moneyShort(candMoney.falseDeclineAmount),
+                  blk: moneyShort(candMoney.blockedAmount),
+                }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+        </div>
 
         <div className="min-w-0">
           <div className="v-lbl whitespace-nowrap">{t.s3.autoBlock}</div>
