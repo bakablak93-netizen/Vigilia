@@ -266,3 +266,81 @@ def test_race_needs_a_verified_fix(client):
     evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
     r = client.post("/api/arms-race", json={"evolution_run_id": evo["id"]})
     assert r.status_code == 409
+
+
+def test_html_and_json_reports_carry_the_same_numbers(client):
+    from app.services.arms_race_report import round_tone
+
+    db, run = _validated_run(client)
+    db.close()
+    race = client.post("/api/arms-race", json={"evolution_run_id": run.id}).json()
+    js = client.get(f"/api/arms-race/{race['id']}/export?format=json&lang=ru").json()
+    assert js["report_type"] == "arms_race" and js["summary"]["rounds"] == 4
+    for raw, row in zip(race["rounds"], js["rounds"]):
+        assert row["outcome"] == raw["outcome"]
+        assert row["first_bypass_attempt"] == raw["first_bypass_attempt"]
+        assert row["attempts_recorded"] == raw["budget"]
+        if raw["attack"]:
+            assert row["attack"]["allowed_amount"] == raw["attack"]["allowed_amount"]
+        if raw["outcome"] == "lost":
+            assert row["tone"] == "red" and row["fix"]["accepted"] is False
+        if raw["outcome"] == "no_bypass_found":
+            assert row["tone"] == "neutral" and row["control"] is None
+        ver = (raw["defense"] or {}).get("verification")
+        if ver:
+            assert row["control"]["scope"] == {"split_name": "evaluation", "transaction_count": 396, "actual_risk_events": 18}
+            assert row["control"]["false_blocks_after"] == ver["control"]["after"]["false_positives"]
+    assert js["heatmap"] == race["summary"]["heatmap"]
+    assert [l["fix_round"] for l in js["fix_lifetimes"]] == [l["fix_round"] for l in race["summary"]["fix_lifetimes"]]
+
+    for lang, needle, na in (("ru", "контрольный срез · 396 операций · 18 рискованных", "н/д"),
+                             ("kk", "бақылау бөлігі · 396 операция · 18 қауіпті", "дерек жоқ"),
+                             ("en", "held-out slice · 396 operations · 18 risky", "n/a")):
+        doc = client.get(f"/api/arms-race/{race['id']}/export?format=html&lang={lang}").text
+        assert f'<html lang="{lang}">' in doc
+        if any(r["defense"] and r["defense"]["verification"] for r in race["rounds"]):
+            assert needle in doc
+        for low in ("неуязв", "invulnerable"):
+            assert low not in doc.lower()
+    # A lost round is red in the HTML, and a round without a bypass is never green.
+    assert round_tone({"outcome": "lost"}) == "red"
+    assert round_tone({"outcome": "no_bypass_found"}) == "neutral"
+    assert round_tone({"outcome": "defended", "defense": {"verification": {"control": {"after": {"recall": 0.3}}}}}) == "amber"
+    assert client.get("/api/arms-race/999999/export").status_code == 404
+
+
+def test_html_report_marks_thin_cells_and_censored_lifetimes():
+    from types import SimpleNamespace
+
+    from app.services.arms_race_report import build_arms_race_html
+
+    race = SimpleNamespace(
+        id=1, evolution_run_id=1, start_config_label="Defense v1.1", start_reason="adopted_candidate", seed=42,
+        rounds_requested=2, budget=10, duration_ms=500, precomputed=False, details_json={},
+        rounds_json=[
+            {"round": 1, "outcome": "defended", "budget": 10, "first_bypass_attempt": 3, "bypass_count": 2,
+             "attempts": [], "bypass": {"n_ops": 2, "amount_mult": 1.5, "spacing_min": 30, "night": False, "channel": "web_banking"},
+             "attack": {"allowed_amount": 1000.0, "episodes": 6, "operations": 12},
+             "defense": {"changes": [], "accepted": True, "reasons": [], "verification": None}},
+            {"round": 2, "outcome": "no_bypass_found", "budget": 10, "first_bypass_attempt": None, "bypass_count": 0,
+             "attempts": [], "bypass": None, "attack": None, "defense": None},
+        ],
+        summary_json={
+            "rounds": 2, "defended": 1, "lost": 0, "no_bypass_found": 1,
+            "control_scope": {"split_name": "evaluation", "transaction_count": 396, "actual_risk_events": 18},
+            "control_start": {"recall": None, "false_positives": 2}, "control_final": {"recall": 0.5, "false_positives": 2},
+            "fix_lifetimes": [{"fix_round": 1, "held_rounds": 1, "censored": True, "broken_in_round": None, "broken_at_attempt": None}],
+            "heatmap": {"total_attempts": 20, "min_attempts": 5, "rows": [
+                {"dimension": "time_of_day", "cells": [
+                    {"bin": "day", "attempts": 18, "bypasses": 0, "share": 0.0, "low_data": False},
+                    {"bin": "night", "attempts": 2, "bypasses": 2, "share": None, "low_data": True}]}]},
+            "heatmap_top": [],
+        },
+    )
+    doc = build_arms_race_html(race, "ru")
+    assert "<td class='low'>ночь<br><em>мало данных</em>" in doc
+    assert "<td class='zero'>день<br>0%" in doc
+    assert "rgba(239,68,68" not in doc  # nothing is painted as danger here
+    assert "продержалась раундов: ≥ 1 (гонка остановлена)" in doc
+    assert "выявление н/д → 50,0%" in doc  # a missing start value stays unavailable, not 0
+    assert "обход не найден за 10 попыток" in doc

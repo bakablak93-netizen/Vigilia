@@ -2,13 +2,16 @@
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import ArmsRace, EvolutionRun
 from ..services.arms_race import DEFAULT_BUDGET, DEFAULT_ROUNDS, race_to_dict, run_arms_race
+from ..services.arms_race_report import build_arms_race_html, build_arms_race_report
 
 router = APIRouter(prefix="/api/arms-race", tags=["arms-race"])
 
@@ -48,3 +51,22 @@ def get_arms_race(race_id: int, db: Session = Depends(get_db)) -> Dict[str, Any]
     if not race:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Arms race not found")
     return race_to_dict(race)
+
+
+@router.get("/{race_id}/export")
+def export_arms_race(
+    race_id: int,
+    format: str = Query(default="html", pattern="^(json|html)$"),
+    lang: str = Query(default="ru", pattern="^(ru|kk|en)$"),
+    db: Session = Depends(get_db),
+):
+    race = db.query(ArmsRace).filter(ArmsRace.id == race_id).first()
+    if not race:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Arms race not found")
+    if format == "html":
+        return Response(content=build_arms_race_html(race, lang), media_type="text/html; charset=utf-8")
+    return Response(
+        content=json.dumps(build_arms_race_report(race, lang), indent=2, ensure_ascii=False),
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="vigilia_arms_race_{race_id}.json"'},
+    )

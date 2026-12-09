@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowDown, ArrowLeft, Loader2, Swords } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowLeft, FileText, Loader2, Swords } from "lucide-react";
 import { api } from "../api/client";
 import { useLab } from "../context/LabContext";
 import { armsRaceTexts } from "../i18n/armsRace";
@@ -106,12 +106,6 @@ export const ArmsRacePage: React.FC = () => {
         )}
       </div>
       {race && (
-        <span className="flex-1 min-w-0 text-[13px] text-[#7E8E88] truncate" title={`${s.startRules}: ${race.start_config_label}`}>
-          {s.startRules}: <span className="text-[#B8C4BF] font-semibold">{race.start_config_label}</span> (
-          {race.start_reason === "adopted_candidate" ? s.startAdopted : s.startNotAdopted})
-        </span>
-      )}
-      {race && (
         <span className="ml-auto shrink-0 text-[13px] font-semibold whitespace-nowrap">
           {fillTemplate(s.summary, { d: race.summary.defended, l: race.summary.lost, n: race.summary.no_bypass_found })
             .split(" · ")
@@ -121,6 +115,22 @@ export const ArmsRacePage: React.FC = () => {
                 {part}
               </span>
             ))}
+        </span>
+      )}
+      {race && (
+        <span className="flex items-center gap-1.5 shrink-0">
+          <a
+            href={api.armsRaceExportUrl(race.id, "html", lang)}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-subtle px-3 py-1.5 text-[13px] whitespace-nowrap"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {s.reportHtml}
+          </a>
+          <a href={api.armsRaceExportUrl(race.id, "json", lang)} download className="btn-subtle px-3 py-1.5 text-[13px]">
+            {s.reportJson}
+          </a>
         </span>
       )}
       <div className={`${race ? "" : "ml-auto "}flex items-center gap-1 p-1 rounded-full bg-[#121A17]/80`}>
@@ -311,9 +321,15 @@ export const ArmsRacePage: React.FC = () => {
     <div className="relative min-h-screen bg-[#050807] text-[#E8EEEB]">
       {header}
       <main className="max-w-[1440px] mx-auto px-6 py-2 space-y-2">
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5 text-[13px]">
-          <span className="text-[#7E8E88]">{s.lead}</span>
-          <span className="text-[#7E8E88] tabular-nums">
+        <div className="flex items-baseline gap-x-5 text-[13px] whitespace-nowrap">
+          <span className="min-w-0 truncate text-[#7E8E88]" title={s.lead}>
+            {s.lead}
+          </span>
+          <span className="shrink-0 text-[#7E8E88]">
+            {s.startRules}: <span className="text-[#B8C4BF] font-semibold">{race.start_config_label}</span> (
+            {race.start_reason === "adopted_candidate" ? s.startAdopted : s.startNotAdopted})
+          </span>
+          <span className="shrink-0 text-[#7E8E88] tabular-nums">
             {fillTemplate(s.setup, {
               rounds: race.rounds_requested,
               budget: race.budget,

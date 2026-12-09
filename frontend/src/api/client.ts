@@ -61,6 +61,8 @@ export const api = {
   startArmsRace: (payload: { evolution_run_id: number; rounds?: number; budget?: number; seed?: number }) =>
     request<ArmsRaceRun>("/api/arms-race", { method: "POST", body: JSON.stringify(payload) }),
   getArmsRace: (id: number) => request<ArmsRaceRun>(`/api/arms-race/${id}`),
+  armsRaceExportUrl: (id: number, format: "html" | "json", lang: "ru" | "kk" | "en") =>
+    `${API_BASE}/api/arms-race/${id}/export?format=${format}&lang=${lang}`,
   listArmsRaces: (evolutionRunId?: number) =>
     request<ArmsRaceRun[]>(`/api/arms-race${evolutionRunId ? `?evolution_run_id=${evolutionRunId}` : ""}`),
   health: () => request<HealthResponse>("/api/health"),
