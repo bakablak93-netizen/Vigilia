@@ -1,0 +1,164 @@
+{
+ "ru": {
+  "title": "Теневой режим",
+  "rules": "Текущие: {cur} → новые: {new}",
+  "step3NotImproved": "на шаге 3 правка не получила вердикт «улучшено»",
+  "stream": "Поток: новый синтетический набор того же генератора, seed {seed} · {ops} операций · {fraud} мошеннических · клиентов: {cust}",
+  "streamNote": "Не контрольный срез и не данные подбора (исходный набор seed {src}). Ничего не блокируется — только запись решений.",
+  "same": "Совпадения",
+  "kinds": {
+   "new_block_old_pass": "Новые блокируют, текущие не блокировали",
+   "new_pass_old_block": "Новые не блокируют, текущие блокировали",
+   "review_diff": "Разная маршрутизация на ручную проверку"
+  },
+  "fraud": "мошенничество",
+  "legit": "законные",
+  "verdict": {
+   "enable": "Можно включать",
+   "enable_with_review": "Включать с ручной проверкой",
+   "do_not_enable": "Не включать"
+  },
+  "noAction": "Это вывод, правила не включаются автоматически.",
+  "reviewMeaning": "«С ручной проверкой»: новые блокировки сначала идут аналитику.",
+  "resultTitle": "Итог и вывод",
+  "ruleTitle": "Правило вывода",
+  "ruleText": "«Не включать» — если упало выявление, выпущено денег мошенников больше, чем перехвачено, или ложных блокировок больше {fpr}. «С ручной проверкой» — если деньги ложных блокировок больше перехваченного, выявление ниже {det} или мошеннических операций меньше {minf}. Иначе «можно включать».",
+  "checks": {
+   "no_detection_drop": "Выявление не упало",
+   "fraud_not_released": "Выпущено мошенничества ≤ перехвачено",
+   "fpr_within_limit": "Доля ложных блокировок ≤ {fpr}",
+   "false_blocks_not_above_intercepted": "Ложные блокировки, ₸ ≤ перехвачено, ₸",
+   "detection_at_least_min": "Выявление новых ≥ {det}",
+   "enough_fraud": "Мошеннических операций ≥ {minf}"
+  },
+  "tableTitle": "Весь поток · {ops} операций · {fraud} мошеннических",
+  "colRules": "Правила",
+  "colDetect": "Выявление",
+  "colBlocked": "Заблокировано",
+  "colReview": "На проверке",
+  "colPassed": "Без проверки",
+  "colFalse": "Ложные блокировки",
+  "current": "Текущие",
+  "next": "Новые",
+  "colOp": "Операция",
+  "colAmount": "Сумма",
+  "colOld": "Текущие",
+  "colNew": "Новые",
+  "colTruth": "На самом деле",
+  "route": {
+   "block": "блок",
+   "review": "проверка",
+   "allow": "пропуск"
+  },
+  "isFraud": "мошенничество",
+  "isLegit": "законная"
+ },
+ "kk": {
+  "title": "Көлеңкелі режим",
+  "rules": "Ағымдағы: {cur} → жаңа: {new}",
+  "step3NotImproved": "3-қадамда түзету «жақсартылды» үкімін алмады",
+  "stream": "Ағын: сол генератордың жаңа синтетикалық жинағы, seed {seed} · {ops} операция · {fraud} алаяқтық · клиенттер: {cust}",
+  "streamNote": "Бақылау бөлігі де, баптау деректері де емес (бастапқы жинақ seed {src}). Ештеңе бұғатталмайды — тек шешімдер жазылады.",
+  "same": "Сәйкестіктер",
+  "kinds": {
+   "new_block_old_pass": "Жаңалары бұғаттайды, ағымдағылар бұғаттамаған",
+   "new_pass_old_block": "Жаңалары бұғаттамайды, ағымдағылар бұғаттаған",
+   "review_diff": "Қолмен тексеруге бағыттау әртүрлі"
+  },
+  "fraud": "алаяқтық",
+  "legit": "заңды",
+  "verdict": {
+   "enable": "Қосуға болады",
+   "enable_with_review": "Қолмен тексерумен қосу",
+   "do_not_enable": "Қоспау"
+  },
+  "noAction": "Бұл тұжырым, ережелер автоматты түрде қосылмайды.",
+  "reviewMeaning": "«Қолмен тексерумен»: жаңа бұғаттаулар алдымен талдаушыға барады.",
+  "resultTitle": "Қорытынды және тұжырым",
+  "ruleTitle": "Тұжырым ережесі",
+  "ruleText": "«Қоспау» — анықтау төмендесе, алаяқтардың ақшасы ұсталғаннан көп өткізілсе немесе қате бұғаттаулар {fpr}-дан көп болса. «Қолмен тексерумен» — қате бұғаттаулар ақшасы ұсталғаннан көп болса, анықтау {det}-дан төмен болса немесе алаяқтық операциялар {minf}-дан аз болса. Әйтпесе «қосуға болады».",
+  "checks": {
+   "no_detection_drop": "Анықтау төмендеген жоқ",
+   "fraud_not_released": "Өткізілген алаяқтық ≤ ұсталған",
+   "fpr_within_limit": "Қате бұғаттаулар үлесі ≤ {fpr}",
+   "false_blocks_not_above_intercepted": "Қате бұғаттаулар, ₸ ≤ ұсталған, ₸",
+   "detection_at_least_min": "Жаңалардың анықтауы ≥ {det}",
+   "enough_fraud": "Алаяқтық операциялар ≥ {minf}"
+  },
+  "tableTitle": "Бүкіл ағын · {ops} операция · {fraud} алаяқтық",
+  "colRules": "Ережелер",
+  "colDetect": "Анықтау",
+  "colBlocked": "Бұғатталды",
+  "colReview": "Тексеруде",
+  "colPassed": "Тексерусіз",
+  "colFalse": "Қате бұғаттаулар",
+  "current": "Ағымдағы",
+  "next": "Жаңа",
+  "colOp": "Операция",
+  "colAmount": "Сома",
+  "colOld": "Ағымдағы",
+  "colNew": "Жаңа",
+  "colTruth": "Шын мәнінде",
+  "route": {
+   "block": "бұғат",
+   "review": "тексеру",
+   "allow": "өткізу"
+  },
+  "isFraud": "алаяқтық",
+  "isLegit": "заңды"
+ },
+ "en": {
+  "title": "Shadow mode",
+  "rules": "Current: {cur} → new: {new}",
+  "step3NotImproved": "the step-3 fix did not get the “improved” verdict",
+  "stream": "Stream: new synthetic dataset from the same generator, seed {seed} · {ops} operations · {fraud} fraud · clients: {cust}",
+  "streamNote": "Not the control slice and not the tuning data (source dataset seed {src}). Nothing is blocked — decisions are only recorded.",
+  "same": "Agreements",
+  "kinds": {
+   "new_block_old_pass": "New rules block, current did not",
+   "new_pass_old_block": "New rules do not block, current did",
+   "review_diff": "Different routing to manual review"
+  },
+  "fraud": "fraud",
+  "legit": "legitimate",
+  "verdict": {
+   "enable": "Can be enabled",
+   "enable_with_review": "Enable with manual review",
+   "do_not_enable": "Do not enable"
+  },
+  "noAction": "This is a verdict; the rules are not switched on automatically.",
+  "reviewMeaning": "“With manual review”: new blocks go to an analyst first.",
+  "resultTitle": "Result and verdict",
+  "ruleTitle": "Verdict rule",
+  "ruleText": "“Do not enable” if detection drops, more fraud money is released than intercepted, or false blocks exceed {fpr}. “With manual review” if false-block money exceeds intercepted money, detection is below {det} or there are fewer than {minf} fraud operations. Otherwise “can be enabled”.",
+  "checks": {
+   "no_detection_drop": "Detection did not drop",
+   "fraud_not_released": "Fraud released ≤ intercepted",
+   "fpr_within_limit": "False-block rate ≤ {fpr}",
+   "false_blocks_not_above_intercepted": "False blocks, ₸ ≤ intercepted, ₸",
+   "detection_at_least_min": "New-rule detection ≥ {det}",
+   "enough_fraud": "Fraud operations ≥ {minf}"
+  },
+  "tableTitle": "Whole stream · {ops} operations · {fraud} fraud",
+  "colRules": "Rules",
+  "colDetect": "Detection",
+  "colBlocked": "Blocked",
+  "colReview": "In review",
+  "colPassed": "Unchecked",
+  "colFalse": "False blocks",
+  "current": "Current",
+  "next": "New",
+  "colOp": "Operation",
+  "colAmount": "Amount",
+  "colOld": "Current",
+  "colNew": "New",
+  "colTruth": "Actually",
+  "route": {
+   "block": "block",
+   "review": "review",
+   "allow": "pass"
+  },
+  "isFraud": "fraud",
+  "isLegit": "legitimate"
+ }
+}

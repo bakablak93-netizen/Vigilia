@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowLeft, Check, Eye, FastForward, Loader2, Pause, Play, RotateCcw, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, Eye, FastForward, FileText, Loader2, Pause, Play, RotateCcw, X } from "lucide-react";
 import { api } from "../api/client";
 import { useLab } from "../context/LabContext";
 import { shadowTexts } from "../i18n/shadow";
@@ -130,7 +130,23 @@ export const ShadowModePage: React.FC = () => {
           {run.step3_verdict !== "improved" && <span className="text-[#F5B041]"> · {s.step3NotImproved}</span>}
         </span>
       )}
-      <div className="ml-auto flex items-center gap-1 p-1 rounded-full bg-[#121A17]/80 shrink-0">
+      {run && (
+        <span className="ml-auto flex items-center gap-1.5 shrink-0">
+          <a
+            href={api.shadowExportUrl(run.id, "html", lang)}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-subtle px-3 py-1.5 text-[13px] whitespace-nowrap"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {s.reportHtml}
+          </a>
+          <a href={api.shadowExportUrl(run.id, "json", lang)} download className="btn-subtle px-3 py-1.5 text-[13px]">
+            {s.reportJson}
+          </a>
+        </span>
+      )}
+      <div className={`${run ? "" : "ml-auto "}flex items-center gap-1 p-1 rounded-full bg-[#121A17]/80 shrink-0`}>
         {(["ru", "kk", "en"] as Language[]).map((code) => (
           <button
             key={code}

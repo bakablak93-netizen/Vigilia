@@ -9,11 +9,11 @@ from app.services.shadow_mode import build_stream, classify, run_shadow_decision
 
 
 def _op(n, old, new, amount, fraud):
-    return {"n": n, "amount": amount, "fraud": fraud, "old": {"route": old}, "new": {"route": new}, "kind": classify(old, new)}
+    return {"n": n, "code": f"T{n}", "amount": amount, "fraud": fraud, "old": {"route": old}, "new": {"route": new}, "kind": classify(old, new)}
 
 
-def test_disagreement_counters_on_a_hand_made_example():
-    ops = [
+def _hand_ops():
+    return [
         _op(1, "allow", "allow", 100.0, False),   # same
         _op(2, "block", "block", 900.0, True),    # same
         _op(3, "allow", "block", 500.0, True),    # new blocks, old passed: fraud intercepted
@@ -23,7 +23,10 @@ def test_disagreement_counters_on_a_hand_made_example():
         _op(7, "allow", "review", 50.0, False),   # review routing differs
         _op(8, "review", "allow", 80.0, True),    # review routing differs, fraud
     ]
-    s = summarize_decisions(ops)
+
+
+def test_disagreement_counters_on_a_hand_made_example():
+    s = summarize_decisions(_hand_ops())
     assert (s["operations"], s["same"], s["disagreements"]) == (8, 2, 6)
     k = s["kinds"]
     assert k["new_block_old_pass"] == {"count": 2, "amount": 800.0, "fraud_count": 1, "fraud_amount": 500.0, "legit_count": 1, "legit_amount": 300.0}
@@ -149,3 +152,69 @@ def test_shadow_needs_verified_new_rules(client):
     exp = client.post("/api/experiments", json={"dataset_id": ds["id"], "defense_config_id": cfg_id, "split_name": "all"}).json()
     evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
     assert client.post("/api/shadow", json={"evolution_run_id": evo["id"]}).status_code == 409
+
+
+# --------------------------------------------------------------------------- report
+
+def _fake_run(ops, verdict_summary_override=None):
+    from app.models import ShadowRun
+    from app.services.shadow_mode import shadow_verdict
+
+    s = summarize_decisions(ops)
+    s.update(verdict_summary_override or {})
+    vd = shadow_verdict(s)
+    return ShadowRun(
+        id=7, evolution_run_id=3, current_config_id=1, new_config_id=2, current_label="Defense v1.0",
+        new_label="Defense v1.1", step3_verdict="mixed", verdict=vd["verdict"],
+        stream_json={"kind": "synthetic_new_dataset", "seed": 1042, "source_seed": 42, "transaction_count": len(ops),
+                     "customer_count": 5, "fraud_operations": s["fraud_operations"]},
+        summary_json=s, verdict_json=vd, decisions_json=ops, duration_ms=120,
+    )
+
+
+def test_report_has_the_same_numbers_and_honest_labels():
+    from app.services.shadow_report import build_shadow_html, build_shadow_report
+
+    ops = _hand_ops()
+    run = _fake_run(ops)
+    s = run.summary_json
+    rep = build_shadow_report(run, "ru")
+    assert rep["totals"]["operations"] == 8 and rep["totals"]["disagreements"] == 6 and rep["totals"]["same"] == 2
+    by = {k["type"]: k for k in rep["disagreements_by_type"]}
+    for k in ("new_block_old_pass", "new_pass_old_block", "review_diff"):
+        assert by[k]["count"] == s["kinds"][k]["count"] and by[k]["fraud_amount"] == s["kinds"][k]["fraud_amount"]
+    assert [d["operation"] for d in rep["disagreements"]] == [o["code"] for o in ops if o["kind"] != "same"]
+    new = rep["sides"][1]
+    assert new["false_blocks"] == {"count": s["new"]["false_blocks"], "amount": s["new"]["false_block_amount"]}
+    assert new["fraud_passed_unchecked"]["amount"] == s["new"]["allowed_fraud_amount"]
+    # Releases fraud money and lowers detection -> "do not enable", red, nothing switched on.
+    assert rep["verdict"]["key"] == "do_not_enable" and rep["verdict"]["tone"] == "red"
+    assert rep["verdict"]["action_taken"] is None and "«Не включать»" in rep["verdict"]["rule"]
+    assert rep["dataset"]["label"].startswith("Поток: новый синтетический набор") and "seed 1042" in rep["dataset"]["label"]
+
+    for lang, verdict, na in (("ru", "Не включать", "н/д"), ("kk", "Қоспау", "дерек жоқ"), ("en", "Do not enable", "n/a")):
+        doc = build_shadow_html(run, lang)
+        assert f"class=\"chip bad\">{verdict}<" in doc
+        assert "1042" in doc and "Defense v1.1" in doc
+        assert "class='good'" not in doc and 'class="chip good"' not in doc
+
+    # No fraud at all: detection is unavailable ("н/д"), never 0%, and the verdict is not green.
+    legit = [dict(o, fraud=False) for o in ops]
+    rep0 = build_shadow_report(_fake_run(legit), "ru")
+    assert rep0["sides"][1]["detection"] is None and rep0["sides"][1]["detection_label"] == "н/д"
+    assert rep0["verdict"]["tone"] != "green"
+
+
+def test_shadow_export_endpoint(client):
+    db, run = _validated_run(client)
+    db.close()
+    sh = client.post("/api/shadow", json={"evolution_run_id": run.id}).json()
+    js = client.get(f"/api/shadow/{sh['id']}/export?format=json&lang=en").json()
+    assert js["totals"]["operations"] == sh["summary"]["operations"]
+    assert js["totals"]["disagreements"] == sh["summary"]["disagreements"]
+    assert js["verdict"]["key"] == sh["verdict"] and js["verdict"]["action_taken"] is None
+    assert len(js["disagreements"]) == sh["summary"]["disagreements"]
+    doc = client.get(f"/api/shadow/{sh['id']}/export?format=html&lang=kk")
+    assert doc.status_code == 200 and doc.headers["content-type"].startswith("text/html")
+    assert "Көлеңкелі режим" in doc.text
+    assert client.get("/api/shadow/999999/export").status_code == 404

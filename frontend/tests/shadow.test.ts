@@ -68,3 +68,14 @@ test("texts: same keys in RU/KZ/EN; the stream label names the dataset and says 
   assert.match(shadowTexts.ru.streamNote, /Не контрольный срез и не данные подбора/);
   assert.match(shadowTexts.ru.ruleText, /«Не включать»/);
 });
+
+test("the backend report uses the same strings as the screen (backend/app/services/shadow_texts.json)", () => {
+  const copy = JSON.parse(
+    readFileSync(new URL("../../backend/app/services/shadow_texts.json", import.meta.url), "utf8"),
+  ) as Record<string, Record<string, unknown>>;
+  for (const lang of ["ru", "kk", "en"] as const) {
+    for (const [k, v] of Object.entries(copy[lang])) {
+      assert.deepEqual(v, (shadowTexts[lang] as Record<string, unknown>)[k], `${lang}.${k}`);
+    }
+  }
+});
