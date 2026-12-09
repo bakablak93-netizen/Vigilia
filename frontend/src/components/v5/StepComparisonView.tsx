@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { armsRaceTexts } from "../../i18n/armsRace";
 import { formatPct, share } from "../../utils/formatPct";
 import {
   FileText,
   Loader2,
   Maximize2,
   Play,
+  Swords,
 } from "lucide-react";
 import {
   Bar,
@@ -74,6 +77,7 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
   onBackToStart,
 }) => {
   const { t, lang, scenarioLabel, ruleLabel, formatKzt } = useLab();
+  const navigate = useNavigate();
   const noImprovement = evolutionRun?.verdict === "no_improvement_found";
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [attackPhase, setAttackPhase] = useState<"idle" | "flowing" | "done">("idle");
@@ -1073,6 +1077,20 @@ export const StepComparisonView: React.FC<StepComparisonViewProps> = ({
           </span>
         ) : null}
         <span className="ml-auto flex gap-2">
+          {evolutionRun?.final_candidate_experiment_id && (
+            // Separate arms-race screen (white-box rules only): the main three steps stay as they are.
+            <button
+              type="button"
+              onClick={() => navigate(`/arms-race?evo=${evolutionRun.id}`)}
+              className="btn-subtle px-3.5 2xl:px-[18px] py-3.5 short:py-2.5 text-[15px]"
+              title={`${armsRaceTexts[lang].entryBtn}: ${armsRaceTexts[lang].entryHint}`}
+              aria-label={armsRaceTexts[lang].entryBtn}
+            >
+              {/* Icon only below 1536 px: at 1366x768 the label would wrap the row and scroll step 3. */}
+              <Swords className="h-4 w-4 text-[#F5B041]" />
+              <span className="hidden 2xl:inline">{armsRaceTexts[lang].entryBtn}</span>
+            </button>
+          )}
           <button type="button" onClick={onBackToStart} className="btn-subtle px-[22px] py-3.5 short:py-2.5 text-[15px]">
             {t.s3.toStart}
           </button>

@@ -1,6 +1,9 @@
 import React from "react";
 import { formatPct, share } from "../../utils/formatPct";
-import { FileJson, FileSpreadsheet, History, Printer, X } from "lucide-react";
+import { FileJson, FileSpreadsheet, History, Printer, Swords, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { armsRaceTexts } from "../../i18n/armsRace";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
@@ -30,6 +33,9 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 }) => {
   const { t, lang, verdictLabel, formatKzt } = useLab();
   const engines = useEngines();
+  const navigate = useNavigate();
+  const armsRaces = useQuery({ queryKey: ["armsRaces"], queryFn: () => api.listArmsRaces(), enabled: open });
+  const ar = armsRaceTexts[lang];
 
   useEscapeToClose(open, onClose);
 
@@ -204,6 +210,35 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               })
             )}
           </div>
+
+          {/* Arms races (separate screen) */}
+          {(armsRaces.data?.length ?? 0) > 0 && (
+            <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#7E8E88]">{ar.historyTitle}</h3>
+              {armsRaces.data!.map((race) => (
+                <button
+                  key={race.id}
+                  type="button"
+                  onClick={() => navigate(`/arms-race?race=${race.id}`)}
+                  className="w-full text-left rounded-[22px] bg-[#121A17] p-3.5 text-xs flex items-center gap-2.5 hover:bg-[#16201C]"
+                >
+                  <Swords className="h-4 w-4 text-[#F5B041] shrink-0" />
+                  <span>
+                    <span className="block font-semibold text-[#E8EEEB]">
+                      #{race.id} · {ar.title} · {race.start_config_label}
+                    </span>
+                    <span className="block text-[13px] text-[#7E8E88] mt-0.5">
+                      {fillTemplate(ar.summary, {
+                        d: race.summary.defended,
+                        l: race.summary.lost,
+                        n: race.summary.no_bypass_found,
+                      })}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Saved Benchmarks List */}
           {benchmarks.length > 0 && (

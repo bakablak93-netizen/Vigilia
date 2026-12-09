@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LabProvider } from "./context/LabContext";
 import { UnifiedDefensePage } from "./pages/UnifiedDefensePage";
+import { ArmsRacePage } from "./pages/ArmsRacePage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,6 +21,7 @@ export const App: React.FC = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<UnifiedDefensePage />} />
+            <Route path="/arms-race" element={<ArmsRacePage />} />
             <Route path="/lab" element={<Navigate to="/?section=advanced" replace />} />
             <Route path="/defense" element={<Navigate to="/?section=advanced" replace />} />
             <Route path="/evolution" element={<Navigate to="/?section=improve" replace />} />

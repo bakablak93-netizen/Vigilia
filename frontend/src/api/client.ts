@@ -1,3 +1,4 @@
+import type { ArmsRaceRun } from "../utils/armsRace";
 import type {
   AntifraudEngineView,
   BenchmarkRun,
@@ -57,6 +58,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  startArmsRace: (payload: { evolution_run_id: number; rounds?: number; budget?: number; seed?: number }) =>
+    request<ArmsRaceRun>("/api/arms-race", { method: "POST", body: JSON.stringify(payload) }),
+  getArmsRace: (id: number) => request<ArmsRaceRun>(`/api/arms-race/${id}`),
+  listArmsRaces: (evolutionRunId?: number) =>
+    request<ArmsRaceRun[]>(`/api/arms-race${evolutionRunId ? `?evolution_run_id=${evolutionRunId}` : ""}`),
   health: () => request<HealthResponse>("/api/health"),
   overview: () => request<OverviewResponse>("/api/overview"),
   scenarios: () => request<ScenarioInfo[]>("/api/scenarios"),
