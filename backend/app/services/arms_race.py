@@ -252,6 +252,78 @@ def compute_fix_lifetimes(rounds: Sequence[Dict[str, Any]]) -> List[Dict[str, An
     return out
 
 
+HEATMAP_MIN_ATTEMPTS = 5
+
+HEATMAP_DIMENSIONS: List[Tuple[str, List[str]]] = [
+    ("time_of_day", ["day", "night"]),
+    ("amount_mult", ["lt_0_75", "0_75_1_5", "1_5_3", "ge_3"]),
+    ("n_ops", ["1", "2_3", "4_6"]),
+    ("spacing_min", ["le_5", "6_20", "gt_20"]),
+    ("device_or_geo_change", ["no", "yes"]),
+    ("channel", list(ATTACK_CHANNELS)),
+]
+
+
+def _heatmap_bin(dim: str, p: Dict[str, Any]) -> str:
+    if dim == "time_of_day":
+        return "night" if p["night"] else "day"
+    if dim == "amount_mult":
+        m = float(p["amount_mult"])
+        return "lt_0_75" if m < 0.75 else "0_75_1_5" if m < 1.5 else "1_5_3" if m < 3.0 else "ge_3"
+    if dim == "n_ops":
+        n = int(p["n_ops"])
+        return "1" if n == 1 else "2_3" if n <= 3 else "4_6"
+    if dim == "spacing_min":
+        s = int(p["spacing_min"])
+        return "le_5" if s <= 5 else "6_20" if s <= 20 else "gt_20"
+    if dim == "device_or_geo_change":
+        return "yes" if (p["device_changed"] or p["geo_changed"]) else "no"
+    return str(p["channel"])
+
+
+def build_heatmap(rounds: Sequence[Dict[str, Any]], min_attempts: int = HEATMAP_MIN_ATTEMPTS) -> Dict[str, Any]:
+    """Bypass share per parameter bin over every attempt of every round; thin cells are marked, not coloured."""
+    cells: Dict[Tuple[str, str], Dict[str, int]] = {
+        (d, b): {"attempts": 0, "bypasses": 0} for d, bins in HEATMAP_DIMENSIONS for b in bins
+    }
+    total = 0
+    for rd in rounds:
+        for a in rd.get("attempts") or []:
+            total += 1
+            for d, _bins in HEATMAP_DIMENSIONS:
+                c = cells[(d, _heatmap_bin(d, a["params"]))]
+                c["attempts"] += 1
+                c["bypasses"] += 1 if a["bypass"] else 0
+    rows = []
+    for d, bins in HEATMAP_DIMENSIONS:
+        row = []
+        for b in bins:
+            c = cells[(d, b)]
+            enough = c["attempts"] >= min_attempts
+            row.append(
+                {
+                    "bin": b,
+                    "attempts": c["attempts"],
+                    "bypasses": c["bypasses"],
+                    "share": round(c["bypasses"] / c["attempts"], 4) if enough else None,
+                    "low_data": not enough,
+                }
+            )
+        rows.append({"dimension": d, "cells": row})
+    return {"total_attempts": total, "min_attempts": min_attempts, "rows": rows}
+
+
+def top_heatmap_cells(heatmap: Dict[str, Any], n: int = 3) -> List[Dict[str, Any]]:
+    flat = [
+        {"dimension": r["dimension"], **c}
+        for r in heatmap["rows"]
+        for c in r["cells"]
+        if not c["low_data"]
+    ]
+    flat.sort(key=lambda c: (-c["share"], -c["attempts"]))
+    return flat[:n]
+
+
 # --------------------------------------------------------------------------- defender
 
 
@@ -572,6 +644,7 @@ def compute_arms_race(
         ctrl_buf[0], ctrl_buf[1], ctrl_buf[2], start_cfg.rules_config_json, start_cfg.decision_threshold, risk_levels
     )["metrics"]
     lifetimes = compute_fix_lifetimes(out_rounds)
+    heatmap = build_heatmap(out_rounds)
     summary = {
         "rounds": len(out_rounds),
         "defended": sum(1 for x in out_rounds if x["outcome"] == "defended"),
@@ -585,6 +658,8 @@ def compute_arms_race(
         "control_start": _brief_metrics(ctrl_start),
         "control_final": _brief_metrics(ctrl_final),
         "fix_lifetimes": lifetimes,
+        "heatmap": heatmap,
+        "heatmap_top": top_heatmap_cells(heatmap),
     }
     return {
         "seed": seed,

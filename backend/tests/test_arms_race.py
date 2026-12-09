@@ -192,3 +192,31 @@ def test_fix_lifetime_on_a_hand_made_example():
     assert compute_fix_lifetimes([rd(1, "lost", 1), rd(2, "defended", 4)]) == [
         {"fix_round": 2, "held_rounds": 0, "censored": True, "broken_in_round": None, "broken_at_attempt": None}
     ]
+
+
+def test_heatmap_marks_thin_cells_instead_of_colouring_them():
+    from app.services.arms_race import HEATMAP_MIN_ATTEMPTS, build_heatmap, top_heatmap_cells
+
+    def att(night, ok, mult=1.0):
+        return {
+            "params": {
+                "night": night, "amount_mult": mult, "n_ops": 3, "spacing_min": 30,
+                "device_changed": False, "geo_changed": False, "channel": "web_banking",
+            },
+            "bypass": ok,
+        }
+
+    # 10 day attempts (4 bypasses), 2 night attempts (both bypasses): night is too thin to rate.
+    attempts = [att(False, i < 4) for i in range(10)] + [att(True, True), att(True, True)]
+    hm = build_heatmap([{"attempts": attempts[:6]}, {"attempts": attempts[6:]}])
+    assert hm["total_attempts"] == 12 and hm["min_attempts"] == HEATMAP_MIN_ATTEMPTS
+    tod = {c["bin"]: c for c in next(r for r in hm["rows"] if r["dimension"] == "time_of_day")["cells"]}
+    assert tod["day"] == {"bin": "day", "attempts": 10, "bypasses": 4, "share": 0.4, "low_data": False}
+    assert tod["night"]["low_data"] is True and tod["night"]["share"] is None
+    assert tod["night"]["attempts"] == 2 and tod["night"]["bypasses"] == 2
+    empty = {c["bin"]: c for c in next(r for r in hm["rows"] if r["dimension"] == "amount_mult")["cells"]}["ge_3"]
+    assert empty["attempts"] == 0 and empty["share"] is None and empty["low_data"] is True
+    # Thin cells never make the top list, however high their raw share.
+    top = top_heatmap_cells(hm)
+    assert all(not c["low_data"] for c in top)
+    assert ("time_of_day", "night") not in [(c["dimension"], c["bin"]) for c in top]
