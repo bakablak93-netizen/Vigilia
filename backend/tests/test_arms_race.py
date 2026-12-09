@@ -78,3 +78,91 @@ def test_bypass_means_no_check_at_all():
     }
     res = run_attack(loud, targets, cust, DEFAULT_RULES_CONFIG, DEFAULT_DECISION_THRESHOLD, DEFAULT_RISK_LEVELS)
     assert res["episodes_unchecked"] == 0 and not is_bypass(res)
+
+
+# --------------------------------------------------------------------------- rounds on a real run
+
+from test_comparison_scope import client  # noqa: E402,F401  (fixture)
+
+
+def _validated_run(client):
+    from app.database import get_db
+    from app.main import app
+    from app.models import EvolutionRun
+
+    ds = client.post(
+        "/api/datasets/generate",
+        json={"seed": 42, "transaction_count": 1000, "customer_count": 100, "risk_ratio": 0.05},
+    ).json()
+    cfg_id = [c for c in client.get("/api/defense/configurations").json() if c["is_baseline"]][0]["id"]
+    exp = client.post(
+        "/api/experiments", json={"dataset_id": ds["id"], "defense_config_id": cfg_id, "split_name": "all"}
+    ).json()
+    evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
+    val = client.post(
+        "/api/evolution/validate", json={"evolution_run_id": evo["id"], "candidate_key": evo["selected_candidate_key"]}
+    ).json()
+    db = next(app.dependency_overrides[get_db]())
+    return db, db.get(EvolutionRun, val["id"])
+
+
+def _strip_timing(res):
+    return {k: v for k, v in res.items() if k != "duration_ms"}
+
+
+def test_rounds_are_deterministic_and_checked_on_the_control_slice(client):
+    from app.services.arms_race import compute_arms_race
+
+    db, run = _validated_run(client)
+    a = compute_arms_race(db, run, rounds=3, budget=20)
+    b = compute_arms_race(db, run, rounds=3, budget=20)
+    assert _strip_timing(a) == _strip_timing(b)
+    assert a["start_reason"] in ("adopted_candidate", "candidate_not_adopted")
+    assert [r["round"] for r in a["rounds"]] == [1, 2, 3]
+    for r in a["rounds"]:
+        assert len(r["attempts"]) == 20
+        if r["outcome"] == "no_bypass_found":
+            assert r["first_bypass_attempt"] is None and r["defense"] is None
+            continue
+        assert r["attack"]["allowed_amount"] > 0
+        ver = r["defense"]["verification"]
+        if ver is not None:
+            assert ver["control"]["scope"] == {"split_name": "evaluation", "transaction_count": 396, "actual_risk_events": 18}
+            assert ver["shift"]["scope"]["transaction_count"] == 396
+        assert (r["outcome"] == "defended") == r["defense"]["accepted"]
+    db.close()
+
+
+def test_regressing_fix_is_rejected_and_the_round_is_lost(client, monkeypatch):
+    from copy import deepcopy
+
+    from app.services import arms_race as ar
+
+    db, run = _validated_run(client)
+    start = ar.start_rules_for_run(db, run)[0]
+
+    def regressing(params, targets, cust, rules, thr, risk_levels, val_buf, guardrails):
+        return {
+            "changes": [{"rule": "decision_threshold", "param": "decision_threshold", "old": thr, "new": 5.0}],
+            "rules": deepcopy(rules),
+            "decision_threshold": 5.0,  # blocks nearly everything: closes the bypass with mass false blocks
+            "selection_allowed_amount_after": 0.0,
+            "candidates_tried": 1,
+            "validation": {},
+        }
+
+    monkeypatch.setattr(ar, "defender_propose", regressing)
+    res = ar.compute_arms_race(db, run, rounds=3, budget=30)
+    found = [r for r in res["rounds"] if r["outcome"] != "no_bypass_found"]
+    assert found, "the attacker should find at least one bypass in 3x30 attempts on the demo data"
+    for r in found:
+        assert r["outcome"] == "lost"
+        assert r["defense"]["accepted"] is False
+        assert "false_blocks_over_limit" in r["defense"]["reasons"]
+        assert r["defense"]["verification"]["control"]["false_blocks_delta"] > 8
+    # Rejected fixes are never carried into the next round.
+    for r in res["rounds"]:
+        assert r["rules_before"]["decision_threshold"] == start.decision_threshold
+    assert res["final_rules"]["decision_threshold"] == start.decision_threshold
+    assert res["summary"]["defended"] == 0
+    db.close()
