@@ -93,8 +93,9 @@ test("only motion on the screen is rounds appearing, and it is off for prefers-r
 
 test("step 3 offers the arms race only for VIGILIA rules and does not change the main flow", () => {
   const src = readFileSync(new URL("../src/components/v5/StepComparisonView.tsx", import.meta.url), "utf8");
-  assert.match(src, /evolutionRun\?\.final_candidate_experiment_id && \(/);
-  assert.match(src, /navigate\(`\/arms-race\?evo=\$\{evolutionRun\.id\}`\)/);
+  assert.match(src, /evolutionRun\?\.final_candidate_experiment_id && \(\s*\/\/[^\n]*\n\s*<NextChecksMenu evolutionRunId=\{evolutionRun\.id\} \/>/);
+  const menu = readFileSync(new URL("../src/components/v5/NextChecksMenu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /navigate\(`\/arms-race\?evo=\$\{evolutionRunId\}`\)/);
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<Route path="\/arms-race" element=\{<ArmsRacePage \/>\} \/>/);
 });

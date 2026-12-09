@@ -1,3 +1,4 @@
+import type { ShadowRunView } from "../utils/shadow";
 import type { ArmsRaceRun } from "../utils/armsRace";
 import type {
   AntifraudEngineView,
@@ -58,6 +59,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  startShadow: (payload: { evolution_run_id: number; stream_seed?: number; transaction_count?: number }) =>
+    request<ShadowRunView>("/api/shadow", { method: "POST", body: JSON.stringify(payload) }),
+  getShadow: (id: number) => request<ShadowRunView>(`/api/shadow/${id}`),
+  listShadow: (evolutionRunId?: number) =>
+    request<ShadowRunView[]>(`/api/shadow${evolutionRunId ? `?evolution_run_id=${evolutionRunId}` : ""}`),
   startArmsRace: (payload: { evolution_run_id: number; rounds?: number; budget?: number; seed?: number }) =>
     request<ArmsRaceRun>("/api/arms-race", { method: "POST", body: JSON.stringify(payload) }),
   getArmsRace: (id: number) => request<ArmsRaceRun>(`/api/arms-race/${id}`),

@@ -1,9 +1,10 @@
 import React from "react";
 import { formatPct, share } from "../../utils/formatPct";
-import { FileJson, FileSpreadsheet, History, Printer, Swords, X } from "lucide-react";
+import { Eye, FileJson, FileSpreadsheet, History, Printer, Swords, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { armsRaceTexts } from "../../i18n/armsRace";
+import { shadowTexts } from "../../i18n/shadow";
 import { api } from "../../api/client";
 import { useLab } from "../../context/LabContext";
 import type { BenchmarkRun, ExperimentSummary } from "../../types/api";
@@ -36,6 +37,8 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
   const navigate = useNavigate();
   const armsRaces = useQuery({ queryKey: ["armsRaces"], queryFn: () => api.listArmsRaces(), enabled: open });
   const ar = armsRaceTexts[lang];
+  const shadowRuns = useQuery({ queryKey: ["shadowRuns"], queryFn: () => api.listShadow(), enabled: open });
+  const sh = shadowTexts[lang];
 
   useEscapeToClose(open, onClose);
 
@@ -210,6 +213,31 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               })
             )}
           </div>
+
+          {/* Shadow runs (separate screen) */}
+          {(shadowRuns.data?.length ?? 0) > 0 && (
+            <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#7E8E88]">{sh.historyTitle}</h3>
+              {shadowRuns.data!.map((run) => (
+                <button
+                  key={run.id}
+                  type="button"
+                  onClick={() => navigate(`/shadow?shadow=${run.id}`)}
+                  className="w-full text-left rounded-[22px] bg-[#121A17] p-3.5 text-xs flex items-center gap-2.5 hover:bg-[#16201C]"
+                >
+                  <Eye className="h-4 w-4 text-[#7DD3FC] shrink-0" />
+                  <span>
+                    <span className="block font-semibold text-[#E8EEEB]">
+                      #{run.id} · {sh.title} · {run.current_label} → {run.new_label}
+                    </span>
+                    <span className="block text-[13px] text-[#7E8E88] mt-0.5">
+                      {sh.verdict[run.verdict]} · seed {run.stream.seed} · {run.stream.transaction_count}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Arms races (separate screen) */}
           {(armsRaces.data?.length ?? 0) > 0 && (
