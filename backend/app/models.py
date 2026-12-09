@@ -311,3 +311,32 @@ class EngineComparison(Base):
     comparison_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     summary_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class ArmsRace(Base):
+    """One arms-race (co-evolution) run: attacker rounds against VIGILIA's adopted rules."""
+
+    __tablename__ = "arms_races"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    evolution_run_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("evolution_runs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    dataset_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True
+    )
+    start_config_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("defense_configurations.id", ondelete="SET NULL"), nullable=True
+    )
+    start_config_label: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    start_reason: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    seed: Mapped[int] = mapped_column(Integer, nullable=False)
+    rounds_requested: Mapped[int] = mapped_column(Integer, nullable=False)
+    budget: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="completed", nullable=False)
+    precomputed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    summary_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    rounds_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    details_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

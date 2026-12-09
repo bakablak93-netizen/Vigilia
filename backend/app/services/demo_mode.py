@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..models import (
     AntifraudEngine,
+    ArmsRace,
     BenchmarkRun,
     Dataset,
     DefenseConfiguration,
@@ -157,7 +158,7 @@ def launch_competition_demo(db: Session, seed: int = 42) -> Dict[str, Any]:
 def reset_competition_demo(db: Session) -> Dict[str, Any]:
     """
     Reset the laboratory to a clean state, as on first launch: delete every check (experiments,
-    transaction-level results, recommendations), internal and external evolution runs, benchmarks,
+    transaction-level results, recommendations), internal and external evolution runs, arms races, benchmarks,
     engine comparisons, datasets with their customers and transactions, and every defense version
     except the baseline Defense v1.0. Antifraud engines stay registered; built-in ones get their
     default profile back.
@@ -173,6 +174,7 @@ def reset_competition_demo(db: Session) -> Dict[str, Any]:
 
     removed: Dict[str, int] = {}
     for key, model in (
+        ("arms_races", ArmsRace),
         ("engine_comparisons", EngineComparison),
         ("external_evolutions", ExternalEvolutionRun),
         ("evolutions", EvolutionRun),

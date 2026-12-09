@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from sqlalchemy.orm import Session
 
-from ..models import Dataset, DefenseConfiguration, EvolutionRun, Experiment
+from ..models import ArmsRace, Dataset, DefenseConfiguration, EvolutionRun, Experiment
 from .defense_engine import DefenseEngine
 from .defense_evolution import (
     DEFAULT_GUARDRAILS,
@@ -677,3 +677,63 @@ def compute_arms_race(
         "final_rules": {"rules_config": rules, "decision_threshold": thr},
         "duration_ms": int((time.perf_counter() - t0) * 1000),
     }
+
+
+def run_arms_race(
+    db: Session,
+    evo_run: EvolutionRun,
+    rounds: int = DEFAULT_ROUNDS,
+    budget: int = DEFAULT_BUDGET,
+    seed: Optional[int] = None,
+) -> ArmsRace:
+    res = compute_arms_race(db, evo_run, rounds=rounds, budget=budget, seed=seed)
+    race = ArmsRace(
+        evolution_run_id=evo_run.id,
+        dataset_id=res["dataset_id"],
+        start_config_id=res["start_config_id"],
+        start_config_label=res["start_config_label"],
+        start_reason=res["start_reason"],
+        seed=res["seed"],
+        rounds_requested=res["rounds_requested"],
+        budget=res["budget"],
+        status="completed",
+        precomputed=False,
+        duration_ms=res["duration_ms"],
+        summary_json=res["summary"],
+        rounds_json=res["rounds"],
+        details_json={
+            "selection_customers": res["selection_customers"],
+            "holdout_customers": res["holdout_customers"],
+            "guardrails": res["guardrails"],
+            "final_rules": res["final_rules"],
+        },
+    )
+    db.add(race)
+    db.commit()
+    db.refresh(race)
+    return race
+
+
+def race_to_dict(race: ArmsRace, include_rounds: bool = True) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "id": race.id,
+        "evolution_run_id": race.evolution_run_id,
+        "dataset_id": race.dataset_id,
+        "start_config_id": race.start_config_id,
+        "start_config_label": race.start_config_label,
+        "start_reason": race.start_reason,
+        "seed": race.seed,
+        "rounds_requested": race.rounds_requested,
+        "budget": race.budget,
+        "status": race.status,
+        "precomputed": bool(race.precomputed),
+        "duration_ms": race.duration_ms,
+        "created_at": race.created_at.isoformat() if race.created_at else None,
+        "summary": race.summary_json,
+        "details": race.details_json,
+    }
+    if include_rounds:
+        out["rounds"] = race.rounds_json
+    else:
+        out["summary"] = {k: v for k, v in (race.summary_json or {}).items() if k != "heatmap"}
+    return out

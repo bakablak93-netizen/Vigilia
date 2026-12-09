@@ -220,3 +220,49 @@ def test_heatmap_marks_thin_cells_instead_of_colouring_them():
     top = top_heatmap_cells(hm)
     assert all(not c["low_data"] for c in top)
     assert ("time_of_day", "night") not in [(c["dimension"], c["bin"]) for c in top]
+
+
+def test_endpoints_run_read_list_and_stay_deterministic(client):
+    db, run = _validated_run(client)
+    db.close()
+    body = {"evolution_run_id": run.id, "rounds": 4, "budget": 40}
+    a = client.post("/api/arms-race", json=body)
+    b = client.post("/api/arms-race", json=body)
+    assert a.status_code == 201 and b.status_code == 201
+    a, b = a.json(), b.json()
+    assert a["id"] != b["id"]
+    assert a["rounds"] == b["rounds"]
+    assert {k: v for k, v in a["summary"].items()} == b["summary"]
+    assert a["rounds_requested"] == 4 and a["budget"] == 40 and len(a["rounds"]) == 4
+    assert a["summary"]["heatmap"]["total_attempts"] == 160
+    assert a["precomputed"] is False
+
+    other = client.post("/api/arms-race", json={**body, "seed": 7}).json()
+    assert other["seed"] == 7 and other["rounds"] != a["rounds"]
+
+    got = client.get(f"/api/arms-race/{a['id']}").json()
+    assert got["rounds"] == a["rounds"] and got["summary"] == a["summary"]
+    hist = client.get(f"/api/arms-race?evolution_run_id={run.id}").json()
+    assert [h["id"] for h in hist] == [other["id"], b["id"], a["id"]]
+    assert "rounds" not in hist[0] and "heatmap" not in hist[0]["summary"]
+    assert client.get("/api/arms-race/999999").status_code == 404
+    assert client.post("/api/arms-race", json={**body, "evolution_run_id": 999999}).status_code == 404
+    assert client.post("/api/arms-race", json={**body, "budget": 1}).status_code == 422
+
+    # Reset removes the races with everything else.
+    assert client.post("/api/demo/reset").status_code in (200, 201)
+    assert client.get("/api/arms-race").json() == []
+
+
+def test_race_needs_a_verified_fix(client):
+    ds = client.post(
+        "/api/datasets/generate",
+        json={"seed": 42, "transaction_count": 300, "customer_count": 40, "risk_ratio": 0.05},
+    ).json()
+    cfg_id = [c for c in client.get("/api/defense/configurations").json() if c["is_baseline"]][0]["id"]
+    exp = client.post(
+        "/api/experiments", json={"dataset_id": ds["id"], "defense_config_id": cfg_id, "split_name": "all"}
+    ).json()
+    evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
+    r = client.post("/api/arms-race", json={"evolution_run_id": evo["id"]})
+    assert r.status_code == 409

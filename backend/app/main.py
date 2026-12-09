@@ -13,6 +13,7 @@ from .config import APP_DESCRIPTION, get_settings
 from .database import SessionLocal, init_db
 from .models import DefenseConfiguration
 from .routers import (
+    arms_race,
     benchmarks,
     datasets,
     defense,
@@ -87,6 +88,7 @@ def create_app() -> FastAPI:
     app.include_router(defense.router)
     app.include_router(experiments.router)
     app.include_router(evolution.router)
+    app.include_router(arms_race.router)
     app.include_router(benchmarks.router)
     app.include_router(intelligence.router)
     app.include_router(reports.router)
