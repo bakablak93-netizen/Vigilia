@@ -221,6 +221,37 @@ def attacker_search(
     }
 
 
+def compute_fix_lifetimes(rounds: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    For every adopted fix: how many following rounds in a row the attacker found no bypass against
+    rules that include it. The first later round with a bypass breaks it. If the race stops first,
+    the lifetime is a lower bound ("held >= M rounds, race stopped"), never "forever".
+    """
+    out: List[Dict[str, Any]] = []
+    for i, rd in enumerate(rounds):
+        if rd.get("outcome") != "defended":
+            continue
+        held = 0
+        broken_in: Optional[int] = None
+        broken_attempt: Optional[int] = None
+        for later in rounds[i + 1 :]:
+            if later.get("first_bypass_attempt") is not None:
+                broken_in = int(later["round"])
+                broken_attempt = int(later["first_bypass_attempt"])
+                break
+            held += 1
+        out.append(
+            {
+                "fix_round": int(rd["round"]),
+                "held_rounds": held,
+                "censored": broken_in is None,
+                "broken_in_round": broken_in,
+                "broken_at_attempt": broken_attempt,
+            }
+        )
+    return out
+
+
 # --------------------------------------------------------------------------- defender
 
 
@@ -540,6 +571,7 @@ def compute_arms_race(
     ctrl_start = _fast_evaluate_rules_on_split(
         ctrl_buf[0], ctrl_buf[1], ctrl_buf[2], start_cfg.rules_config_json, start_cfg.decision_threshold, risk_levels
     )["metrics"]
+    lifetimes = compute_fix_lifetimes(out_rounds)
     summary = {
         "rounds": len(out_rounds),
         "defended": sum(1 for x in out_rounds if x["outcome"] == "defended"),
@@ -552,6 +584,7 @@ def compute_arms_race(
         },
         "control_start": _brief_metrics(ctrl_start),
         "control_final": _brief_metrics(ctrl_final),
+        "fix_lifetimes": lifetimes,
     }
     return {
         "seed": seed,

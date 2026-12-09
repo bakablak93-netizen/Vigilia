@@ -166,3 +166,29 @@ def test_regressing_fix_is_rejected_and_the_round_is_lost(client, monkeypatch):
     assert res["final_rules"]["decision_threshold"] == start.decision_threshold
     assert res["summary"]["defended"] == 0
     db.close()
+
+
+def test_fix_lifetime_on_a_hand_made_example():
+    from app.services.arms_race import compute_fix_lifetimes
+
+    def rd(n, outcome, first):
+        return {"round": n, "outcome": outcome, "first_bypass_attempt": first}
+
+    rounds = [
+        rd(1, "defended", 3),      # fix 1
+        rd(2, "no_bypass_found", None),
+        rd(3, "no_bypass_found", None),
+        rd(4, "defended", 17),     # breaks fix 1 at attempt 17; fix 2
+        rd(5, "lost", 2),          # breaks fix 2 immediately
+        rd(6, "defended", 9),      # fix 3
+        rd(7, "no_bypass_found", None),  # race stops: fix 3 is only a lower bound
+    ]
+    assert compute_fix_lifetimes(rounds) == [
+        {"fix_round": 1, "held_rounds": 2, "censored": False, "broken_in_round": 4, "broken_at_attempt": 17},
+        {"fix_round": 4, "held_rounds": 0, "censored": False, "broken_in_round": 5, "broken_at_attempt": 2},
+        {"fix_round": 6, "held_rounds": 1, "censored": True, "broken_in_round": None, "broken_at_attempt": None},
+    ]
+    # A fix in the last round has held >= 0 rounds; lost rounds have no lifetime.
+    assert compute_fix_lifetimes([rd(1, "lost", 1), rd(2, "defended", 4)]) == [
+        {"fix_round": 2, "held_rounds": 0, "censored": True, "broken_in_round": None, "broken_at_attempt": None}
+    ]
