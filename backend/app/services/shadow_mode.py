@@ -17,7 +17,12 @@ disagreements turned out to be fraud and how many were false.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence
+
+if TYPE_CHECKING:  # pragma: no cover
+    from sqlalchemy.orm import Session
+
+    from ..models import EvolutionRun, ShadowRun
 
 from .defense_engine import DefenseEngine
 from .simulator import generate_synthetic_dataset
@@ -263,3 +268,85 @@ def shadow_verdict(s: Dict[str, Any], thresholds: Optional[Dict[str, float]] = N
     else:
         verdict = "enable"
     return {"verdict": verdict, "failed": failed, "checks": checks, "thresholds": th, "action_taken": None}
+
+
+# --------------------------------------------------------------------------- persistence
+
+
+def run_shadow(
+    db: "Session",
+    evo_run: "EvolutionRun",
+    stream_seed: Optional[int] = None,
+    transaction_count: int = 1000,
+) -> "ShadowRun":
+    """Read-only for the rules: loads both configurations, never writes to them, stores only the run."""
+    import time
+
+    from ..models import Dataset, DefenseConfiguration, Experiment, ShadowRun
+
+    t0 = time.perf_counter()
+    cur = db.query(DefenseConfiguration).filter(DefenseConfiguration.id == evo_run.baseline_config_id).first()
+    new = db.query(DefenseConfiguration).filter(DefenseConfiguration.id == evo_run.candidate_config_id).first()
+    if cur is None or new is None:
+        raise ValueError("both the current and the new rules are needed")
+    base_exp = db.query(Experiment).filter(Experiment.id == evo_run.baseline_experiment_id).first()
+    ds = db.query(Dataset).filter(Dataset.id == base_exp.dataset_id).first() if base_exp else None
+    source_seed = int(ds.seed) if ds else 42
+    seed = int(stream_seed) if stream_seed is not None else source_seed + DEFAULT_STREAM_SEED_OFFSET
+    customers = 100 if transaction_count >= 500 else max(20, transaction_count // 10)
+    stream, cust, truth = build_stream(seed, transaction_count=transaction_count, customer_count=customers)
+
+    def cfg(c: Any) -> Dict[str, Any]:
+        return {"rules_config": c.rules_config_json, "decision_threshold": c.decision_threshold, "risk_levels": c.risk_levels_json}
+
+    ops = run_shadow_decisions(stream, cust, truth, cfg(cur), cfg(new))
+    summary = summarize_decisions(ops)
+    verdict = shadow_verdict(summary)
+    run = ShadowRun(
+        evolution_run_id=evo_run.id,
+        current_config_id=cur.id,
+        new_config_id=new.id,
+        current_label=cur.version,
+        new_label=new.version,
+        step3_verdict=evo_run.verdict,
+        verdict=verdict["verdict"],
+        stream_json={
+            "kind": "synthetic_new_dataset",
+            "seed": seed,
+            "source_dataset_id": ds.id if ds else None,
+            "source_seed": source_seed,
+            "transaction_count": len(ops),
+            "customer_count": len(cust),
+            "fraud_operations": summary["fraud_operations"],
+            "risk_ratio": 0.05,
+        },
+        summary_json=summary,
+        verdict_json=verdict,
+        decisions_json=ops,
+        duration_ms=int((time.perf_counter() - t0) * 1000),
+    )
+    db.add(run)
+    db.commit()
+    db.refresh(run)
+    return run
+
+
+def shadow_to_dict(run: "ShadowRun", include_decisions: bool = True) -> Dict[str, Any]:
+    out = {
+        "id": run.id,
+        "evolution_run_id": run.evolution_run_id,
+        "current_config_id": run.current_config_id,
+        "new_config_id": run.new_config_id,
+        "current_label": run.current_label,
+        "new_label": run.new_label,
+        "step3_verdict": run.step3_verdict,
+        "verdict": run.verdict,
+        "stream": run.stream_json,
+        "summary": run.summary_json,
+        "verdict_detail": run.verdict_json,
+        "duration_ms": run.duration_ms,
+        "created_at": run.created_at.isoformat() if run.created_at else None,
+    }
+    if include_decisions:
+        out["decisions"] = run.decisions_json
+    return out

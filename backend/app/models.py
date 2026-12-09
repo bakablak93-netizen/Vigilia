@@ -340,3 +340,30 @@ class ArmsRace(Base):
     rounds_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     details_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class ShadowRun(Base):
+    """One shadow-mode run: current and new rules side by side on a new stream; nothing is enforced."""
+
+    __tablename__ = "shadow_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    evolution_run_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("evolution_runs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    current_config_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("defense_configurations.id", ondelete="SET NULL"), nullable=True
+    )
+    new_config_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("defense_configurations.id", ondelete="SET NULL"), nullable=True
+    )
+    current_label: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    new_label: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    step3_verdict: Mapped[str] = mapped_column(String(32), default="", nullable=False)
+    verdict: Mapped[str] = mapped_column(String(32), default="", nullable=False)
+    stream_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    summary_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    verdict_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    decisions_json: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

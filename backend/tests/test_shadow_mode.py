@@ -87,3 +87,65 @@ def test_verdict_rule():
     # No fraud at all in the stream: detection is unknown, so it can never be "enable".
     none = shadow_verdict(_summary(None, None, 0, 0, fraud_ops=0))
     assert none["verdict"] == "do_not_enable"
+
+
+# --------------------------------------------------------------------------- endpoints
+
+from test_arms_race import _validated_run  # noqa: E402
+from test_comparison_scope import client  # noqa: E402,F401  (fixture)
+
+
+def _rules_snapshot(client):
+    return [
+        (c["id"], c["version"], c["decision_threshold"], c["rules_config_json"], c["risk_levels_json"], c["is_baseline"])
+        for c in client.get("/api/defense/configurations").json()
+    ]
+
+
+def test_shadow_run_endpoints_history_and_rules_untouched(client):
+    db, run = _validated_run(client)
+    db.close()
+    rules_before = _rules_snapshot(client)
+    exps_before = len(client.get("/api/experiments").json())
+    evos_before = client.get(f"/api/evolution/runs/{run.id}").json()
+
+    r = client.post("/api/shadow", json={"evolution_run_id": run.id})
+    assert r.status_code == 201
+    sh = r.json()
+    assert sh["stream"]["kind"] == "synthetic_new_dataset"
+    assert sh["stream"]["seed"] == 1042 and sh["stream"]["source_seed"] == 42
+    assert sh["stream"]["transaction_count"] == 1000 == len(sh["decisions"])
+    assert sh["summary"]["operations"] == 1000
+    assert sh["summary"]["same"] + sh["summary"]["disagreements"] == 1000
+    assert sh["summary"]["disagreements"] == sum(k["count"] for k in sh["summary"]["kinds"].values())
+    assert sh["verdict"] in ("enable", "enable_with_review", "do_not_enable")
+    assert sh["verdict_detail"]["action_taken"] is None
+    assert sh["current_label"] != sh["new_label"]
+
+    # Nothing changed in the active rules, no checks were added, the evolution run is untouched.
+    assert _rules_snapshot(client) == rules_before
+    assert len(client.get("/api/experiments").json()) == exps_before
+    assert client.get(f"/api/evolution/runs/{run.id}").json() == evos_before
+
+    again = client.post("/api/shadow", json={"evolution_run_id": run.id}).json()
+    assert again["summary"] == sh["summary"] and again["decisions"] == sh["decisions"]
+    other = client.post("/api/shadow", json={"evolution_run_id": run.id, "stream_seed": 7, "transaction_count": 300}).json()
+    assert other["stream"]["seed"] == 7 and other["summary"]["operations"] == 300
+
+    hist = client.get(f"/api/shadow?evolution_run_id={run.id}").json()
+    assert [h["id"] for h in hist] == [other["id"], again["id"], sh["id"]] and "decisions" not in hist[0]
+    assert client.get(f"/api/shadow/{sh['id']}").json()["decisions"] == sh["decisions"]
+    assert client.get("/api/shadow/999999").status_code == 404
+    assert client.post("/api/shadow", json={"evolution_run_id": 999999}).status_code == 404
+    assert client.post("/api/demo/reset").status_code in (200, 201)
+    assert client.get("/api/shadow").json() == []
+
+
+def test_shadow_needs_verified_new_rules(client):
+    ds = client.post(
+        "/api/datasets/generate", json={"seed": 42, "transaction_count": 300, "customer_count": 40, "risk_ratio": 0.05}
+    ).json()
+    cfg_id = [c for c in client.get("/api/defense/configurations").json() if c["is_baseline"]][0]["id"]
+    exp = client.post("/api/experiments", json={"dataset_id": ds["id"], "defense_config_id": cfg_id, "split_name": "all"}).json()
+    evo = client.post("/api/evolution/analyze", json={"experiment_id": exp["id"]}).json()
+    assert client.post("/api/shadow", json={"evolution_run_id": evo["id"]}).status_code == 409

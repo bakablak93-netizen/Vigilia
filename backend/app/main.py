@@ -26,6 +26,7 @@ from .routers import (
     overview,
     reports,
     scenarios,
+    shadow,
 )
 from .services.defense_engine import DEFAULT_RULES_CONFIG, get_default_config_payload
 from .services.external_testing import seed_default_engines
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(experiments.router)
     app.include_router(evolution.router)
     app.include_router(arms_race.router)
+    app.include_router(shadow.router)
     app.include_router(benchmarks.router)
     app.include_router(intelligence.router)
     app.include_router(reports.router)
