@@ -193,3 +193,73 @@ def summarize_decisions(ops: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         "released_fraud_amount": kinds["new_pass_old_block"]["fraud_amount"],
         "removed_false_block_amount": kinds["new_pass_old_block"]["legit_amount"],
     }
+
+
+# --------------------------------------------------------------------------- verdict (no action is taken)
+
+# The whole rule, shown verbatim on the screen and in the reports:
+#   "do_not_enable"       if any of: detection on the stream went down; the new rules release more fraud
+#                         money than they intercept; their false-block rate is above max_fpr;
+#   "enable_with_review"  otherwise, if any of: false-block money added > fraud money intercepted;
+#                         detection of the new rules < min_detection; fewer than min_fraud_operations
+#                         fraud operations in the stream (too little evidence);
+#   "enable"              otherwise.
+SHADOW_THRESHOLDS: Dict[str, float] = {
+    "min_detection": 0.5,
+    "max_fpr": 0.025,  # same as the evolution guardrail max_fpr
+    "min_fraud_operations": 10,
+}
+BLOCKING_CHECKS = ("no_detection_drop", "fraud_not_released", "fpr_within_limit")
+REVIEW_CHECKS = ("false_blocks_not_above_intercepted", "detection_at_least_min", "enough_fraud")
+
+
+def shadow_verdict(s: Dict[str, Any], thresholds: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    th = {**SHADOW_THRESHOLDS, **(thresholds or {})}
+    old_r, new_r = s["old"]["recall"], s["new"]["recall"]
+    new_fpr = s["new"]["false_positive_rate"]
+    checks = [
+        {
+            "key": "no_detection_drop",
+            "passed": old_r is not None and new_r is not None and new_r >= old_r - 1e-9,
+            "value": new_r,
+            "limit": old_r,
+        },
+        {
+            "key": "fraud_not_released",
+            "passed": s["released_fraud_amount"] <= s["intercepted_fraud_amount"],
+            "value": s["released_fraud_amount"],
+            "limit": s["intercepted_fraud_amount"],
+        },
+        {
+            "key": "fpr_within_limit",
+            "passed": new_fpr is not None and new_fpr <= th["max_fpr"],
+            "value": new_fpr,
+            "limit": th["max_fpr"],
+        },
+        {
+            "key": "false_blocks_not_above_intercepted",
+            "passed": s["added_false_block_amount"] <= s["intercepted_fraud_amount"],
+            "value": s["added_false_block_amount"],
+            "limit": s["intercepted_fraud_amount"],
+        },
+        {
+            "key": "detection_at_least_min",
+            "passed": new_r is not None and new_r >= th["min_detection"],
+            "value": new_r,
+            "limit": th["min_detection"],
+        },
+        {
+            "key": "enough_fraud",
+            "passed": s["fraud_operations"] >= th["min_fraud_operations"],
+            "value": s["fraud_operations"],
+            "limit": th["min_fraud_operations"],
+        },
+    ]
+    failed = [c["key"] for c in checks if not c["passed"]]
+    if any(k in BLOCKING_CHECKS for k in failed):
+        verdict = "do_not_enable"
+    elif failed:
+        verdict = "enable_with_review"
+    else:
+        verdict = "enable"
+    return {"verdict": verdict, "failed": failed, "checks": checks, "thresholds": th, "action_taken": None}

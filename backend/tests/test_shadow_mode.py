@@ -55,3 +55,35 @@ def test_stream_is_a_new_dataset_and_both_decisions_are_recorded():
     assert s["kinds"]["new_pass_old_block"]["count"] == 0
     assert s["kinds"]["new_block_old_pass"]["count"] > 0
     assert run_shadow_decisions(stream, cust, truth, cfg, stricter) == ops  # deterministic
+
+
+def _summary(old_recall, new_recall, intercepted, added_false, released=0.0, fpr=0.005, fraud_ops=50):
+    return {
+        "old": {"recall": old_recall}, "new": {"recall": new_recall, "false_positive_rate": fpr},
+        "intercepted_fraud_amount": intercepted, "added_false_block_amount": added_false,
+        "released_fraud_amount": released, "fraud_operations": fraud_ops,
+    }
+
+
+def test_verdict_rule():
+    from app.services.shadow_mode import shadow_verdict
+
+    ok = shadow_verdict(_summary(0.2, 0.8, 1_000_000, 100_000))
+    assert ok["verdict"] == "enable" and ok["failed"] == [] and ok["action_taken"] is None
+    # Regression in detection -> do not enable, whatever the money says.
+    reg = shadow_verdict(_summary(0.8, 0.6, 5_000_000, 0))
+    assert reg["verdict"] == "do_not_enable" and "no_detection_drop" in reg["failed"]
+    # Releases more fraud money than it intercepts -> do not enable.
+    assert shadow_verdict(_summary(0.5, 0.5, 100.0, 0.0, released=200.0))["verdict"] == "do_not_enable"
+    # Too many false blocks overall -> do not enable.
+    assert shadow_verdict(_summary(0.2, 0.8, 1e6, 0, fpr=0.03))["verdict"] == "do_not_enable"
+    # Never "enable" when false-block money exceeds intercepted money or detection is below 50%.
+    fb = shadow_verdict(_summary(0.2, 0.8, 100_000, 150_000))
+    assert fb["verdict"] == "enable_with_review" and fb["failed"] == ["false_blocks_not_above_intercepted"]
+    weak = shadow_verdict(_summary(0.1, 0.4, 1_000_000, 0))
+    assert weak["verdict"] == "enable_with_review" and weak["failed"] == ["detection_at_least_min"]
+    thin = shadow_verdict(_summary(0.2, 0.8, 1e6, 0, fraud_ops=4))
+    assert thin["verdict"] == "enable_with_review" and thin["failed"] == ["enough_fraud"]
+    # No fraud at all in the stream: detection is unknown, so it can never be "enable".
+    none = shadow_verdict(_summary(None, None, 0, 0, fraud_ops=0))
+    assert none["verdict"] == "do_not_enable"
